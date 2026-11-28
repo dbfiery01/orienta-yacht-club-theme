@@ -1,9 +1,9 @@
 <?php
 /**
- * Winter Storage Guidelines — members-only page at /winter-storage/.
+ * Winter Storage Guidelines — members-only page at /winter-storage-guidelines/.
  *
  * Content comes from the club's "Wintering Afloat: OYC winter wet storage"
- * member education deck and lives in page-winter-storage.php, so the page works
+ * member education deck and lives in page-winter-storage-guidelines.php, so the page works
  * the moment the theme updates with no WP Page record needed (same fallback as
  * the Bulletin Board). If a Page with this slug is created later, WordPress'
  * page-{slug}.php hierarchy renders the same template and this fallback steps
@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'OYC_WS_SLUG', 'winter-storage' );
+define( 'OYC_WS_SLUG', 'winter-storage-guidelines' );
 
 /**
  * URL of the page (works with or without a WP Page record).
@@ -35,14 +35,14 @@ function oyc_ws_is_page() {
 }
 
 /**
- * Serve page-winter-storage.php at /winter-storage/ when no Page exists.
+ * Serve page-winter-storage-guidelines.php at /winter-storage-guidelines/ when no Page exists.
  */
 add_filter( 'template_include', function ( $template ) {
 	global $wp, $wp_query, $oyc_ws_fallback;
 	if ( ! is_404() || ! isset( $wp->request ) || OYC_WS_SLUG !== untrailingslashit( $wp->request ) ) {
 		return $template;
 	}
-	$tpl = locate_template( 'page-winter-storage.php' );
+	$tpl = locate_template( 'page-winter-storage-guidelines.php' );
 	if ( ! $tpl ) {
 		return $template;
 	}
@@ -54,15 +54,24 @@ add_filter( 'template_include', function ( $template ) {
 	return $tpl;
 }, 20 );
 
-// With no Page record, /winter-storage/ starts out as a 404, and WordPress'
-// "did you mean" redirect would send it to the similarly-named calendar event
-// (/events/winter-storage-ends/) before the fallback above gets to run.
+// With no Page record the URL starts out as a 404, and WordPress' "did you mean"
+// redirect can send it to a similarly-named post before the fallback above runs.
+// (The page first lived at /winter-storage/, which WordPress 301'd to the calendar
+// event /events/winter-storage-ends/; browsers cache that 301, hence the new slug.)
 add_filter( 'redirect_canonical', function ( $redirect_url ) {
 	if ( isset( $GLOBALS['wp']->request ) && OYC_WS_SLUG === untrailingslashit( $GLOBALS['wp']->request ) ) {
 		return false;
 	}
 	return $redirect_url;
 } );
+
+// The short /winter-storage/ address (used briefly on staging) goes to the page.
+add_action( 'template_redirect', function () {
+	if ( isset( $GLOBALS['wp']->request ) && 'winter-storage' === untrailingslashit( $GLOBALS['wp']->request ) && is_404() ) {
+		wp_safe_redirect( oyc_ws_url(), 302 );
+		exit;
+	}
+}, 0 );
 
 // Members-only: never page-cache it (a cached copy would skip the login check), never index it.
 add_action( 'template_redirect', function () {
@@ -93,11 +102,11 @@ add_action( 'wp_enqueue_scripts', function () {
 }, 100 );
 
 /**
- * URL of a bundled diagram in assets/winter-storage/.
+ * URL of a bundled diagram in assets/winter-storage-guidelines/.
  *
  * @param string $name File name.
  * @return string
  */
 function oyc_ws_img( $name ) {
-	return get_template_directory_uri() . '/assets/winter-storage/' . $name;
+	return get_template_directory_uri() . '/assets/winter-storage-guidelines/' . $name;
 }

@@ -2,7 +2,7 @@
 /**
  * Template Name: Winter Storage Guidelines
  * Members-only winter wet storage guide ("Wintering Afloat"). Renders for a Page
- * with slug "winter-storage", or at /winter-storage/ with no Page (fallback in
+ * with slug "winter-storage-guidelines", or at /winter-storage-guidelines/ with no Page (fallback in
  * inc/winter-storage.php). Linked from Member Documents on the Members Area.
  *
  * @package Orienta_Yacht_Club
