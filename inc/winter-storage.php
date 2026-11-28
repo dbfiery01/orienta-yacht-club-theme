@@ -102,11 +102,11 @@ add_action( 'wp_enqueue_scripts', function () {
 }, 100 );
 
 /**
- * URL of a bundled diagram in assets/winter-storage-guidelines/.
+ * URL of a bundled diagram in assets/winter-storage/.
  *
  * @param string $name File name.
  * @return string
  */
 function oyc_ws_img( $name ) {
-	return get_template_directory_uri() . '/assets/winter-storage-guidelines/' . $name;
+	return get_template_directory_uri() . '/assets/winter-storage/' . $name;
 }
