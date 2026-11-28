@@ -54,6 +54,16 @@ add_filter( 'template_include', function ( $template ) {
 	return $tpl;
 }, 20 );
 
+// With no Page record, /winter-storage/ starts out as a 404, and WordPress'
+// "did you mean" redirect would send it to the similarly-named calendar event
+// (/events/winter-storage-ends/) before the fallback above gets to run.
+add_filter( 'redirect_canonical', function ( $redirect_url ) {
+	if ( isset( $GLOBALS['wp']->request ) && OYC_WS_SLUG === untrailingslashit( $GLOBALS['wp']->request ) ) {
+		return false;
+	}
+	return $redirect_url;
+} );
+
 // Members-only: never page-cache it (a cached copy would skip the login check), never index it.
 add_action( 'template_redirect', function () {
 	if ( is_page( OYC_WS_SLUG ) || ( isset( $GLOBALS['wp']->request ) && OYC_WS_SLUG === untrailingslashit( $GLOBALS['wp']->request ) ) ) {
