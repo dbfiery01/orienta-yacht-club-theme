@@ -26,6 +26,8 @@ if ( function_exists( 'oyc_user_may_view_members_content' ) && ! oyc_user_may_vi
 
 get_header();
 
+// Diagrams carry no-lazyload/skip-lazy so Smush leaves them alone (its lazy-load
+// swap left them blank on staging); the browser's own loading="lazy" still applies.
 $toc = array(
 	'why'      => 'Why it’s different',
 	'plan'     => 'The plan',
@@ -109,11 +111,11 @@ $toc = array(
 				<div class="ws-figs">
 					<figure class="ws-fig">
 						<figcaption class="ws-fig__title">With a pole</figcaption>
-						<img src="<?php echo esc_url( oyc_ws_img( 'dock-lines-pole.jpg' ) ); ?>" width="1200" height="313" loading="lazy" alt="Boat alongside the dock with a pole: one bow line to the pole, one to the bow cleat, stern lines to the stern cleat, and springs to the bow and stern cleats.">
+						<img src="<?php echo esc_url( oyc_ws_img( 'dock-lines-pole.jpg' ) ); ?>" width="1200" height="313" loading="lazy" decoding="async" class="no-lazyload skip-lazy" alt="Boat alongside the dock with a pole: one bow line to the pole, one to the bow cleat, stern lines to the stern cleat, and springs to the bow and stern cleats.">
 					</figure>
 					<figure class="ws-fig">
 						<figcaption class="ws-fig__title">No pole: both bow lines on one cleat or another available cleat</figcaption>
-						<img src="<?php echo esc_url( oyc_ws_img( 'dock-lines-no-pole.jpg' ) ); ?>" width="1200" height="313" loading="lazy" alt="Boat alongside the dock with no pole: both bow lines share the bow cleat, stern lines to the stern cleat, and springs to the bow and stern cleats.">
+						<img src="<?php echo esc_url( oyc_ws_img( 'dock-lines-no-pole.jpg' ) ); ?>" width="1200" height="313" loading="lazy" decoding="async" class="no-lazyload skip-lazy" alt="Boat alongside the dock with no pole: both bow lines share the bow cleat, stern lines to the stern cleat, and springs to the bow and stern cleats.">
 					</figure>
 					<p class="ws-legend"><span class="ws-legend__item"><span class="ws-swatch ws-swatch--orange"></span> Bow and stern lines, two of each</span><span class="ws-legend__item"><span class="ws-swatch ws-swatch--blue"></span> Fore and aft springs</span></p>
 					<p class="ws-caption">Springs run to the bow and stern cleats. With a pole, one bow line goes to the pole and one to a dock cleat; without one, both bow lines share the bow dock cleat. If other cleats are available, an ideal setup would be one line per cleat.</p>
@@ -126,17 +128,17 @@ $toc = array(
 			<h2>Tie off with a proper cleat hitch</h2>
 			<ol class="ws-hitch">
 				<li>
-					<img src="<?php echo esc_url( oyc_ws_img( 'cleat-1-turn.jpg' ) ); ?>" width="350" height="206" loading="lazy" alt="Line taking a full turn around the base of a cleat.">
+					<img src="<?php echo esc_url( oyc_ws_img( 'cleat-1-turn.jpg' ) ); ?>" width="350" height="206" loading="lazy" decoding="async" class="no-lazyload skip-lazy" alt="Line taking a full turn around the base of a cleat.">
 					<h3><span class="ws-steps__n">1</span>Take a full turn</h3>
 					<p>Lead the line to the far horn and take one full turn around the base, under both horns.</p>
 				</li>
 				<li>
-					<img src="<?php echo esc_url( oyc_ws_img( 'cleat-2-figure-eight.jpg' ) ); ?>" width="350" height="206" loading="lazy" alt="Line crossing over the top of the cleat in a figure eight.">
+					<img src="<?php echo esc_url( oyc_ws_img( 'cleat-2-figure-eight.jpg' ) ); ?>" width="350" height="206" loading="lazy" decoding="async" class="no-lazyload skip-lazy" alt="Line crossing over the top of the cleat in a figure eight.">
 					<h3><span class="ws-steps__n">2</span>Make a figure eight</h3>
 					<p>Cross over the top, pass under the opposite horn, then cross back over the top.</p>
 				</li>
 				<li>
-					<img src="<?php echo esc_url( oyc_ws_img( 'cleat-3-hitch.jpg' ) ); ?>" width="350" height="206" loading="lazy" alt="Finished cleat hitch with the tail pinned under a locking hitch.">
+					<img src="<?php echo esc_url( oyc_ws_img( 'cleat-3-hitch.jpg' ) ); ?>" width="350" height="206" loading="lazy" decoding="async" class="no-lazyload skip-lazy" alt="Finished cleat hitch with the tail pinned under a locking hitch.">
 					<h3><span class="ws-steps__n">3</span>Lock it with a hitch</h3>
 					<p>Twist an underhand loop, drop it over the horn so the tail is pinned, and pull tight.</p>
 				</li>
@@ -162,7 +164,7 @@ $toc = array(
 				</div>
 				<div class="ws-figs">
 					<figure class="ws-fig">
-						<img src="<?php echo esc_url( oyc_ws_img( 'snug-lines.jpg' ) ); ?>" width="1200" height="672" loading="lazy" alt="Slack line: the boat surges back and forth and jerks the line. Snug line: the boat is held in place under steady load.">
+						<img src="<?php echo esc_url( oyc_ws_img( 'snug-lines.jpg' ) ); ?>" width="1200" height="672" loading="lazy" decoding="async" class="no-lazyload skip-lazy" alt="Slack line: the boat surges back and forth and jerks the line. Snug line: the boat is held in place under steady load.">
 					</figure>
 					<p class="ws-caption">Because the dock floats, a snug line stays snug at any water level. Slack only gives the boat room to build up speed.</p>
 				</div>
@@ -187,7 +189,7 @@ $toc = array(
 				</div>
 				<div class="ws-figs">
 					<figure class="ws-fig">
-						<img src="<?php echo esc_url( oyc_ws_img( 'chafe-gear.jpg' ) ); ?>" width="1200" height="672" loading="lazy" alt="Bare line wears through where it bends over an edge; with chafe gear a sleeve covers the rub and is tied on at both ends.">
+						<img src="<?php echo esc_url( oyc_ws_img( 'chafe-gear.jpg' ) ); ?>" width="1200" height="672" loading="lazy" decoding="async" class="no-lazyload skip-lazy" alt="Bare line wears through where it bends over an edge; with chafe gear a sleeve covers the rub and is tied on at both ends.">
 					</figure>
 					<p class="ws-caption">The line rubs at the edge. A sleeve takes the wear instead, but only if it stays put, so tie it on at both ends.</p>
 				</div>
@@ -212,7 +214,7 @@ $toc = array(
 				</div>
 				<div class="ws-figs">
 					<figure class="ws-fig">
-						<img src="<?php echo esc_url( oyc_ws_img( 'fender-height.jpg' ) ); ?>" width="1200" height="621" loading="lazy" alt="Fender hung too low misses where the hull meets the dock, so the boat rolls and the hull hits the dock edge. Fender at dock-top height sits where the hull meets the dock.">
+						<img src="<?php echo esc_url( oyc_ws_img( 'fender-height.jpg' ) ); ?>" width="1200" height="621" loading="lazy" decoding="async" class="no-lazyload skip-lazy" alt="Fender hung too low misses where the hull meets the dock, so the boat rolls and the hull hits the dock edge. Fender at dock-top height sits where the hull meets the dock.">
 					</figure>
 					<p class="ws-caption">Seen from bow or stern. This positioning gives the fenders a flat surface to bear on, so they stay between the hull and the dock.</p>
 				</div>
