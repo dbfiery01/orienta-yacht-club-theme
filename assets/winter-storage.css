@@ -1,0 +1,116 @@
+/* =========================================================================
+   Winter Storage Guidelines (page-winter-storage.php) — loaded only there.
+   Works under the parent theme and OYC Fun. OYC Fun forces colours on
+   .section p/li/h2/h3/a with !important, so text colours here are scoped to
+   #winter and marked !important too. Dark mode = html[data-theme="dark"].
+   ========================================================================= */
+
+.ws-page { --ws-ink: #16324a; --ws-text: #2a2a2a; --ws-muted: #5a6b78; --ws-card: #ffffff; --ws-tint: #eef5fb;
+  --ws-line: rgba(11,46,74,0.12); --ws-accent: #1583cf; --ws-link: #1167a8; --ws-orange: #d9692a; --ws-red: #b23a3a;
+  --ws-green: #2f7a4f; --ws-navy: #0b2a4a; --ws-fig: #ffffff; }
+html[data-theme="dark"] .ws-page { --ws-ink: #f4eddd; --ws-text: #d6dfe9; --ws-muted: #9db0c3; --ws-card: #102b47; --ws-tint: #0c2237;
+  --ws-line: rgba(245,239,226,0.14); --ws-accent: #3d9be0; --ws-link: #6cb6ea; --ws-orange: #f0904f; --ws-red: #e07a7a;
+  --ws-green: #6cc08f; --ws-navy: #061a2e; --ws-fig: #e9eff5; }
+
+#winter, #winter p, #winter li { color: var(--ws-text) !important; }
+#winter h2, #winter h3, #winter strong { color: var(--ws-ink) !important; }
+#winter a:not(.btn) { color: var(--ws-link) !important; }
+
+/* Jump links */
+.ws-page .ws-toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 2rem; padding: 0; }
+#winter .ws-toc a { display: inline-block; padding: 6px 13px; border-radius: 999px; font-size: 0.88rem; font-weight: 600;
+  text-decoration: none; background: var(--ws-card); border: 1px solid var(--ws-line); color: var(--ws-ink) !important; }
+#winter .ws-toc a:hover { border-color: var(--ws-accent); color: var(--ws-accent) !important; }
+
+/* Blocks */
+.ws-page .ws-block { margin: 0 0 3rem; scroll-margin-top: 110px; }
+.ws-page .ws-block > h2 { font-size: 1.6rem; margin: 0 0 1.1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--ws-line); }
+.ws-page h3 { margin: 0 0 0.4rem; font-size: 1.06rem; }
+.ws-page p { margin: 0 0 0.7rem; line-height: 1.55; }
+.ws-page ul { margin: 0; padding: 0; list-style: none; }
+.ws-page ul li { position: relative; padding-left: 1.2rem; margin: 0 0 0.45rem; line-height: 1.5; }
+.ws-page ul li::before { content: ""; position: absolute; left: 0.1rem; top: 0.6em; width: 6px; height: 6px; border-radius: 50%; background: var(--ws-accent); }
+.ws-page ul.ws-checks li { padding-left: 1.6rem; }
+.ws-page ul.ws-checks li::before { content: "\2713"; width: auto; height: auto; top: 0; left: 0; background: none; color: var(--ws-green); font-weight: 800; }
+
+/* Cards + grids */
+.ws-page .ws-grid { display: grid; gap: 16px; }
+.ws-page .ws-grid--4 { grid-template-columns: repeat(4, 1fr); }
+.ws-page .ws-grid--3 { grid-template-columns: repeat(3, 1fr); }
+.ws-page .ws-grid--2 { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 960px) { .ws-page .ws-grid--4 { grid-template-columns: repeat(2, 1fr); } .ws-page .ws-grid--3 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .ws-page .ws-grid--4, .ws-page .ws-grid--3, .ws-page .ws-grid--2 { grid-template-columns: 1fr; } }
+.ws-page .ws-card { background: var(--ws-card); border: 1px solid var(--ws-line); border-top: 4px solid var(--ws-accent);
+  border-radius: 10px; padding: 16px 18px 10px; box-shadow: 0 4px 14px rgba(11,46,74,0.06); }
+.ws-page .ws-card--warn { border-top-color: var(--ws-orange); }
+.ws-page .ws-card--urgent { border-top-color: var(--ws-red); }
+.ws-page .ws-panel { background: var(--ws-tint); border: 1px solid var(--ws-line); border-radius: 12px; padding: 18px 20px 10px; }
+#winter .ws-goal { margin: 1rem 0 0; padding: 12px 16px; border-left: 4px solid var(--ws-accent); background: var(--ws-tint); border-radius: 0 8px 8px 0; font-style: italic; }
+#winter .ws-intro, #winter .ws-when, #winter .ws-caption, #winter .ws-note { color: var(--ws-muted) !important; }
+.ws-page .ws-caption { font-size: 0.9rem; font-style: italic; }
+.ws-page .ws-note { font-size: 0.88rem; }
+.ws-page .ws-when { font-size: 0.92rem; font-style: italic; }
+
+/* Plan steps */
+.ws-page .ws-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; counter-reset: none; }
+.ws-page .ws-steps > li { background: var(--ws-card); border: 1px solid var(--ws-line); border-radius: 10px; padding: 16px 18px 8px; margin: 0; }
+.ws-page .ws-steps > li::before { display: none; }
+.ws-page .ws-steps__n { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%;
+  background: var(--ws-navy); color: #fff; font-weight: 800; margin: 0 0 10px; }
+html[data-theme="dark"] .ws-page .ws-steps__n { background: #1d4a73; }
+.ws-page .ws-steps > li.is-storm .ws-steps__n { background: var(--ws-orange); }
+@media (max-width: 960px) { .ws-page .ws-steps { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .ws-page .ws-steps { grid-template-columns: 1fr; } }
+
+/* Text + figures side by side */
+.ws-page .ws-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; align-items: start; }
+@media (max-width: 860px) { .ws-page .ws-split { grid-template-columns: 1fr; } }
+#winter .ws-label { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ws-orange) !important; margin: 1rem 0 0.35rem; }
+.ws-page .ws-text > .ws-label:first-child, .ws-page .ws-panel > .ws-label:first-child { margin-top: 0; }
+.ws-page .ws-figs { display: flex; flex-direction: column; gap: 12px; }
+.ws-page .ws-fig { margin: 0; background: var(--ws-fig); border: 1px solid var(--ws-line); border-radius: 10px; overflow: hidden; }
+.ws-page .ws-fig img { display: block; width: 100%; height: auto; }
+#winter .ws-fig__title { display: block; padding: 8px 12px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #b4541c !important; background: #fff; }
+.ws-page .ws-legend { font-size: 0.88rem; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; }
+.ws-page .ws-swatch { display: inline-block; width: 22px; height: 4px; border-radius: 2px; vertical-align: middle; }
+.ws-page .ws-swatch--orange { background: #e8772e; }
+.ws-page .ws-swatch--blue { background: #2e6f9e; }
+.ws-page .ws-legend__item { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; }
+
+/* Cleat hitch steps */
+.ws-page .ws-hitch { list-style: none; margin: 0 0 16px; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.ws-page .ws-hitch > li { padding: 0; margin: 0; background: var(--ws-card); border: 1px solid var(--ws-line); border-radius: 10px; overflow: hidden; }
+.ws-page .ws-hitch > li::before { display: none; }
+.ws-page .ws-hitch img { display: block; width: 100%; height: auto; background: #fff; border-bottom: 1px solid var(--ws-line); }
+.ws-page .ws-hitch h3 { display: flex; align-items: center; gap: 10px; margin: 14px 16px 6px; }
+.ws-page .ws-hitch h3 .ws-steps__n { margin: 0; width: 28px; height: 28px; font-size: 0.9rem; flex: none; }
+.ws-page .ws-hitch p { margin: 0 16px 14px; }
+@media (max-width: 760px) { .ws-page .ws-hitch { grid-template-columns: 1fr; } .ws-page .ws-hitch img { max-width: 360px; margin: 0 auto; border-bottom: 0; } }
+
+/* Callouts */
+#winter .ws-callout { margin: 16px 0 0; padding: 13px 16px; border-radius: 10px; background: var(--ws-tint); border: 1px solid var(--ws-line); }
+#winter .ws-banner { margin: 16px 0 0; padding: 16px 20px; border-radius: 10px; background: var(--ws-navy); color: #f5efe2 !important; border-left: 6px solid var(--ws-orange); }
+#winter .ws-banner strong { color: #fff !important; }
+
+/* Visits */
+.ws-page .ws-visits { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 16px; }
+@media (max-width: 760px) { .ws-page .ws-visits { grid-template-columns: 1fr; } }
+.ws-page .ws-big { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 24px; border-radius: 12px; background: var(--ws-navy); color: #f5efe2; }
+.ws-page .ws-big__pre { font-size: 1rem; opacity: 0.85; }
+.ws-page .ws-big__num { font-size: 2.6rem; font-weight: 800; line-height: 1.05; color: #fff; }
+.ws-page .ws-big__post { font-size: 1rem; }
+.ws-page .ws-big__note { font-size: 0.88rem; font-style: italic; opacity: 0.8; margin-top: 8px; }
+.ws-page .ws-stack { display: flex; flex-direction: column; gap: 16px; }
+
+/* Storm phases */
+.ws-page .ws-pill { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 800; color: #fff; margin: 0 0 8px; }
+.ws-page .ws-phase--before { border-top-color: #2e6f9e; } .ws-page .ws-phase--before .ws-pill { background: #2e6f9e; }
+.ws-page .ws-phase--during { border-top-color: var(--ws-orange); } .ws-page .ws-phase--during .ws-pill { background: #d9692a; }
+.ws-page .ws-phase--after  { border-top-color: #2f7a4f; } .ws-page .ws-phase--after .ws-pill { background: #2f7a4f; }
+
+/* Contacts */
+.ws-page ul.ws-contacts li { padding-left: 0; margin-bottom: 0.7rem; }
+.ws-page ul.ws-contacts li::before { display: none; }
+#winter .ws-contacts__role { display: block; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ws-muted) !important; }
+.ws-page .ws-foot { margin-top: 1.2rem; font-weight: 600; }
+html[data-theme="dark"] #winter .ws-banner { background: rgba(240,144,79,0.14); }
