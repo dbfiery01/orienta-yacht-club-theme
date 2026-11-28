@@ -51,6 +51,7 @@ get_header();
 						array( 'url' => home_url( '/constitution-and-bylaws-2026/' ),  'label' => __( 'Constitution & Bylaws 2026', 'orienta-yacht-club' ) ),
 						array( 'url' => home_url( '/member-guidelines/' ),             'label' => __( 'Member Guidelines', 'orienta-yacht-club' ) ),
 						array( 'url' => home_url( '/member-rental-agreement/' ),       'label' => __( 'Club Rental Agreement', 'orienta-yacht-club' ) ),
+						array( 'url' => function_exists( 'oyc_ws_url' ) ? oyc_ws_url() : home_url( '/winter-storage/' ), 'label' => __( 'Winter Storage Guidelines', 'orienta-yacht-club' ) ),
 					);
 					foreach ( $dash_docs as $doc ) {
 						printf(
