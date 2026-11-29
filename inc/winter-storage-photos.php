@@ -118,18 +118,18 @@ function oyc_wsp_asset( $path ) {
 function oyc_wsp_photos() {
 	return array(
 		'recent'  => array(
-			array( 'file' => 'ws-07', 'w' => 900, 'h' => 1600, 'date' => 'Dec 14, 2025', 'caption' => 'A deicer stirring open a hole in new ice during a December snowfall.' ),
-			array( 'file' => 'ws-09', 'w' => 900, 'h' => 1600, 'date' => 'Jan 26, 2026', 'caption' => 'Snow on the docks, open water in the slips, ice across the harbor.' ),
-			array( 'file' => 'ws-10', 'w' => 900, 'h' => 1600, 'date' => 'Feb 1, 2026', 'caption' => 'A bright morning after the snow, boats snug in open water.' ),
-			array( 'file' => 'ws-02', 'w' => 900, 'h' => 1600, 'date' => 'Feb 8, 2026', 'caption' => 'Clear water at the slips while the harbor beyond stays frozen.' ),
-			array( 'file' => 'ws-08', 'w' => 900, 'h' => 1600, 'date' => 'Feb 21, 2026', 'caption' => 'Ice breaking up at the edge of the open water.' ),
-			array( 'file' => 'ws-06', 'w' => 900, 'h' => 1600, 'date' => 'Feb 22, 2026', 'caption' => 'Footprints from a dock check after fresh snow.' ),
+			array( 'file' => 'ws-07', 'w' => 900, 'h' => 1600, 'date' => 'Dec 14, 2025', 'caption' => 'A deicer stirring open a hole in new ice during a December snowfall' ),
+			array( 'file' => 'ws-09', 'w' => 900, 'h' => 1600, 'date' => 'Jan 26, 2026', 'caption' => 'Snow on the docks, open water in the slips, ice across the harbor' ),
+			array( 'file' => 'ws-10', 'w' => 900, 'h' => 1600, 'date' => 'Feb 1, 2026', 'caption' => 'A bright morning after the snow, boats snug in open water' ),
+			array( 'file' => 'ws-02', 'w' => 900, 'h' => 1600, 'date' => 'Feb 8, 2026', 'caption' => 'Clear water at the slips while the harbor beyond stays frozen' ),
+			array( 'file' => 'ws-08', 'w' => 900, 'h' => 1600, 'date' => 'Feb 21, 2026', 'caption' => 'Ice breaking up at the edge of the open water' ),
+			array( 'file' => 'ws-06', 'w' => 900, 'h' => 1600, 'date' => 'Feb 22, 2026', 'caption' => 'Footprints from a dock check after fresh snow' ),
 		),
 		'earlier' => array(
-			array( 'file' => 'ws-03', 'w' => 1200, 'h' => 1600, 'date' => 'Feb 4, 2023', 'caption' => 'Shrink-wrapped boats on a sunny February day.' ),
-			array( 'file' => 'ws-04', 'w' => 1600, 'h' => 900, 'date' => 'Jan 23, 2016', 'caption' => 'Riding out a snowstorm under shrink wrap.' ),
-			array( 'file' => 'ws-01', 'w' => 900, 'h' => 1600, 'date' => 'Jan 23, 2016', 'caption' => 'The same storm from the water, looking back at the clubhouse.' ),
-			array( 'file' => 'ws-05', 'w' => 1600, 'h' => 901, 'date' => 'Feb 15, 2014', 'caption' => 'The harbor iced over, with the slips by the clubhouse still open.' ),
+			array( 'file' => 'ws-03', 'w' => 1200, 'h' => 1600, 'date' => 'Feb 4, 2023', 'caption' => 'Shrink-wrapped boats on a sunny February day' ),
+			array( 'file' => 'ws-04', 'w' => 1600, 'h' => 900, 'date' => 'Jan 23, 2016', 'caption' => 'Riding out a snowstorm under shrink wrap' ),
+			array( 'file' => 'ws-01', 'w' => 900, 'h' => 1600, 'date' => 'Jan 23, 2016', 'caption' => 'The same storm from the water, looking back at the clubhouse' ),
+			array( 'file' => 'ws-05', 'w' => 1600, 'h' => 901, 'date' => 'Feb 15, 2014', 'caption' => 'The harbor iced over, with the slips by the clubhouse still open' ),
 		),
 	);
 }
