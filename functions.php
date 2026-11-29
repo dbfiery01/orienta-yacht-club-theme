@@ -264,6 +264,12 @@ require_once get_template_directory() . '/inc/bulletin-board.php';
 require_once get_template_directory() . '/inc/winter-storage.php';
 
 /**
+ * Winter Storage Photos: members-only gallery at /winter-storage-photos/ (theme-rendered),
+ * linked from Member Documents and the Winter Storage Guidelines page.
+ */
+require_once get_template_directory() . '/inc/winter-storage-photos.php';
+
+/**
  * Racing: race RSVP, the racers-only hub at /racing/, Crew Wanted / Boat
  * Wanted board, crew and yacht profiles, and emailing racers (Race Committee).
  */
@@ -538,7 +544,7 @@ function oyc_hero_header_body_class( $classes ) {
 	}
 	// Fully-immersive pages (fixed photo background): the menu stays transparent
 	// the whole way down instead of turning solid on scroll.
-	if ( is_front_page() || is_page( array( 'about', 'boating', 'fishing', 'visitors', 'membership', 'membership-application', 'member-login-setup', 'calendar', 'contact', 'members-area', 'mamaroneck-harbor', 'thank-you-application', 'oyc-resources', 'videos', '2026-fee-schedule', 'edit-profile', 'storm-warnings', 'facilities', 'reciprocity-list', 'approach', 'fleet-roster', 'photo-gallery', 'video-streaming', 'live-video-streaming', 'slip-waiting-list', 'dock-assignments', 'constitution-and-bylaws-2026', 'club-rental-agreement', 'member-guidelines-2026', 'member-guidelines', 'member-rental-agreement', 'video-gallery', 'dock-and-dine', 'bulletin-board', 'racing', 'winter-storage-guidelines' ) ) ) {
+	if ( is_front_page() || is_page( array( 'about', 'boating', 'fishing', 'visitors', 'membership', 'membership-application', 'member-login-setup', 'calendar', 'contact', 'members-area', 'mamaroneck-harbor', 'thank-you-application', 'oyc-resources', 'videos', '2026-fee-schedule', 'edit-profile', 'storm-warnings', 'facilities', 'reciprocity-list', 'approach', 'fleet-roster', 'photo-gallery', 'video-streaming', 'live-video-streaming', 'slip-waiting-list', 'dock-assignments', 'constitution-and-bylaws-2026', 'club-rental-agreement', 'member-guidelines-2026', 'member-guidelines', 'member-rental-agreement', 'video-gallery', 'dock-and-dine', 'bulletin-board', 'racing', 'winter-storage-guidelines', 'winter-storage-photos' ) ) ) {
 		$classes[] = 'oyc-immersive';
 	}
 	return $classes;

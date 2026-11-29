@@ -319,6 +319,7 @@ add_action( 'template_redirect', function () {
 			'member-rental-agreement',  // real content page (club-rental-agreement 301-redirects here)
 			'reciprocity-list',         // linked from the Members Area Quick Links
 			'winter-storage-guidelines', // Winter Storage Guidelines (Member Documents)
+			'winter-storage-photos',     // Winter Storage Photos (Member Documents)
 		);
 	$is_members_only = in_array( $slug, $always_members, true ) || get_post_meta( $post_id, '_oyc_members_only', true );
 	if ( ! $is_members_only ) {

@@ -57,6 +57,8 @@ $toc = array(
 <section class="section">
 	<div class="container page-content ws-page" id="winter">
 
+		<p class="ws-photos-link"><a href="<?php echo esc_url( function_exists( 'oyc_wsp_url' ) ? oyc_wsp_url() : home_url( '/winter-storage-photos/' ) ); ?>"><?php esc_html_e( 'See it in photos', 'orienta-yacht-club' ); ?> <span aria-hidden="true">&rarr;</span></a> <span class="ws-photos-link__sub"><?php esc_html_e( 'Snow, ice and the deicers at work, from past winters at the club.', 'orienta-yacht-club' ); ?></span></p>
+
 		<nav class="ws-toc" aria-label="<?php esc_attr_e( 'On this page', 'orienta-yacht-club' ); ?>">
 			<?php foreach ( $toc as $id => $label ) : ?>
 				<a href="#ws-<?php echo esc_attr( $id ); ?>"><?php echo esc_html( $label ); ?></a>
