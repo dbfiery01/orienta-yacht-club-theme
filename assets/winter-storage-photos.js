@@ -29,7 +29,7 @@
 		var b = document.createElement('b');
 		b.textContent = a.getAttribute('data-date') || '';
 		cap.appendChild(b);
-		cap.appendChild(document.createTextNode(a.getAttribute('data-caption') || ''));
+		cap.appendChild(document.createTextNode(' - ' + (a.getAttribute('data-caption') || '')));
 		count.textContent = (idx + 1) + ' / ' + links.length;
 		// Warm the next photo.
 		var n = new Image();

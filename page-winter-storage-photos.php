@@ -66,7 +66,7 @@ $wsp_has_video = file_exists( get_template_directory() . '/assets/winter-storage
 					poster="<?php echo esc_url( oyc_wsp_asset( 'video/deicer-2026-02-01.jpg' ) ); ?>">
 					<source src="<?php echo esc_url( oyc_wsp_asset( $wsp_video ) ); ?>" type="video/mp4">
 				</video>
-				<figcaption><?php esc_html_e( 'February 1, 2026. With the harbor frozen solid, the deicers keep a pool of open water moving along the docks.', 'orienta-yacht-club' ); ?></figcaption>
+				<figcaption><?php echo '<span class="wsp-date">' . esc_html__( 'Feb 1, 2026', 'orienta-yacht-club' ) . '</span> - ' . esc_html__( 'With the harbor frozen solid, the deicers keep a pool of open water moving along the docks', 'orienta-yacht-club' ); ?></figcaption>
 			</figure>
 		</section>
 		<?php endif; ?>
@@ -87,7 +87,7 @@ $wsp_has_video = file_exists( get_template_directory() . '/assets/winter-storage
 								loading="lazy" decoding="async" class="no-lazyload skip-lazy"
 								alt="<?php echo esc_attr( $p['caption'] ); ?>">
 						</a>
-						<figcaption><span class="wsp-date"><?php echo esc_html( $p['date'] ); ?></span><?php echo esc_html( $p['caption'] ); ?></figcaption>
+						<figcaption><span class="wsp-date"><?php echo esc_html( $p['date'] ); ?></span> - <?php echo esc_html( $p['caption'] ); ?></figcaption>
 					</figure>
 				<?php endforeach; ?>
 			</div>

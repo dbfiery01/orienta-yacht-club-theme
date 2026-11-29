@@ -121,7 +121,7 @@ html[data-theme="dark"] #winter .ws-banner { background: rgba(240,144,79,0.14); 
 #winter .wsp-intro { font-size: 1.05rem; margin: 0 0 2rem; }
 .wsp-page figure { margin: 0; }
 #winter figcaption { font-size: 0.92rem; line-height: 1.45; color: var(--ws-muted) !important; margin-top: 0.55rem; }
-#winter .wsp-date { display: block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ws-accent) !important; margin-bottom: 2px; }
+#winter .wsp-date { font-weight: 700; color: var(--ws-accent) !important; white-space: nowrap; }
 
 .wsp-page .wsp-video { max-width: 880px; }
 .wsp-page .wsp-video__player { display: block; width: 100%; height: auto; aspect-ratio: 20 / 9; background: #000; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
@@ -149,7 +149,7 @@ html[data-theme="dark"] #winter .ws-banner { background: rgba(240,144,79,0.14); 
 .wsp-lb[hidden] { display: none; }
 .wsp-lb__img { max-width: 100%; max-height: calc(100vh - 150px); object-fit: contain; border-radius: 6px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); touch-action: pan-y; user-select: none; }
 .wsp-lb__cap { color: #e9eff5; text-align: center; max-width: 720px; margin-top: 12px; font-size: 0.95rem; line-height: 1.45; }
-.wsp-lb__cap b { display: block; color: #6cb6ea; font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; }
+.wsp-lb__cap b { color: #6cb6ea; white-space: nowrap; }
 .wsp-lb__btn { position: absolute; border: 0; background: rgba(255,255,255,0.14); color: #fff; width: 46px; height: 46px; border-radius: 50%; font-size: 1.6rem; line-height: 46px; text-align: center; cursor: pointer; padding: 0; }
 .wsp-lb__btn:hover, .wsp-lb__btn:focus-visible { background: rgba(255,255,255,0.28); outline: none; }
 .wsp-lb__close { top: 10px; right: 12px; }
