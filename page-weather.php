@@ -229,6 +229,12 @@ if ( ! $oyc_weather_menu ) {
 	.nh-w{font-size:20px;font-weight:700;color:var(--ink)}
 	.nh-w small{font-size:11px;color:var(--muted);font-weight:600}
 	.nh-g{font-size:12px;color:var(--muted)}
+	/* air temp for each hour of the block: thermometer glyph + "42° · 45°" */
+	.nh-a{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:4px;padding-top:4px;
+		border-top:1px dashed var(--edge);font-size:13px;color:var(--ink)}
+	.nh-a b{font-weight:600}
+	.nh-sep{color:var(--faint);margin:0 1px}
+	.nh-ti{width:14px;height:14px;flex:none;color:var(--amber)}
 	.nt-row4{margin-top:12px}
 	@media (max-width:1100px){
 		.now-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -605,7 +611,7 @@ if ( ! $oyc_weather_menu ) {
 				<div class="card" data-card="forecast">
 					<h2>Marine Forecast <span class="sta" id="fcZone">NWS Zone ANZ335</span></h2>
 					<div class="fc" id="forecast"><div class="fc-row"><span class="miss">Loading forecast&hellip;</span></div></div>
-					<div class="nh" id="nextHours" aria-label="Next 12 hours in 2-hour blocks: wind, gusts and seas"></div>
+					<div class="nh" id="nextHours" aria-label="Next 12 hours in 2-hour blocks: wind, gusts, seas and air temperature"></div>
 					<div class="now-go"><button type="button" class="go-btn" data-go="forecast">Full 7-day forecast</button></div>
 				</div>
 				<div class="card graph-card" data-card="graph">
@@ -2023,23 +2029,26 @@ if ( ! $oyc_weather_menu ) {
 	}
 	// Next 12 hours in 2-hour blocks on even hours (e.g. 10–12, 12–2, 2–4 …),
 	// starting with the block we're in now. Each block shows the wind range
-	// over its two hours, the average direction, the top gust and the top seas.
+	// over its two hours, the average direction, the top gust and the top seas,
+	// then the air temperature for each of its two hours.
 	function renderNextHours(){
 		var box = $('nextHours'); if(!box || !nhWind) return;
 		var start = new Date(); start.setMinutes(0, 0, 0); start.setHours(start.getHours() - start.getHours() % 2);
 		var wv = {};
 		if(nhWave && nhWave.time){ nhWave.time.forEach(function(t, k){ wv[t] = nhWave.wave_height[k]; }); }
 		function ap(h){ return (h % 12 || 12) + (h % 24 >= 12 ? 'p' : 'a'); }
+		var TH = '<svg class="nh-ti" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.5V5a2.5 2.5 0 0 0-5 0v9.5a4.5 4.5 0 1 0 5 0Z"/><circle cx="11.5" cy="17.8" r="1.7" fill="currentColor"/><path d="M11.5 9v8"/></svg>';
 		var out = [];
 		for(var b = 0; b < 6; b++){
 			var t0 = start.getTime() + b*2*3600000, t1 = t0 + 2*3600000;
-			var sp = [], gs = [], hts = [], u = 0, v = 0;
+			var sp = [], gs = [], hts = [], tp = [], u = 0, v = 0;
 			nhWind.time.forEach(function(t, k){
 				var ms = new Date(t).getTime(); if(ms < t0 || ms >= t1) return;
 				var s1 = nhWind.wind_speed_10m[k], g1 = nhWind.wind_gusts_10m[k], d1 = nhWind.wind_direction_10m[k];
 				if(s1 != null){ sp.push(s1); if(d1 != null){ u += s1*Math.sin(d1*Math.PI/180); v += s1*Math.cos(d1*Math.PI/180); } }
 				if(g1 != null) gs.push(g1);
 				if(wv[t] != null) hts.push(wv[t]);
+				if(nhWind.temperature_2m && nhWind.temperature_2m[k] != null) tp.push(Math.round(nhWind.temperature_2m[k]));
 			});
 			if(!sp.length) continue;
 			var lo = Math.round(Math.min.apply(null, sp)), hi = Math.round(Math.max.apply(null, sp));
@@ -2049,7 +2058,10 @@ if ( ! $oyc_weather_menu ) {
 			out.push('<div class="nh-h"><div class="nh-t">' + lbl + '</div>'
 				+ '<div class="nh-w">' + (lo === hi ? lo : lo + '–' + hi) + '<small> kt' + (dir != null ? ' ' + dirCardinal(dir) : '') + '</small></div>'
 				+ '<div class="nh-g">' + (gs.length ? 'g' + Math.round(Math.max.apply(null, gs)) : '')
-				+ (hts.length ? ' · ' + (Math.round(Math.max.apply(null, hts)*10)/10) + ' ft' : '') + '</div></div>');
+				+ (hts.length ? ' · ' + (Math.round(Math.max.apply(null, hts)*10)/10) + ' ft' : '') + '</div>'
+				+ (tp.length ? '<div class="nh-a" title="Air temperature each hour">' + TH
+					+ tp.map(function(x){ return '<b>' + x + '°</b>'; }).join('<span class="nh-sep">·</span>') + '</div>' : '')
+				+ '</div>');
 		}
 		box.innerHTML = out.join('');
 	}
