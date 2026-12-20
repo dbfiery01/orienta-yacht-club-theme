@@ -66,7 +66,7 @@ function oyc_bc_card_html() {
 		<div class="oyc-bc-card__body">
 			<p class="oyc-bc-card__kicker">Award</p>
 			<h2 id="oyc-bc-title" class="oyc-bc-card__title"><?php echo esc_html( OYC_BC_YEAR ); ?> Boaters&#8217; Choice Award</h2>
-			<p>Orienta Yacht Club is proud to be named a <?php echo esc_html( OYC_BC_YEAR ); ?> Boaters&#8217; Choice marina by Marinas.com, presented by Dockwa. The award comes entirely from boater reviews, so thank you to every guest who stayed with us and shared their experience. See you on the water!</p>
+			<p>For the second year in a row, Orienta Yacht Club is proud to be named a <?php echo esc_html( OYC_BC_YEAR ); ?> Boaters&#8217; Choice marina by Marinas.com, presented by Dockwa. The award comes entirely from boater reviews, so thank you to every guest who stayed with us and shared their experience. See you on the water!</p>
 			<p class="oyc-bc-card__cta"><a href="<?php echo esc_url( OYC_BC_DOCKWA_URL ); ?>" target="_blank" rel="noopener">Reserve on Dockwa</a></p>
 		</div>
 	</section>
