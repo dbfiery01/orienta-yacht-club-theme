@@ -45,6 +45,7 @@ get_header();
 				</a>
 			<?php endif; ?>
 		</div>
+		<?php if ( function_exists( 'oyc_bc_hero_ribbon' ) ) { oyc_bc_hero_ribbon(); } ?>
 	</div>
 	<div class="hero-scroll" aria-hidden="true"><span></span></div>
 </section>

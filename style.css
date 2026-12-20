@@ -4,7 +4,7 @@ Theme URI: https://orientayc.org
 Author: Orienta Yacht Club
 Author URI: https://orientayc.org
 Description: Custom theme for the Orienta Yacht Club, Mamaroneck, NY. Founded 1907. Includes a fully editable single-page front page powered by the WordPress Customizer.
-Version: 1.7.502
+Version: 1.7.503
 Requires at least: 6.0
 Tested up to: 6.5
 Requires PHP: 7.4
@@ -3665,3 +3665,58 @@ html[data-theme="dark"] .cal-cell--other-month .cal-day-num{ color:#64748a !impo
 .dash-race__date { font-weight: 600; color: #5a6b78; }
 html[data-theme="dark"] .dash-race__name { color: #f4eddd; }
 html[data-theme="dark"] .dash-race__date { color: #9db0c3; }
+
+/* ── 2026 Boaters' Choice Award (v1.7.503) ── */
+.oyc-bc-seal { flex: 0 0 auto; display: block; }
+.oyc-bc-seal__ring { fill: #0b2a4a; stroke: #d4a851; stroke-width: 3; }
+.oyc-bc-seal__leaf { fill: #d4a851; }
+.oyc-bc-seal__star { fill: #d4a851; }
+.oyc-bc-seal__year { fill: #fff; font: 700 17px/1 "Open Sans", system-ui, sans-serif; }
+.oyc-bc-seal__label { fill: #f5efe2; font: 700 7px/1 "Open Sans", system-ui, sans-serif; letter-spacing: .06em; }
+
+.oyc-bc-ribbon {
+  display: inline-flex; align-items: center; gap: .7rem;
+  margin-top: 1.4rem; padding: .45rem 1rem .45rem .45rem;
+  border-radius: 999px;
+  background: rgba(4, 22, 42, 0.55);
+  border: 1px solid rgba(212, 168, 81, 0.7);
+  color: #fff !important; text-decoration: none !important;
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  transition: background .2s ease;
+}
+.oyc-bc-ribbon:hover, .oyc-bc-ribbon:focus-visible { background: rgba(4, 22, 42, 0.75); }
+.oyc-bc-ribbon__text { display: flex; flex-direction: column; line-height: 1.25; text-align: left; }
+.oyc-bc-ribbon__text strong { font-size: .98rem; font-weight: 700; color: #fff; }
+.oyc-bc-ribbon__text span { font-size: .8rem; color: rgba(245, 239, 226, 0.85); }
+
+.oyc-bc-card {
+  display: flex; align-items: center; gap: 1.4rem;
+  margin: 1.6rem 0 2rem; padding: 1.3rem 1.5rem;
+  background: #fff; color: #04162a;
+  border: 1px solid rgba(11, 42, 74, 0.14);
+  border-left: 5px solid #d4a851;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(4, 22, 42, 0.08);
+}
+.oyc-bc-card__body > p { margin: 0 0 .6rem; line-height: 1.6; }
+.oyc-bc-card__kicker {
+  font-size: .75rem !important; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: #a37a2e; margin-bottom: .2rem !important;
+}
+.oyc-bc-card .oyc-bc-card__title {
+  margin: 0 0 .5rem !important; padding: 0 !important; border: 0 !important;
+  font-size: 1.45rem; line-height: 1.25; color: #0b2a4a;
+}
+.oyc-bc-card__cta { margin-bottom: 0 !important; }
+.oyc-bc-card__cta a { font-weight: 700; }
+html[data-theme="dark"] .oyc-bc-card {
+  background: #0f2236; color: #e6edf5; border-color: rgba(255,255,255,0.12); border-left-color: #d4a851;
+}
+html[data-theme="dark"] .oyc-bc-card .oyc-bc-card__title { color: #fff; }
+html[data-theme="dark"] .oyc-bc-card__kicker { color: #d4a851; }
+@media (max-width: 600px) {
+  .oyc-bc-card { flex-direction: column; align-items: flex-start; gap: .9rem; padding: 1.1rem; }
+  .oyc-bc-card .oyc-bc-seal { width: 76px; height: 76px; }
+  .oyc-bc-ribbon { margin-top: 1.1rem; }
+  .oyc-bc-ribbon__text strong { font-size: .9rem; }
+}
