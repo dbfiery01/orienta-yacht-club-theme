@@ -13,6 +13,7 @@
 				<p class="footer-club-name"><?php bloginfo( 'name' ); ?></p>
 			<?php endif; ?>
 			<p class="footer-desc">Located in the scenic and well-protected East Basin of Mamaroneck Harbor, easily accessible through a well-marked, deep-water channel. Mamaroneck is a gateway to great fishing, sailboat racing, cruising, and just plain &#8220;messing about in boats.&#8221;</p>
+			<?php if ( function_exists( 'oyc_bc_footer_badge' ) ) { oyc_bc_footer_badge(); } ?>
 		</div>
 
 		<!-- Nav columns -->

@@ -319,6 +319,9 @@ require_once get_template_directory() . '/inc/enc-cache.php';
  */
 require_once get_template_directory() . '/inc/nav-notices.php';
 
+// 2026 Boaters' Choice Award: home hero ribbon + Visitors page card.
+require_once get_template_directory() . '/inc/boaters-choice.php';
+
 /**
  * Inject Customizer-overridden section background images as inline CSS.
  * Only outputs rules when a Customizer image has been set (non-empty),
