@@ -4,7 +4,7 @@ Theme URI: https://orientayc.org
 Author: Orienta Yacht Club
 Author URI: https://orientayc.org
 Description: Custom theme for the Orienta Yacht Club, Mamaroneck, NY. Founded 1907. Includes a fully editable single-page front page powered by the WordPress Customizer.
-Version: 1.7.503
+Version: 1.7.504
 Requires at least: 6.0
 Tested up to: 6.5
 Requires PHP: 7.4
@@ -3678,16 +3678,19 @@ html[data-theme="dark"] .dash-race__date { color: #9db0c3; }
   display: inline-flex; align-items: center; gap: .7rem;
   margin-top: 1.4rem; padding: .45rem 1rem .45rem .45rem;
   border-radius: 999px;
-  background: rgba(4, 22, 42, 0.55);
-  border: 1px solid rgba(212, 168, 81, 0.7);
-  color: #fff !important; text-decoration: none !important;
-  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
-  transition: background .2s ease;
+  background: #fff;
+  border: 1px solid #c9a24a;
+  box-shadow: 0 2px 8px rgba(4, 22, 42, 0.08);
+  color: #0b2a4a !important; text-decoration: none !important;
+  transition: box-shadow .2s ease, border-color .2s ease;
 }
-.oyc-bc-ribbon:hover, .oyc-bc-ribbon:focus-visible { background: rgba(4, 22, 42, 0.75); }
+.oyc-bc-ribbon:hover, .oyc-bc-ribbon:focus-visible { border-color: #9a7a2e; box-shadow: 0 4px 14px rgba(4, 22, 42, 0.16); }
 .oyc-bc-ribbon__text { display: flex; flex-direction: column; line-height: 1.25; text-align: left; }
-.oyc-bc-ribbon__text strong { font-size: .98rem; font-weight: 700; color: #fff; }
-.oyc-bc-ribbon__text span { font-size: .8rem; color: rgba(245, 239, 226, 0.85); }
+.oyc-bc-ribbon__text strong { font-size: .98rem; font-weight: 700; color: #0b2a4a; }
+.oyc-bc-ribbon__text span { font-size: .8rem; color: #5a6b7d; }
+html[data-theme="dark"] .oyc-bc-ribbon { background: #0f2236; border-color: #c9a24a; color: #fff !important; }
+html[data-theme="dark"] .oyc-bc-ribbon__text strong { color: #fff; }
+html[data-theme="dark"] .oyc-bc-ribbon__text span { color: #b8c4d1; }
 
 .oyc-bc-card {
   display: flex; align-items: center; gap: 1.4rem;
