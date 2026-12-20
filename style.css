@@ -3667,12 +3667,12 @@ html[data-theme="dark"] .dash-race__name { color: #f4eddd; }
 html[data-theme="dark"] .dash-race__date { color: #9db0c3; }
 
 /* ── 2026 Boaters' Choice Award (v1.7.503) ── */
-.oyc-bc-seal { flex: 0 0 auto; display: block; }
-.oyc-bc-seal__ring { fill: #0b2a4a; stroke: #d4a851; stroke-width: 3; }
-.oyc-bc-seal__leaf { fill: #d4a851; }
-.oyc-bc-seal__star { fill: #d4a851; }
-.oyc-bc-seal__year { fill: #fff; font: 700 17px/1 "Open Sans", system-ui, sans-serif; }
-.oyc-bc-seal__label { fill: #f5efe2; font: 700 7px/1 "Open Sans", system-ui, sans-serif; letter-spacing: .06em; }
+.oyc-bc-seal { flex: 0 0 auto; display: block; height: auto; border-radius: 50%; }
+.oyc-bc-ribbon .oyc-bc-seal { width: 52px; height: 52px; }
+.oyc-bc-card .oyc-bc-seal { width: 132px; height: 132px; }
+.oyc-bc-footer-badge { display: inline-block; margin-top: 1rem; line-height: 0; }
+.oyc-bc-footer-badge img { width: 186px; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px rgba(255,255,255,0.18); }
+.oyc-bc-footer-badge:hover img, .oyc-bc-footer-badge:focus-visible img { box-shadow: 0 0 0 2px #fbbd16; }
 
 .oyc-bc-ribbon {
   display: inline-flex; align-items: center; gap: .7rem;
@@ -3716,7 +3716,7 @@ html[data-theme="dark"] .oyc-bc-card .oyc-bc-card__title { color: #fff; }
 html[data-theme="dark"] .oyc-bc-card__kicker { color: #d4a851; }
 @media (max-width: 600px) {
   .oyc-bc-card { flex-direction: column; align-items: flex-start; gap: .9rem; padding: 1.1rem; }
-  .oyc-bc-card .oyc-bc-seal { width: 76px; height: 76px; }
+  .oyc-bc-card .oyc-bc-seal { width: 110px; height: 110px; }
   .oyc-bc-ribbon { margin-top: 1.1rem; }
   .oyc-bc-ribbon__text strong { font-size: .9rem; }
 }
