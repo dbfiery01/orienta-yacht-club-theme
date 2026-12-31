@@ -35,7 +35,7 @@ define( 'OYC_ENC_MAX_AGE', 30 * DAY_IN_SECONDS );
 define( 'OYC_ENC_REFRESH', 7 * DAY_IN_SECONDS );
 define( 'OYC_ENC_MAX_BYTES', 1100 * 1024 * 1024 );    // 1.1 GB ceiling (600 MB until 2026-12-31; zoom 13 now pre-loaded LIS to Cape Cod)
 /* Area we cache at all (Chesapeake to Cape Cod), and home waters we pre-load. */
-define( 'OYC_ENC_AREA', '38.0,-77.0,42.5,-69.5' );     // south,west,north,east
+define( 'OYC_ENC_AREA', '31.0,-77.0,42.5,-63.0' );     // south,west,north,east (east to Nantucket Shoals + Bermuda, 2026-12-31)
 define( 'OYC_ENC_HOME', '40.78,-73.84,41.08,-73.38' );
 define( 'OYC_ENC_HOME_ZOOMS', '9,10,11,12,13,14,15,16' );   // every zoom the chart caches (~8,600 tiles, ~250 MB)
 /* Tiles at this zoom and below are drawn at 2x pixels (more chart detail when
@@ -770,9 +770,27 @@ function oyc_enc_ext_tiles() {
 		$home[ $t[0] . '/' . $t[1] . '/' . $t[2] ] = 1;
 	}
 	$files = glob( get_template_directory() . '/assets/chartbg/12/*/*.png' );
+	/* only Long Island Sound to Cape Cod (the chart reaches Bermuda since
+	   2026-12-31, but warming every offshore tile would hammer NOAA); offshore
+	   tiles are cached when someone looks at them. */
+	$x0 = (int) floor( ( -74.1 + 180 ) / 360 * 4096 );
+	$x1 = (int) floor( ( -69.9 + 180 ) / 360 * 4096 );
+	$yl = function ( $lat ) {
+		$r = deg2rad( $lat );
+		return (int) floor( ( 1 - log( tan( $r ) + 1 / cos( $r ) ) / M_PI ) / 2 * 4096 );
+	};
+	$y0 = $yl( 42.1 );
+	$y1 = $yl( 40.5 );
 	foreach ( (array) $files as $f ) {
 		$x12 = (int) basename( dirname( $f ) );
 		$y12 = (int) basename( $f, '.png' );
+		if ( $x12 < $x0 || $x12 > $x1 || $y12 < $y0 || $y12 > $y1 ) {
+			continue;   /* outside the home box */
+		}
+		$sz = filesize( $f ) < 300 ? @getimagesize( $f ) : null;
+		if ( $sz && 1 === (int) $sz[0] ) {
+			continue;   /* all land (1 px tile from tools/build-chartbg.py) */
+		}
 		for ( $i = 0; $i < 4; $i++ ) {
 			$x = 2 * $x12 + ( $i & 1 );
 			$y = 2 * $y12 + ( $i >> 1 );

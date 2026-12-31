@@ -1,0 +1,73 @@
+# Rebuild the map's own chart (assets/chartbg), soundings (assets/soundings)
+# and, on dev, the Identify copy, from NOAA's ENC cells for the whole own-chart
+# area (tools/chart_area.py: Long Island Sound, Nantucket Shoals and the lanes,
+# offshore to just past Bermuda) plus ETOPO 2022 depths where NOAA has no chart
+# (Bermuda). NOAA's hosts are blocked from cloud sandboxes, so this runs here.
+#
+# Run it: change tools/chart-build.request on a claude/* branch and push (the
+# result is committed back to that branch), or start it by hand.
+name: Chart build (own chart + soundings)
+
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['tools/chart-build.request']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chart-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install
+        run: pip install pyogrio geopandas shapely pillow numpy scipy contourpy
+
+      - name: NOAA ENC cells for the area
+        run: tools/fetch-enc.sh /tmp/enc 2>&1 | tee /tmp/build.log
+
+      - name: ETOPO 2022 depths (ERDDAP, 30 arc-seconds)
+        run: |
+          U='https://coastwatch.pfeg.noaa.gov/erddap/griddap/ETOPO_2022_v1_15s.nc'
+          for q in 'z%5B(31.0):2:(42.6)%5D%5B(-74.6):2:(-63.0)%5D' 'z%5B(42.6):2:(31.0)%5D%5B(-74.6):2:(-63.0)%5D'; do
+            curl -fsSL --retry 3 -o /tmp/etopo.nc "$U?$q" && break || echo "ERDDAP query failed: $q"
+          done
+          ls -l /tmp/etopo.nc | tee -a /tmp/build.log
+          python3 -c "import sys; sys.path.insert(0,'tools'); import etopo; g=etopo.load('/tmp/etopo.nc'); print('etopo', g[2].shape, g[0][0], g[0][-1], g[1][0], g[1][-1], g[2].min(), g[2].max())" | tee -a /tmp/build.log
+
+      - name: Soundings
+        run: python3 tools/build-soundings.py /tmp/enc/src /tmp/etopo.nc 2>&1 | tail -20 | tee -a /tmp/build.log
+
+      - name: Chart background
+        run: python3 tools/build-chartbg.py /tmp/enc/src /tmp/etopo.nc 2>&1 | tail -20 | tee -a /tmp/build.log
+
+      - name: Identify copy (test build; published by enc-objects.yml)
+        run: |
+          python3 tools/build-enc-objects.py /tmp/enc/src /tmp/out 2>/dev/null
+          python3 -c "import json; m=json.load(open('/tmp/out/meta.json')); print('identify', m['tiles'], 'tiles', len(m['cells']), 'cells', m['bytes'], 'bytes')" | tee -a /tmp/build.log
+          ls /tmp/enc/src | tr '\n' ' ' > /tmp/cells.txt
+
+      - name: Commit back
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          mkdir -p tools/chart-build
+          cp /tmp/build.log tools/chart-build/last.log 2>/dev/null || echo 'no log' > tools/chart-build/last.log
+          cp /tmp/cells.txt tools/chart-build/cells.txt 2>/dev/null || true
+          if [ "${{ job.status }}" = success ]; then git add -A assets/soundings assets/chartbg; else git checkout -- assets 2>/dev/null || true; fi
+          git add -A tools/chart-build
+          git commit -qm "Chart build (${{ job.status }}): own chart + soundings from NOAA ENC + ETOPO ($(date -u +%F))" || exit 0
+          for i in 1 2 3; do git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && break; sleep 5; done

@@ -1788,7 +1788,17 @@ var ENC_DETAIL=<?php echo wp_json_encode( defined( 'OYC_ENC_DETAIL' ) ? OYC_ENC_
 /* chart shading contour variants (5 ft): same display_params the server uses */
 var ENC_CV=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? 'c' . OYC_ENC_CHART_FT : '' ); ?>,ENC_CP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'c' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CDP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'cd' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CHP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'ch' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CXP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'cx' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CEP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'ce' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CSP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'cs' . OYC_ENC_CHART_FT ) : '' ); ?>;
 /* our own soundings (assets/soundings, built from NOAA's ENC files by tools/build-soundings.py) */
-var SND_URL=<?php echo wp_json_encode( get_template_directory_uri() . '/assets/soundings' ); ?>,SND_V=<?php echo wp_json_encode( OYC_VERSION ); ?>,SND_BOX=L.latLngBounds([40.5,-74.1],[42.1,-69.9]);
+var SND_URL=<?php echo wp_json_encode( get_template_directory_uri() . '/assets/soundings' ); ?>,SND_V=<?php echo wp_json_encode( OYC_VERSION ); ?>,SND_BOX=L.latLngBounds([31.5,-74.1],[42.1,-63.5]);
+/* the own-chart area: same rectangles as tools/chart_area.py (s,w,n,e). Brad
+   2026-12-31: Long Island Sound to Cape Cod, then east over Nantucket Shoals
+   and the shipping lanes, and offshore to just past Bermuda. SND_BOX is their
+   outline; sndIn / sndTileIn / sndTileTouch test the rectangles themselves. */
+var SND_RECTS=[[40.5,-74.1,42.1,-69.9],[39.5,-73.9,42.1,-68.0],[31.5,-72.5,39.5,-63.5]];
+function sndIn(lat,lon){return SND_RECTS.some(function(r){return lat>=r[0]&&lat<=r[2]&&lon>=r[1]&&lon<=r[3];});}
+function sndTileBox(c){var n=Math.pow(2,c.z),lat=function(y){var t=Math.PI-2*Math.PI*y/n;return 180/Math.PI*Math.atan(0.5*(Math.exp(t)-Math.exp(-t)));};
+	return [lat(c.y+1),c.x/n*360-180,lat(c.y),(c.x+1)/n*360-180];}
+function sndTileIn(c){var b=sndTileBox(c);return SND_RECTS.some(function(r){return r[0]<=b[0]&&b[2]<=r[2]&&r[1]<=b[1]&&b[3]<=r[3];});}
+function sndTileTouch(c){var b=sndTileBox(c);return SND_RECTS.some(function(r){return b[0]<=r[2]&&b[2]>=r[0]&&b[1]<=r[3]&&b[3]>=r[1];});}
 /* cache version: changes whenever the cached tiles are thrown away, so browsers
    don't keep showing tiles from an older chart style (they cache them a week) */
 var ENC_VER=<?php echo (int) ( defined( 'OYC_ENC_VER' ) ? OYC_ENC_VER : 1 ); ?>;
@@ -1812,7 +1822,16 @@ var encLayer=L.layerGroup([encBase]);
    blue under 5 ft, grey contours, rocks), drawn from the NOAA ENC files by
    tools/build-chartbg.py into assets/chartbg. Land is transparent, so NOAA's
    chart (c5) shows through for the coast and names. */
-if(ENC_CV)encLayer.addLayer(L.tileLayer(SND_URL.replace(/soundings$/,'chartbg')+'/{z}/{x}/{y}.png?v='+encodeURIComponent(SND_V),{minZoom:9,maxZoom:13,maxNativeZoom:12,zIndex:3,bounds:SND_BOX,keepBuffer:4}));   /* zoom 13: the z12 tiles (512 px) at full size, under encMix */
+/* The build leaves out tiles that are all deep water (thousands of them
+   offshore), so a missing tile wholly inside a rectangle is drawn plain white;
+   tiles outside the rectangles aren't asked for. */
+var BG_WHITE='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4////fwAJ+wP9KobjigAAAABJRU5ErkJggg==',
+	BG_NONE='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==';
+var ChartBg=L.TileLayer.extend({
+	createTile:function(c,done){var t=L.TileLayer.prototype.createTile.call(this,c,done);t._oycC={x:c.x,y:c.y,z:c.z};return t;},
+	getTileUrl:function(c){return sndTileTouch(c)?L.TileLayer.prototype.getTileUrl.call(this,c):BG_NONE;},
+	_tileOnError:function(done,tile,e){var c=tile._oycC;if(c&&tile.src!==BG_WHITE){tile.src=sndTileIn(c)?BG_WHITE:BG_NONE;return;}done(e,tile);}});
+if(ENC_CV)encLayer.addLayer(new ChartBg(SND_URL.replace(/soundings$/,'chartbg')+'/{z}/{x}/{y}.png?v='+encodeURIComponent(SND_V),{minZoom:9,maxZoom:13,maxNativeZoom:12,zIndex:3,bounds:SND_BOX,keepBuffer:4}));   /* zoom 13: the z12 tiles (512 px) at full size, under encMix */
 if(ENC_CV&&ENC_CXP)encLayer.addLayer(new EncWMS(ENC_WMS,encOpts({minZoom:ENC_CEP?14:12,maxZoom:19,zIndex:4,encVar:'cx'+ENC_CV.slice(1),display_params:ENC_CXP})));
 /* encMix, zoom 13 (v1.7.540). Brad 2026-12-31: the soundings at zoom 13 were
    far too dense (NOAA's harbour charts with every sounding, cx5) and some areas
@@ -1835,9 +1854,7 @@ if(ENC_CV&&ENC_CEP){
 	var encAjax=function(k,c){return ENC_AJAX+'?action=oyc_enc_tile&z='+c.z+'&x='+c.x+'&y='+c.y+'&v='+k+ENC_FT+'&cv='+ENC_VER;};
 	var encFlat=function(d,j){return d[j+3]>200&&Math.abs(d[j]-175)<6&&Math.abs(d[j+1]-205)<6&&Math.abs(d[j+2]-225)<6;};
 	var encWhite=function(d,j){return d[j]>248&&d[j+1]>248&&d[j+2]>248;};
-	var encInBox=function(c){var n=Math.pow(2,c.z),lon0=c.x/n*360-180,lon1=(c.x+1)/n*360-180,
-		lat=function(y){var t=Math.PI-2*Math.PI*y/n;return 180/Math.PI*Math.atan(0.5*(Math.exp(t)-Math.exp(-t)));};
-		return SND_BOX.contains(L.latLngBounds([lat(c.y+1),lon0],[lat(c.y),lon1]));};
+	var encInBox=sndTileIn;
 	var EncMix=L.GridLayer.extend({
 		createTile:function(c,done){
 			var px=256,cv=document.createElement('canvas');cv.width=cv.height=px;var g=cv.getContext('2d');
@@ -1864,6 +1881,7 @@ function sndFile(z,c){var bz=z-2,k=z+'/'+(c.x>>2)+'_'+(c.y>>2);
 var SndLayer=L.GridLayer.extend({
 	createTile:function(c,done){
 		var cv=document.createElement('canvas'),R=window.devicePixelRatio>1?2:1;cv.width=cv.height=256*R;
+		if(!sndTileTouch(c)){setTimeout(function(){done(null,cv);},0);return cv;}
 		var M=24,tl=L.point(c.x*256,c.y*256);
 		/* soundings of this tile and a margin, from the (z-2) bucket(s) touching it */
 		var need={},ks=[[0,0],[-1,0],[1,0],[0,-1],[0,1]];ks.forEach(function(d){var q={x:c.x+d[0],y:c.y+d[1]};need[(q.x>>2)+'_'+(q.y>>2)]=q;});
@@ -2428,7 +2446,7 @@ function updatePins(ti){for(var i=0;i<pins.length;i++)pins[i].popup.setContent(p
    waypoints and offers them to approve or reject; when it can't find a way, it
    asks Claude, and checks Claude's waypoints the same way. Not for navigation:
    rocks, wrecks and buoys are not checked. */
-var SAFE_FT=[6,10,12,18,30,60],SAFE_MARGIN=4,SAFE_AREA=[38,-77,42.5,-69.5],DRAFT_KEY='oyc_wm_draft';/* SAFE_FT, SAFE_AREA must match OYC_ENC_SAFE_FT, OYC_ENC_AREA */
+var SAFE_FT=[6,10,12,18,30,60],SAFE_MARGIN=4,SAFE_AREA=[31,-77,42.5,-63],DRAFT_KEY='oyc_wm_draft';/* SAFE_FT, SAFE_AREA must match OYC_ENC_SAFE_FT, OYC_ENC_AREA */
 /* draft typed as 4'10", 4' 10, 4 10, 4ft 10in or 4.8 → feet; NaN if unreadable */
 function parseDraft(t){t=String(t||'').trim().replace(/[\u2019\u2032]/g,"'").replace(/[\u201d\u2033]/g,'"');
 	var m=t.match(/^(\d+(?:\.\d+)?)\s*(?:'|ft|feet)?\s*(?:(\d+(?:\.\d+)?)\s*(?:"|''|in|inches)?)?$/i);
@@ -2558,7 +2576,7 @@ function depLook(lat,lon){
 }
 function depRun(){
 	pins.forEach(function(p){var k=depKey(p);if(k in DEP.res||p._dragging)return;
-		if(!SND_BOX.contains([p.lat,p.lon])){DEP.res[k]=null;return;}
+		if(!sndIn(p.lat,p.lon)){DEP.res[k]=null;return;}
 		DEP.res[k]=undefined;
 		depLook(p.lat,p.lon).then(function(r){DEP.res[k]=r;
 			pins.forEach(function(q){if(depKey(q)===k)q.popup.setContent(pinContent(q,curTi));});
@@ -2571,7 +2589,7 @@ function depPick(pin,r){
 }
 /* Depth line for a pin's card / table row; orange when the charted depth is under the safety depth */
 function depNote(pin,cls){
-	var k=depKey(pin),r=DEP.res[k];if(r===undefined)return SND_BOX.contains([pin.lat,pin.lon])&&pins.length?'<span class="'+cls+'">Depth &hellip;</span>':'';
+	var k=depKey(pin),r=DEP.res[k];if(r===undefined)return sndIn(pin.lat,pin.lon)&&pins.length?'<span class="'+cls+'">Depth &hellip;</span>':'';
 	var d=depPick(pin,r);if(!d)return '';
 	var low=d.ft<safeFt();
 	return '<span class="'+cls+(low?' sw-shoal':'')+'" title="Nearest NOAA chart sounding; depths at chart datum (MLLW). Not for navigation.">Depth '+d.txt+' &middot; '+d.sub+(low?' &middot; under your '+safeFt()+' ft':'')+'</span>';
