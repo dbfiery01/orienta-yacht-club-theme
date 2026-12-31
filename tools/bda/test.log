@@ -1,12 +1,20 @@
-0 soundings from 0 cells
-55582 ETOPO depths outside NOAA chart cover
-660312 Bermuda DEM depths; 131225 for waypoint depths
-{'z9': 138, 'z10': 432, 'z11': 1284, 'z12': 5626, 'z13': 18776, 'pt': 131225, 'etopo': 55582, 'bermuda_dem': 660312}
-0 cells with depth areas / contours / hazards
-ETOPO (217, 288) 33 contour lines; 0 cover polygons
-Bermuda DEM (1369, 1981) 1302 contour lines
-zoom 9 4 tiles
-zoom 10 8 tiles
-zoom 11 23 tiles
-zoom 12 51 tiles
-{'z9': 138, 'z10': 432, 'z11': 1284, 'z12': 5626, 'z13': 18776, 'pt': 131225, 'etopo': 55582, 'bermuda_dem': 660312}
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/io/_netcdf.py", line 277, in __init__
+    self._read()
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/io/_netcdf.py", line 602, in _read
+    raise TypeError(f"Error: {self.filename} is not a valid NetCDF 3 file")
+TypeError: Error: /tmp/etopo.nc is not a valid NetCDF 3 file
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/work/orienta-yacht-club-theme/orienta-yacht-club-theme/tools/build-soundings.py", line 214, in <module>
+    main(sys.argv[1] if len(sys.argv) > 1 else '.', sys.argv[2] if len(sys.argv) > 2 else None,
+  File "/home/runner/work/orienta-yacht-club-theme/orienta-yacht-club-theme/tools/build-soundings.py", line 90, in main
+    lat, lon, zz = ET.load(etopo)
+                   ^^^^^^^^^^^^^^
+  File "/home/runner/work/orienta-yacht-club-theme/orienta-yacht-club-theme/tools/etopo.py", line 16, in load
+    f = netCDF4.Dataset(path)
+        ^^^^^^^^^^^^^^^^^^^^^
+  File "src/netCDF4/_netCDF4.pyx", line 2603, in netCDF4._netCDF4.Dataset.__init__
+  File "src/netCDF4/_netCDF4.pyx", line 2240, in netCDF4._netCDF4._ensure_nc_success
+OSError: [Errno -51] NetCDF: Unknown file format: '/tmp/etopo.nc'
