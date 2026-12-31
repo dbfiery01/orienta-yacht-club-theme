@@ -23,7 +23,7 @@ jobs:
           set -o pipefail
           L=tools/bda/test.log; : > $L
           UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
-          curl -sSL -A "$UA" -m 600 -o /tmp/bda.nc https://www.ngdc.noaa.gov/thredds/fileServer/regional/bermuda_1_msl_2013.nc
+          curl -sSL -m 600 -o /tmp/bda.nc https://www.ngdc.noaa.gov/thredds/fileServer/regional/bermuda_1_msl_2013.nc
           curl -sSL -A "$UA" -m 600 -o /tmp/etopo.nc 'https://coastwatch.pfeg.noaa.gov/erddap/griddap/ETOPO_2022_v1_15s.nc?z%5B(31.4):2:(33.2)%5D%5B(-66.0):2:(-63.6)%5D'
           mkdir -p /tmp/enc
           python3 tools/build-soundings.py /tmp/enc /tmp/etopo.nc /tmp/bda.nc 2>&1 | tail -20 | tee -a $L

@@ -2,7 +2,7 @@
 # and, on dev, the Identify copy, from NOAA's ENC cells for the whole own-chart
 # area (tools/chart_area.py: Long Island Sound, Nantucket Shoals and the lanes,
 # offshore to just past Bermuda) plus ETOPO 2022 depths where NOAA has no chart
-# (Bermuda). NOAA's hosts are blocked from cloud sandboxes, so this runs here.
+# (Bermuda), and around Bermuda NOAA NCEI's 1 arc-second coastal DEM. NOAA's hosts are blocked from cloud sandboxes, so this runs here.
 #
 # Run it: change tools/chart-build.request on a claude/* branch and push (the
 # result is committed back to that branch), or start it by hand.
@@ -63,11 +63,22 @@ jobs:
           done
           test -s /tmp/etopo.nc
 
+      - name: Bermuda 1 arc-second coastal DEM (NOAA NCEI, tools/bda_dem.py)
+        run: |
+          for u in https://www.ngdc.noaa.gov/thredds/fileServer/regional/bermuda_1_msl_2013.nc \
+                   'https://upwell.pfeg.noaa.gov/erddap/griddap/noaa_ngdc_9cfa_244d_0065.nc?Band1%5B(32.17):1:(32.55)%5D%5B(-65.06):1:(-64.51)%5D'; do
+            code=$(curl -sSL --retry 2 -m 900 -o /tmp/bda.nc -w '%{http_code}' "$u" || true)
+            echo "Bermuda DEM $u HTTP $code $(stat -c %s /tmp/bda.nc 2>/dev/null) bytes" | tee -a /tmp/build.log
+            [ "$code" = 200 ] && python3 -c "import sys; sys.path.insert(0,'tools'); import bda_dem; g=bda_dem.load('/tmp/bda.nc'); print('bermuda dem', g[2].shape)" 2>&1 | tee -a /tmp/build.log | grep -q '^bermuda dem' && break
+            rm -f /tmp/bda.nc
+          done
+          test -s /tmp/bda.nc
+
       - name: Soundings
-        run: python3 tools/build-soundings.py /tmp/enc/src /tmp/etopo.nc 2>&1 | tail -20 | tee -a /tmp/build.log
+        run: python3 tools/build-soundings.py /tmp/enc/src /tmp/etopo.nc /tmp/bda.nc 2>&1 | tail -20 | tee -a /tmp/build.log
 
       - name: Chart background
-        run: python3 tools/build-chartbg.py /tmp/enc/src /tmp/etopo.nc 2>&1 | tail -20 | tee -a /tmp/build.log
+        run: python3 tools/build-chartbg.py /tmp/enc/src /tmp/etopo.nc /tmp/bda.nc 2>&1 | tail -20 | tee -a /tmp/build.log
 
       - name: Identify copy (test build; published by enc-objects.yml)
         run: |
