@@ -1954,7 +1954,8 @@
       "lat": 32.3246,
       "lng": -64.8342,
       "desc": "Marina in the old Royal Naval Dockyard at the west end; fuel and supplies at Pier 41 (441-238-4141). Clear in at St. George's first.",
-      "q": "Dockyard Marina Pier 41 Bermuda"
+      "q": "Dockyard Marina Pier 41 Bermuda",
+      "url": "https://www.pier41.bm/"
     },
     {
       "name": "Caroline Bay Marina",
@@ -1962,7 +1963,6 @@
       "lat": 32.2713,
       "lng": -64.8612,
       "desc": "Newer marina at Morgan's Point in the Great Sound. 441-707-5423. Clear in at St. George's first.",
-      "url": "http://www.carolinebaymarina.com/",
       "q": "Caroline Bay Marina Bermuda"
     }
   ],
