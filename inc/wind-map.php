@@ -452,6 +452,9 @@ function oyc_wind_map_html( $embed = false ) {
 #oycwm .poi-club::after{content:"";position:absolute;left:2px;top:2px;border-left:14px solid #a67c24;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
 #oycwm .poi-dine{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:21px;height:21px;border-radius:50%;background:#0b2a4a;border:1.5px solid #fff;box-shadow:0 0 0 1px #0b2a4a,0 1px 3px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box}
 #oycwm .poi-dine svg{display:block}
+/* restaurants near the water (assets/restaurants.json): smaller burgundy fork disc */
+#oycwm .poi-rest{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:17px;height:17px;border-radius:50%;background:#8a2433;border:1.5px solid #fff;box-shadow:0 0 0 1px #5e1823,0 1px 3px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box}
+#oycwm .poi-rest svg{display:block;width:9px;height:9px}
 #oycwm .poi-fuel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:21px;height:21px;border-radius:50%;background:#a67c24;border:1.5px solid #fff;box-shadow:0 0 0 1px #6e5318,0 1px 3px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box}
 #oycwm .poi-fuel svg{display:block}
 #oycwm .poi-anc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:21px;height:21px;border-radius:50%;background:#fff;border:1.5px solid #0b2a4a;box-shadow:0 1px 3px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box}
@@ -1125,11 +1128,12 @@ function oyc_wind_map_html( $embed = false ) {
 						<label><input type="checkbox" id="tgChart" checked> NOAA chart</label>
 						<label><input type="checkbox" id="tgClubs" checked> Reciprocal clubs</label>
 						<label><input type="checkbox" id="tgDine" checked> Dock &amp; dine</label>
+						<label title="Restaurants within about a 5-minute walk of the water in City Island, Mamaroneck, Greenwich, Oyster Bay, Sag Harbor and Greenport (zoom in to see them)"><input type="checkbox" id="tgRest"> Restaurants</label>
 						<label><input type="checkbox" id="tgFuel" checked> Fuel docks</label>
 						<label><input type="checkbox" id="tgAnch" checked> Anchorages</label>
 						<label><input type="checkbox" id="tgFish" checked> Fishing spots</label>
 					</div>
-					<details class="lyr-help"><summary>About the chart and places</summary><span class="hint">NOAA chart = official electronic chart data (depths, buoys, lights, rocks), not for navigation &middot; tap a pin for distance from OYC &amp; links &middot; fuel, anchorage and fishing notes are local knowledge — verify on the chart and call ahead</span></details>
+					<details class="lyr-help"><summary>About the chart and places</summary><span class="hint">NOAA chart = official electronic chart data (depths, buoys, lights, rocks), not for navigation &middot; tap a pin for distance from OYC &amp; links &middot; fuel, anchorage and fishing notes are local knowledge — verify on the chart and call ahead &middot; Restaurants = places within about a 5-minute walk of the water in City Island, Mamaroneck, Greenwich, Oyster Bay, Sag Harbor and Greenport; they show from zoom 12 in; listings from Overture Maps (overturemaps.org) and businesses change, so check before you go</span></details>
 				</div>
 			</aside>
 			<div class="maprot" id="mapRot">
@@ -4381,7 +4385,7 @@ document.getElementById('chartSel').addEventListener('change',loadChart);
 /* ---------- layer toggles ---------- */
 /* ---- POI layers: reciprocal clubs + dock & dine (assets/map-pois.json) ----
    Always-on chips (not tied to a view tab); choice persists per visitor. */
-var poiClubs=L.layerGroup(),poiDine=L.layerGroup(),poiFuel=L.layerGroup(),poiAnch=L.layerGroup(),poiFish=L.layerGroup();
+var poiClubs=L.layerGroup(),poiDine=L.layerGroup(),poiRest=L.layerGroup(),poiFuel=L.layerGroup(),poiAnch=L.layerGroup(),poiFish=L.layerGroup();
 var POI_HOME={lat:40.9486,lon:-73.7296};
 function poiNm(lat,lng){var R=3440.065,dLa=(lat-POI_HOME.lat)*Math.PI/180,dLo=(lng-POI_HOME.lon)*Math.PI/180,a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(POI_HOME.lat*Math.PI/180)*Math.cos(lat*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2);return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
 function poiDir(lat,lng){var la1=POI_HOME.lat*Math.PI/180,la2=lat*Math.PI/180,dLo=(lng-POI_HOME.lon)*Math.PI/180;var b=(Math.atan2(Math.sin(dLo)*Math.cos(la2),Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dLo))*180/Math.PI+360)%360;return ['N','NE','E','SE','S','SW','W','NW'][Math.round(b/45)%8];}
@@ -4456,10 +4460,32 @@ fetch('<?php echo esc_url( get_template_directory_uri() ); ?>/assets/map-pois.js
 		fishMk[p.name]=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'poi-mk',html:'<div class="poi-fish'+off+'" title="'+String(p.name).replace(/"/g,'&quot;')+'">'+POI_FISH+'</div>',iconSize:[0,0]}),zIndexOffset:790}).bindPopup(fishPopup(p),POI_POP).addTo(poiFish);
 	});
 }).catch(function(){});
-function poiWire(id,layer,key){
+/* Restaurants near the water (assets/restaurants.json, built by
+   tools/build-restaurants.py from Overture Maps Places). Text is escaped: the
+   names come from an outside dataset. */
+function poiEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function restPopup(p){
+	var d=poiNm(p.lat,p.lng),walk=p.walk_m!=null?(p.walk_m<60?'on the water':'about '+Math.max(1,Math.round(p.walk_m/80))+' min walk from the water'):'';
+	var sub='Restaurant &middot; '+(d<10?d.toFixed(1):Math.round(d))+' nm '+poiDir(p.lat,p.lng)+' &middot; '+poiEsc(p.town);
+	var info=[];
+	if(p.cuisine)info.push(poiEsc(p.cuisine.charAt(0).toUpperCase()+p.cuisine.slice(1)));
+	if(walk)info.push(walk);
+	var desc=info.join(' &middot; ')+(p.addr?'<br>'+poiEsc(p.addr):'')+(p.phone?'<br><a href="tel:'+poiEsc(String(p.phone).replace(/[^0-9+]/g,''))+'">'+poiEsc(String(p.phone).replace(/^\+1(\d{3})(\d{3})(\d{4})$/,'($1) $2-$3'))+'</a>':'');
+	var links='';
+	if(p.url&&/^https?:\/\//.test(p.url))links+='<a href="'+poiEsc(p.url)+'" target="_blank" rel="noopener">Website</a>';
+	links+='<a href="https://www.google.com/search?q='+encodeURIComponent(p.q||p.name)+'" target="_blank" rel="noopener">Reviews &amp; hours on Google</a>';
+	return '<div class="pp-name">'+poiEsc(p.name)+'</div><div class="pp-sub">'+sub+'</div><div class="pp-desc">'+desc+'</div><div class="pp-desc" style="opacity:.7;font-size:11px">Listing from Overture Maps &mdash; check before you go.</div><div class="pp-links">'+links+'</div>';
+}
+var POI_FORK_S=POI_FORK.replace('width="11" height="11"','width="9" height="9"');
+fetch('<?php echo esc_url( get_template_directory_uri() ); ?>/assets/restaurants.json?v='+encodeURIComponent('<?php echo esc_js( OYC_VERSION ); ?>')).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+	(j.restaurants||[]).forEach(function(p){
+		L.marker([p.lat,p.lng],{icon:L.divIcon({className:'poi-mk',html:'<div class="poi-rest" title="'+poiEsc(p.name)+'">'+POI_FORK_S+'</div>',iconSize:[0,0]}),zIndexOffset:780}).bindPopup(restPopup(p),POI_POP).addTo(poiRest);
+	});
+}).catch(function(){});
+function poiWire(id,layer,key,def){
 	var cb=document.getElementById(id),st=null;
 	try{st=localStorage.getItem(key);}catch(e){}
-	cb.checked=(st===null)?true:(st==='1');
+	cb.checked=(st===null)?(def!==false):(st==='1');
 	if(cb.checked)layer.addTo(map);
 	cb.addEventListener('change',function(){
 		if(cb.checked)layer.addTo(map);else map.removeLayer(layer);
@@ -4468,6 +4494,13 @@ function poiWire(id,layer,key){
 }
 poiWire('tgClubs',poiClubs,'oyc_wm_clubs');
 poiWire('tgDine',poiDine,'oyc_wm_dine');
+/* Restaurants: off until switched on, and only drawn from zoom 12 in (about 190
+   pins packed into six harbour towns would bury the chart further out). The
+   switch adds/removes poiRestZ; poiRestZ holds poiRest only while zoomed in. */
+var poiRestZ=L.layerGroup(),REST_MINZ=12;
+function restZoom(){if(map.getZoom()>=REST_MINZ){if(!poiRestZ.hasLayer(poiRest))poiRestZ.addLayer(poiRest);}else if(poiRestZ.hasLayer(poiRest))poiRestZ.removeLayer(poiRest);}
+map.on('zoomend',restZoom);restZoom();
+poiWire('tgRest',poiRestZ,'oyc_wm_rest',false);
 poiWire('tgFuel',poiFuel,'oyc_wm_fuel');
 poiWire('tgAnch',poiAnch,'oyc_wm_anch');
 poiWire('tgFish',poiFish,'oyc_wm_fish');
@@ -5687,7 +5720,7 @@ map.whenReady(function(){setTimeout(drawGraticule,400);});
 (function(){
 	var bar=document.getElementById('presetBar'),drawer=document.getElementById('lyrDrawer'),btn=document.getElementById('lyrBtn');
 	if(!bar||!drawer||!btn)return;
-	var MANAGED=['tgArrows','tgIso','tgRadarOv','tgTemp','tgPrecip','tgWave','tgCur','tgGulf','tgLay','tgFleet','tgAis','tgRace','tgRaceTools','tgChart','tgClubs','tgDine','tgFuel','tgAnch','tgFish'];
+	var MANAGED=['tgArrows','tgIso','tgRadarOv','tgTemp','tgPrecip','tgWave','tgCur','tgGulf','tgLay','tgFleet','tgAis','tgRace','tgRaceTools','tgChart','tgClubs','tgDine','tgRest','tgFuel','tgAnch','tgFish'];
 	var PRESETS={
 		/* the Sail / Race / Fish / Cruise buttons were removed (v1.7.448): each of
 		   their layers is its own switch in the Layers drawer, and My chart keeps
