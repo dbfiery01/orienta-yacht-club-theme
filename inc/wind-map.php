@@ -2969,7 +2969,7 @@ var IDN=(function(){
 	var SVC={enc_harbour:'harbour-scale charts',enc_approach:'approach-scale charts',enc_coastal:'coastal-scale charts'};
 	function glyph(it){var a=it.raw||{},c=String(a.COLOUR||'').split(',')[0].trim();
 		var col=c==='4'?'#1f9d55':c==='3'?'#d7263d':c==='6'?'#e0b100':c==='1'?'#fff':c==='2'?'#222':'';
-		var g={rock:'&#10033;',wreck:'&#10013;',obstr:'&#9638;',buoy:'&#9650;',beacon:'&#9650;',light:'&#10038;',sounding:'#',depth:'&#9636;'}[it.kind]||'&#8226;';
+		var g={rock:'&#10033;',wreck:'&#10013;',obstr:'&#9638;',buoy:'&#9650;',beacon:'&#9650;',light:'&#10038;',sounding:'#',depth:'&#9636;',area:'!'}[it.kind]||'&#8226;';
 		return '<span class="id-gl k-'+esc(it.kind)+'"'+(col&&(it.kind==='buoy'||it.kind==='beacon'||it.kind==='light')?' style="color:'+col+'"':'')+' aria-hidden="true">'+g+'</span>';}
 	function head(cnt){return '<div class="pc-hd id-hd"><span class="pc-ttl">Chart objects</span>'+(cnt!==null?'<span class="pc-chip">'+cnt+'</span>':'')+'<span class="pc-sp"></span><button type="button" class="pc-ib" data-id="x" title="Close" aria-label="Close">&times;</button></div>';}
 	function settings(){var o=opt();

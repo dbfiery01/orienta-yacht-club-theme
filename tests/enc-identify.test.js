@@ -244,3 +244,22 @@ test('nav-aid labels in chart style', () => {
 	/* unknown codes are left out, not guessed */
 	assert.equal(E.lightText({ lc: '99', c: '4', p: '4' }), '');
 });
+
+test('charted areas: caution note, restricted area codes, unknown class', () => {
+	/* live NOAA caution point off Mamaroneck (enc_harbour layer 31) */
+	const f = fx('caution-point-layer31.json')[0];
+	const it = E.describe(Object.assign(conv(f, 'area'), { layer_name: 'caution_area_point' }), { lat: 40.9412, lon: -73.6989 }, O);
+	assert.equal(it.title, 'Caution area');
+	assert.equal(it.hazard, false);
+	assert.ok(it.rows.some((r) => r[0] === 'Note' && r[1] === '1.5 meters/5 feet in 1994'));
+	assert.ok(['rock', 'wreck', 'obstr', 'buoy'].every((k) => E.KINDS[k].order < it.order) && it.order < E.KINDS.sounding.order);
+	const r = E.describe({ kind: 'area', layer_name: 'restricted_area', attrs: { OBJL: 112, CATREA: '24', RESTRN: '1,13', TXTDSC: 'US5NY1AC.TXT' }, geom: null }, { lat: 0, lon: 0 }, O);
+	assert.equal(r.title, 'Restricted area');
+	assert.deepEqual(r.rows.find((x) => x[0] === 'Category'), ['Category', 'no wake area']);
+	assert.equal(r.rows.find((x) => x[0] === 'Restriction')[1], 'anchoring prohibited, no wake');
+	assert.match(r.rows.find((x) => x[0] === 'Chart note file')[1], /US5NY1AC\.TXT/);
+	/* a class we have no name for: the layer name and the raw code, not a guess */
+	const u = E.describe({ kind: 'area', layer_name: 'odd_thing_area', attrs: { OBJL: 999, RESTRN: '77' }, geom: null }, { lat: 0, lon: 0 }, O);
+	assert.equal(u.title, 'odd thing [OBJL 999]');
+	assert.match(u.rows.find((x) => x[0] === 'Restriction')[1], /raw 77/);
+});
