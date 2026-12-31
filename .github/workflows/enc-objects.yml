@@ -32,10 +32,10 @@ jobs:
       - name: Install GDAL reader
         run: pip install pyogrio geopandas shapely
 
-      - name: Download NOAA ENC files (CT, NY, RI)
+      - name: Download NOAA ENC files (CT, NY, RI, MA)
         run: |
           mkdir -p /tmp/enc && cd /tmp/enc
-          for st in CT NY RI; do
+          for st in CT NY RI MA; do
             ok=0
             for i in 1 2 3; do
               if curl -fsSL --retry 2 -o ${st}.zip "https://charts.noaa.gov/ENCs/${st}_ENCs.zip"; then ok=1; break; fi
