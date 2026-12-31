@@ -778,6 +778,12 @@ function oyc_wind_map_html( $embed = false ) {
 #oycwm .id-det dl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:0}
 #oycwm .id-det dt{color:#87a9c0}
 #oycwm .id-det dd a{color:#9fd0ff;text-decoration:underline;word-break:break-word}
+#oycwm .id-regh{display:block;margin-top:2px;font-size:12px;color:#cfe2ef;font-style:italic}
+#oycwm .id-reg{margin-top:3px}
+#oycwm .id-reg summary{cursor:pointer;color:#d4a851;font-weight:600;font-size:12px}
+#oycwm .id-regtx{max-height:260px;overflow:auto;margin-top:4px;padding:6px 8px;background:rgba(255,255,255,.06);border-radius:6px;font-size:12px;line-height:1.4}
+#oycwm .id-regtx p{margin:0 0 6px}
+#oycwm .id-regsrc{color:#87a9c0;font-style:italic}
 #oycwm .id-det dd{margin:0;color:#eaf4fb;word-break:break-word}
 #oycwm .id-raw{margin-top:6px}
 #oycwm .id-raw summary{cursor:pointer;color:#d4a851;font-size:.68rem}
@@ -2977,12 +2983,26 @@ var IDN=(function(){
 		return '<div class="id-set">Flag depths under <b>'+(o.draftFt+o.marginFt).toFixed(1)+' ft</b>: draft '+esc(draftTxt(o.draftFt))+' (Layers) + margin <input type="number" id="idMargin" min="0" max="30" step="0.5" value="'+o.marginFt+'" aria-label="Margin over draft, feet"> ft</div>';}
 	function foot(){var r=S.resp,q=r&&r.query,t=S.tap,tol=t?E.toleranceDeg(t.lat,t.z,20).m:0;
 		return '<div class="pc-foot id-foot">'+(r&&r.svc?'NOAA ENC Direct &middot; '+esc(SVC[r.svc]||r.svc)+' &middot; ':'NOAA ENC Direct &middot; ')+'searched &plusmn;'+(tol<10?tol.toFixed(1):Math.round(tol))+' m around your tap. Depths below chart datum (MLLW). <b>Not for navigation</b>: check the official chart and your own eyes.</div>';}
+	/* eCFR section cited by a note: its heading, and its text behind "Show regulation" (admin-ajax oyc_ecfr, inc/ecfr.php) */
+	var REG={};
+	function regBox(u){var m=/^https:\/\/www\.ecfr\.gov\/current\/title-(\d+)\/section-(\d+\.\d+)$/.exec(u);if(!m)return '';
+		var k=m[1]+'/'+m[2];return '<span class="id-regh" data-reg="'+k+'"></span><details class="id-reg" data-reg="'+k+'"><summary>Show regulation</summary><div class="id-regtx">Loading from eCFR&hellip;</div></details>';}
+	function regFill(k){var r=REG[k];if(!r||!r.done)return;
+		sh.querySelectorAll('[data-reg="'+k+'"]').forEach(function(el){
+			if(el.classList.contains('id-regh'))el.textContent=r.ok&&r.head?r.head:'';
+			else{var tx=el.querySelector('.id-regtx');if(!tx)return;
+				tx.innerHTML=r.ok?(r.paras||[]).map(function(p){return '<p>'+esc(p)+'</p>';}).join('')+'<p class="id-regsrc">eCFR, Title '+esc(r.title)+' as of '+esc(r.date)+'. The eCFR is an editorial compilation, not the official legal edition.</p>':'<p>Could not load the text ('+esc(r.message||'no answer')+'). Use the link above.</p>';}});}
+	function regLoad(){sh.querySelectorAll('.id-regh[data-reg]').forEach(function(el){var k=el.getAttribute('data-reg');
+		if(REG[k]){regFill(k);return;}
+		REG[k]={done:false};var a=k.split('/');
+		fetch(AJAX+'?action=oyc_ecfr&t='+a[0]+'&s='+a[1]).then(function(r){return r.json();}).catch(function(){return {ok:false,message:'network error'};})
+			.then(function(j){REG[k]=j||{ok:false};REG[k].done=true;if(!REG[k].ok)setTimeout(function(){delete REG[k];},60000);regFill(k);});});}
 	function item(it,i){var sel=i===S.sel,d=it.depth,h='';
 		h+='<button type="button" class="id-it'+(sel?' sel':'')+(it.flag?' flag':'')+'" data-idi="'+i+'" aria-expanded="'+sel+'">'+glyph(it)+'<span class="id-tx"><b>'+esc(it.title)+'</b>'+(it.name?' <span class="id-nm">'+esc(it.name)+'</span>':'');
 		if(d)h+='<span class="id-dep'+(d.known?'':' unk')+'">'+esc(d.text)+'</span>';
 		if(it.flag&&d&&d.flagText)h+='<span class="id-fl">&#9888; '+esc(d.flagText)+'</span>';
 		h+='</span><span class="id-ds">'+(it.dist===null?'':it.dist<1?'here':it.dist<1000?Math.round(it.dist)+'&nbsp;m':(it.dist/1852).toFixed(2)+'&nbsp;nm')+'</span></button>';
-		if(sel){h+='<div class="id-det"><dl>';it.rows.forEach(function(r){h+='<dt>'+esc(r[0])+'</dt><dd>'+(r[2]&&/^https:\/\/(www\.ecfr\.gov|nauticalcharts\.noaa\.gov)\//.test(r[2])?'<a href="'+esc(r[2])+'" target="_blank" rel="noopener">'+esc(r[1])+' &#8599;</a>':esc(r[1]))+'</dd>';});
+		if(sel){h+='<div class="id-det"><dl>';it.rows.forEach(function(r){h+='<dt>'+esc(r[0])+'</dt><dd>'+(r[2]&&/^https:\/\/(www\.ecfr\.gov|nauticalcharts\.noaa\.gov)\//.test(r[2])?'<a href="'+esc(r[2])+'" target="_blank" rel="noopener">'+esc(r[1])+' &#8599;</a>'+regBox(r[2]):esc(r[1]))+'</dd>';});
 			h+='</dl><details class="id-raw"><summary>Raw NOAA attributes ('+esc(it.svc||'')+' layer '+esc(it.layerId)+' '+esc(it.layer||'')+')</summary><pre>'+esc(JSON.stringify(it.raw,null,1))+'</pre></details></div>';}
 		return h;}
 	function render(){
@@ -2996,7 +3016,7 @@ var IDN=(function(){
 			h+='<div class="id-list">';items.forEach(function(it,i){h+=item(it,i);});h+='</div>';}
 		if(st!=='hint'&&S.tap)h+='<div class="id-tap">Tap: '+esc(E.fmtLatLon(S.tap.lat,S.tap.lon))+'</div>';
 		h+=settings()+foot()+'</div>';
-		sh.innerHTML=h;sh.classList.add('on');sh.classList.toggle('hint',st==='hint');}
+		sh.innerHTML=h;sh.classList.add('on');sh.classList.toggle('hint',st==='hint');regLoad();}
 	function drawTap(){S.layer.clearLayers();if(!S.tap)return;var t=S.tap,tol=E.toleranceDeg(t.lat,t.z,20);
 		L.rectangle([[t.lat-tol.dLat,t.lon-tol.dLon],[t.lat+tol.dLat,t.lon+tol.dLon]],{color:'#d4a851',weight:1,dashArray:'3 3',fill:false,interactive:false}).addTo(S.layer);
 		L.circleMarker([t.lat,t.lon],{radius:3,color:'#0b2a4a',weight:2,fillColor:'#d4a851',fillOpacity:1,interactive:false}).addTo(S.layer);}
