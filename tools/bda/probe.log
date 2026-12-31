@@ -1,177 +1,182 @@
-=== https://gis.ngdc.noaa.gov/arcgis/rest/services/DEM_mosaics/DEM_all/ImageServer?f=json
-HTTP 200 6756 bytes application/json;charset=UTF-8
-{"currentVersion":11.5,"serviceDescription":"DEM_mosaics/DEM_all","name":"DEM_mosaics/DEM_all","description":"","extent":{"xmin":-179.99999741594172,"ymin":-90,"xmax":180,"ymax":90,"spatialReference":{"wkid":4326,"latestWkid":4326}},"initialExtent":{"xmin":-179.99999741594172,"ymin":-90,"xmax":180,"ymax":90,"spatialReference":{"wkid":4326,"latestWkid":4326}},"fullExtent":{"xmin":-179.99999741594172,"ymin":-90,"xmax":180,"ymax":90,"spatialReference":{"wkid":4326,"latestWkid":4326}},"sortableFields":"MinPS,MaxPS,LowPS,HighPS,CenterX,CenterY,ZOrder,Shape_Length,Shape_Area,ZOrder_1,DEM_ID,DateCompleted,CellsizeArcseconds","bandCount":1,"pixelType":"F32","minValues":[],"maxValues":[],"meanValues":[],"stdvValues":[],"serviceProperties":"<ImageServer><ImageServiceProperties><MosaicMethod>ByAttribute<\/MosaicMethod><MosaicOperator>First<\/MosaicOperator><SortAscending>true<\/SortAscending><LockImageID><\/LockImageID><TileOrderField>ZOrder<\/TileOrderField><TileOrderBase>0<\/TileOrderBase><AvgImageSpacingX>600.000000<\/AvgImageSpacingX><AvgImageSpacingY>300.000000<\/AvgImageSpacingY><ViewPointX>0.0<\/ViewPointX><ViewPointY>0.0<\/ViewPointY><ViewPointDefShiftX>0.0<\/ViewPointDefShiftX><ViewPointDefShiftY>0.0<\/ViewPointDefShiftY><CompressionMethod>LERC<\/CompressionMethod><CompressionQuality>90<\/CompressionQuality><CompressionTolerance>0.005000<\/CompressionTolerance><SamplingMethod>Bilinear<\/SamplingMethod><\/ImageServiceProperties><\/ImageServer>","allowedFields":"Name,MinPS,MaxPS,
-=== https://gis.ngdc.noaa.gov/arcgis/rest/services/DEM_mosaics/DEM_all/ImageServer/query?where=1%3D1&geometry=-64.8,32.3&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=false&f=json
-HTTP 200 9292 bytes application/json;charset=UTF-8
-{"objectIdFieldName":"OBJECTID","fields":[{"name":"OBJECTID","type":"esriFieldTypeOID","alias":"OBJECTID","domain":null},{"name":"Shape","type":"esriFieldTypeGeometry","alias":"Shape","domain":null},{"name":"Name","type":"esriFieldTypeString","alias":"Name","domain":null,"length":200},{"name":"MinPS","type":"esriFieldTypeDouble","alias":"MinPS","domain":null},{"name":"MaxPS","type":"esriFieldTypeDouble","alias":"MaxPS","domain":null},{"name":"LowPS","type":"esriFieldTypeDouble","alias":"LowPS","domain":null},{"name":"HighPS","type":"esriFieldTypeDouble","alias":"HighPS","domain":null},{"name":"Category","type":"esriFieldTypeInteger","alias":"Category","domain":{"type":"codedValue","name":"MosaicCatalogItemCategoryDomain","description":"Catalog item categories.","codedValues":[{"name":"Unknown","code":0},{"name":"Primary","code":1},{"name":"Overview","code":2},{"name":"Unprocessed Overview","code":3},{"name":"Partial Overview","code":4},{"name":"Inactive","code":5},{"name":"Uploaded","code":253},{"name":"Incomplete","code":254},{"name":"Custom","code":255}],"mergePolicy":"esriMPTDefaultValue","splitPolicy":"esriSPTDefaultValue"}},{"name":"Tag","type":"esriFieldTypeString","alias":"Tag","domain":null,"length":100},{"name":"GroupName","type":"esriFieldTypeString","alias":"GroupName","domain":null,"length":100},{"name":"ProductName","type":"esriFieldTypeString","alias":"ProductName","domain":null,"length":100},{"name":"CenterX","type":"esriFieldTypeDouble","alias":"CenterX","domain":null},{"name":"CenterY","type":"esriFieldTypeDouble","alias":"CenterY","domain":null},{"name":"ZOrder","type":"esriFieldTypeInteger","alias":"ZOrder","domain":null},{"name":"Shape_Length","type":"esriFieldTypeDouble","alias":"Shape_Length","domain":null},{"name":"Shape_Area","type":"esriFieldTypeDouble","alias":"Shape_Area","domain":null},{"name":"ZOrder_1","type":"esriFieldTypeInteger","alias":"ZOrder_1","domain":null},{"name":"DEM_ID","type":"esriFieldTypeSmallInteger","alias":"DEM_ID","domain":null},{"name":"DateCompleted","type":"esriFieldTypeDate","alias":"DateCompleted","domain":null,"length":8},{"name":"CellsizeArcseconds","type":"esriFieldTypeSingle","alias":"CellsizeArcseconds","domain":null},{"name":"DemName","type":"esriFieldTypeString","alias":"DemName","domain":null,"length":100},{"name":"MetadataURL","type":"esriFieldTypeString","alias":"MetadataURL","domain":null,"length":250},{"name":"VerticalDatum","type":"esriFieldTypeString","alias":"VerticalDatum","domain":null,"length":50}],"geometryType":"esriGeometryPolygon","spatialReference":{"wkid":4326,"latestWkid":4326},"features":[{"attributes":{"OBJECTID":180,"Name":"Bermuda_DEM_5012_1_msl","MinPS":0,"MaxPS":99999,"LowPS":0.00027777799853908225,"HighPS":0.00027777799853908225,"Category":1,"Tag":"Dataset","GroupName":"","ProductName":"","CenterX":-64.784999779999964,"CenterY":32.360000150000047,"ZOrder":789978,"Shape_Length":1.8611125999999558,"Shape_Area":0.20925874496740618,"ZOrder_1":789978,"DEM_ID":5010,"DateCompleted":1384732800000,"CellsizeArcseconds":1,"DemName":"Bermuda","MetadataURL":"https://www.ngdc.noaa.gov/metaview/page?xml=NOAA/NESDIS/NGDC/MGG/DEM/iso/xml/5010.xml&view=getDataView&header=none","VerticalDatum":"Sea level"},"geometry":{"rings":[[[-64.5098606699999664,32.1698611100000562],[-65.060138889999962,32.1698611100000562],[-65.060138889999962,32.5501391900000385],[-64.5098606699999664,32.5501391900000385],[-64.5098606699999664,32.1698611100000562]]],"spatialReference":{"wkid":4326,"latestWkid":4326}}},{"attributes":{"OBJECTID":181,"Name":"Bermuda_DEM_5013_3_msl","MinPS":0,"MaxPS":99999,"LowPS":0.00083333300388672949,"HighPS":0.00083333300388672949,"Category":1,"Tag":"Dataset","GroupName":"","ProductName":"","CenterX":-64.750000299999954,"CenterY":32.249999700000046,"ZOrder":2789978,"Shape_Length":6.0033309599998574,"Shape_Area":2.2524989134558004,"ZOrder_1":2789978,"DEM_ID":5011,"DateCompleted":1384732800000,"CellsizeArcseconds":3,"DemName":"Bermuda","MetadataURL":"https://www.ngdc.noaa.gov/metaview/page?xml=NOAA/NESDIS/NGDC/MGG/DEM/iso/xml/5011.xml&view=getDataView&header=none","VerticalDatum":"Sea level"},"geometry":{"rings":[[[-63.9995839299999716,31.4995833300000641],[-65.5004166699999359,31.4995833300000641],[-65.5004166699999359,33.0004160700000284],[-63.9995839299999716,33.0004160700000284],[-63.9995839299999716,31.4995833300000641]]],"spatialReference":{"wkid":4326,"latestWkid":4326}}},{"attributes":{"OBJECTID":2527,"Name":"ETOPO_2022_v1_15s_surface_elev","MinPS":0,"MaxPS":99999,"LowPS":0.0041666666666666666,"HighPS":0.066666666666666666,"Category":1,"Tag":"Dataset","GroupName":"","ProductName":"","CenterX":8.5265128291212022e-14,"CenterY":7.1054273576010019e-14,"ZOrder":null,"Shape_Length":1080.0000000000002,"Shape_Area":64800.000000000022,"ZOrder_1":null,"DEM_ID":null,"DateCompleted":null,"CellsizeArcseconds":15,"DemName":"ETOPO_2022_v1_15s_surface_elev","MetadataURL":null,"VerticalDatum":"Sea Level"},"geometry":{"rings":[[[-179.999999999999972,-89.9999999999999432],[-179.999999999999972,90.0000000000000568],[180.000000000000114,90.0000000000000568],[180.000000000000114,-89.9999999999999432],[-179.999999999999972,-89.9999999999999432]]],"spatialReference":{"wkid":4326,"latestWkid":4326}}},{"attributes":{"OBJECTID":2530,"Name":"ETOPO_2022_v1_15s_bed_elev","MinPS":0,"MaxPS":99999,"LowPS":0.0041666666666666666,"HighPS":0.066666666666666666,"Category":1,"Tag":"Dataset","GroupName":"","ProductName":"","CenterX":8.5265128291212022e-14,"CenterY":7.1054273576010019e-14,"ZOrder":null,"Shape_Length":1080.0000000000002,"Shape_Area":64800.000000000022,"ZOrder_1":null,"DEM_ID":null,"DateCompleted":null,"CellsizeArcseconds":15,"DemName":"ETOPO_2022_v1_15s_bed_elev","MetadataURL":null,"VerticalDatum":"Sea Level"},"geometry":{"rings":[[[-179.999999999999972,-89.9999999999999432],[-179.999999999999972,90.0000000000000568],[180.000000000000114,90.0000000000000568],[180.000000000000114,-89.9999999999999432],[-179.999999999999972,-89.99999999
-=== https://gis.ngdc.noaa.gov/arcgis/rest/services/DEM_mosaics/DEM_all/ImageServer/exportImage?bbox=-65.0,32.15,-64.55,32.55&bboxSR=4326&imageSR=4326&size=1620,1440&format=tiff&pixelType=F32&interpolation=RSP_NearestNeighbor&f=image
-HTTP 200 10225670 bytes image/tiff
-II*T BCDVES@X8
-=== https://upwell.pfeg.noaa.gov/erddap/griddap/noaa_ngdc_9cfa_244d_0065.das
-HTTP 200 9089 bytes text/csv;charset=ISO-8859-1
-Attributes {
-  latitude {
-    String _CoordinateAxisType "Lat";
-    Float64 actual_range 32.17, 32.550000304;
-    String axis "Y";
-    String ioos_category "Location";
-    String long_name "Latitude";
-    String standard_name "latitude";
-    String units "degrees_north";
-  }
-  longitude {
-    String _CoordinateAxisType "Lon";
-    Float64 actual_range -65.06, -64.50999956;
-    String axis "X";
-    String ioos_category "Location";
-    String long_name "Longitude";
-    String standard_name "longitude";
-    String units "degrees_east";
-  }
-  Band1 {
-    Float32 _FillValue -99999.0;
-    Float64 colorBarMaximum 100.0;
-    Float64 colorBarMinimum 0.0;
-    String ioos_category "Statistics";
-    String long_name "GDAL Band Number 1";
-    String positive "up";
-    String units "meters";
-  }
-  NC_GLOBAL {
-    String cdm_data_type "Grid";
-    String comment "Developed for the Pacific Marine Environmental Laboratory (PMEL), NOAA Center for Tsunami Research program in support of NOAA's tsunami forecasting and warning efforts.";
-    String Conventions "ACDD 1.3, CF-1.6, COARDS";
-    String creator_email "dem.info@noaa.gov";
-    String creator_institution "DOC/NOAA/NESDIS/NCEI > National Centers for Environmental Information, NESDIS, NOAA, U.S. Department of Commerce; publisher; DOC/NOAA/NESDIS/NCEI > National Centers for Environmental Information, NESDIS, NOAA, U.S. Department of Commerce; 303-497-6826; 303-497-6513; 325 Broadway; Boulder; CO; 80305-3328; USA; ngdc.info@noaa.gov; custodian; DOC/NOAA/NESDIS/NCEI > National Centers for Environmental Information, NESDIS, NOAA, U.S. Department of Commerce; 303-497-6826; 303-497-6513; 325 Broadway; Boulder; CO; 80305-3328; USA; ngdc.info@noaa.gov; originator; DOC/NOAA/NESDIS/NGDC > National Geophysical Data Center, NESDIS, NOAA, U.S. Department of Commerce; originator";
-    String creator_name "DOC/NOAA/NESDIS/NCEI > National Centers for Environmental Information, NESDIS, NOAA, U.S. Department of Commerce; publisher; DOC/NOAA/NESDIS/NCEI > National Centers for Environmental Information, NESDIS, NOAA, U.S. Department of Commerce; 303-497-6826; 303-497-6513; 325 Broadway; Boulder; CO; 80305-3328; USA; ngdc.info@noaa.gov; custodian; DOC/NOAA/NESDIS/NCEI > National Centers for Environmental Information, NESDIS, NOAA, U.S. Department of Commerce; 303-497-6826; 303-497-6513; 325 Broadway; Boulder; CO; 80305-3328; USA; ngdc.info@noaa.gov; originator; DOC/NOAA/NESDIS/NGDC > National Geophysical Data Center, NESDIS, NOAA, U.S. Department of Commerce; originator";
-    String creator_type "group";
-    String creator_url "https://www.ngdc.noaa.gov/mgg/dem";
-    String date_issued "2013-11-20";
-    String date_metadata_modified "2016-07-28";
-    Float64 Easternmost_Easting -64.50999956;
-    String GDAL "GDAL 1.11.4, released 2016/01/25";
-    String GDAL_AREA_OR_POINT "Point";
-    String geospatial_bounds_crs "World Geodetic System 1984";
-    String geospatial_bounds_vertical_crs "Mean Sea Level depth";
-    Float64 geospatial_lat_max 32.550000304;
-    Float64 geospatial_lat_min 32.17;
-    Float64 geospatial_lat_resolution 2.7777799999999947e-4;
-    String geospatial_lat_units "degrees_north";
-    Float64 geospatial_lon_max -64.50999956;
-    Float64 geospatial_lon_min -65.06;
-    Float64 geospatial_lon_resolution 2.777780000000026e-4;
-    String geospatial_lon_units "degrees_east";
-    String GMT_version "4.5.13 [64-bit]";
-    String grid_mapping_GeoTransform "-65.060138889 0.000277778 0 32.550139193 0 -0.000277778";
-    Float64 grid_mapping_inverse_flattening 298.257223563;
-    Float64 grid_mapping_longitude_of_prime_meridian 0.0;
-    String grid_mapping_name "latitude_longitude";
-    Float64 grid_mapping_semi_major_axis 6378137.0;
-    String grid_mapping_spatial_ref "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0],UNIT[\"degree\",0.0174532925199433],AUTHORITY[\"EPSG\",\"4326\"]]";
-    String history "Tue Jul 26 17:34:50 2016: GDAL CreateCopy( /nfs/metadata_working/DEM/Bermuda_DEM_5012_1_msl.nc, ... )
-2026-12-31T20:11:23Z https://www.ngdc.noaa.gov/thredds/dodsC/regional/bermuda_1_msl_2013.nc
-2026-12-31T20:11:23Z http://upwell.pfeg.noaa.gov/erddap/griddap/noaa_ngdc_9cfa_244d_0065.das";
-    String id "regionalDatasetScan/bermuda_1_msl_2013.nc";
-    String infoUrl "https://www.ngdc.noaa.gov/mgg/coastal/coastal.html";
-    String institution "DOC/NOAA/NESDIS/NCEI > National Centers for Environmental Information, NESDIS, NOAA; publisher; DOC/NOAA/NESDIS/NCEI > National Centers for Environmental Information, NESDIS, NOAA; 303-497-6826; 303-497-6513; 325 Broadway; Boulder; CO; 80305-3328; USA; ngdc.info@noaa.gov; custodian; DOC/NOAA/NESDIS/NCEI > National Centers for Environmental Information, NESDIS, NOAA; 303-497-6826; 303-497-6513; 325 Broadway; Boulder; CO; 80305-3328; USA; ngdc.info@noaa.gov; originator; NOAA NGDC, NESDIS, NOAA; originator";
-    String keywords "303-497-6513, 303-
-=== https://upwell.pfeg.noaa.gov/erddap/griddap/noaa_ngdc_8a7d_5062_cdc7.das
-HTTP 200 9113 bytes text/csv;charset=ISO-8859-1
-Attributes {
-  latitude {
-    String _CoordinateAxisType "Lat";
-    Float64 actual_range 31.500000000000004, 32.9999994;
-    String axis "Y";
-    String ioos_category "Location";
-    String long_name "Latitude";
-    String standard_name "latitude";
-    String units "degrees_north";
-  }
-  longitude {
-    String _CoordinateAxisType "Lon";
-    Float64 actual_range -65.5, -64.0000006;
-    String axis "X";
-    String ioos_category "Location";
-    String long_name "Longitude";
-    String standard_name "longitude";
-    String units "degrees_east";
-  }
-  Band1 {
-    Int32 _FillValue -99999;
-    Float64 colorBarMaximum 100.0;
-    Float64 colorBarMinimum 0.0;
-    String ioos_category "Statistics";
-    String long_name "GDAL Band Number 1";
-    String positive "up";
-    String units "meters";
-  }
-  NC_GLOBAL {
-    String cdm_data_type "Grid";
-    String comment "Developed for the Pacific Marine Environmental Laboratory (PMEL), NOAA Center for Tsunami Research program in support of NOAA's tsunami forecasting and warning efforts.";
-    String Conventions "ACDD 1.3, CF-1.6, COARDS";
-    String creator_email "dem.info@noaa.gov";
-    String creator_institution "DOC/NOAA/NESDIS/NCEI > National Centers for Environmental Information, NESDIS, NOAA, U.S. Department of Commerce; publisher; DOC/NOAA/NESDIS/NCEI > National Centers for Environmental Information, NESDIS, NOAA, U.S. Department of Commerce; 303-497-6826; 303-497-6513; 325 Broadway; Boulder; CO; 80305-3328; USA; ngdc.info@noaa.gov; custodian; DOC/NOAA/NESDIS/NCEI > National Centers for Environmental Information, NESDIS, NOAA, U.S. Department of Commerce; 303-497-6826; 303-497-6513; 325 Broadway; Boulder; CO; 80305-3328; USA; ngdc.info@noaa.gov; originator; DOC/NOAA/NESDIS/NGDC > National Geophysical Data Center, NESDIS, NOAA, U.S. Department of Commerce; originator";
-    String creator_name "DOC/NOAA/NESDIS/NCEI > National Centers for Environmental Information, NESDIS, NOAA, U.S. Department of Commerce; publisher; DOC/NOAA/NESDIS/NCEI > National Centers for Environmental Information, NESDIS, NOAA, U.S. Department of Commerce; 303-497-6826; 303-497-6513; 325 Broadway; Boulder; CO; 80305-3328; USA; ngdc.info@noaa.gov; custodian; DOC/NOAA/NESDIS/NCEI > National Centers for Environmental Information, NESDIS, NOAA, U.S. Department of Commerce; 303-497-6826; 303-497-6513; 325 Broadway; Boulder; CO; 80305-3328; USA; ngdc.info@noaa.gov; originator; DOC/NOAA/NESDIS/NGDC > National Geophysical Data Center, NESDIS, NOAA, U.S. Department of Commerce; originator";
-    String creator_type "group";
-    String creator_url "https://www.ngdc.noaa.gov/mgg/dem";
-    String date_issued "2013-11-20";
-    String date_metadata_modified "2016-07-28";
-    Float64 Easternmost_Easting -64.0000006;
-    String GDAL "GDAL 1.11.4, released 2016/01/25";
-    String GDAL_AREA_OR_POINT "Point";
-    String geospatial_bounds_crs "World Geodetic System 1984";
-    String geospatial_bounds_vertical_crs "Mean Sea Level depth";
-    Float64 geospatial_lat_max 32.9999994;
-    Float64 geospatial_lat_min 31.500000000000004;
-    Float64 geospatial_lat_resolution 8.333329999999981e-4;
-    String geospatial_lat_units "degrees_north";
-    Float64 geospatial_lon_max -64.0000006;
-    Float64 geospatial_lon_min -65.5;
-    Float64 geospatial_lon_resolution 8.333329999999961e-4;
-    String geospatial_lon_units "degrees_east";
-    String GMT_version "4.5.13 [64-bit]";
-    String grid_mapping_GeoTransform "-65.5004166665 0.000833333 0 33.0004160665 0 -0.000833333";
-    Float64 grid_mapping_inverse_flattening 298.257223563;
-    Float64 grid_mapping_longitude_of_prime_meridian 0.0;
-    String grid_mapping_name "latitude_longitude";
-    Float64 grid_mapping_semi_major_axis 6378137.0;
-    String grid_mapping_spatial_ref "GEOGCS[\"WGS 84\",DATUM[\"WGS_1984\",SPHEROID[\"WGS 84\",6378137,298.257223563,AUTHORITY[\"EPSG\",\"7030\"]],AUTHORITY[\"EPSG\",\"6326\"]],PRIMEM[\"Greenwich\",0],UNIT[\"degree\",0.0174532925199433],AUTHORITY[\"EPSG\",\"4326\"]]";
-    String history "Tue Jul 26 17:34:50 2016: GDAL CreateCopy( /nfs/metadata_working/DEM/Bermuda_DEM_5013_3_msl.nc, ... )
-2026-12-31T20:11:23Z https://www.ngdc.noaa.gov/thredds/dodsC/regional/bermuda_3_msl_2013.nc
-2026-12-31T20:11:23Z http://upwell.pfeg.noaa.gov/erddap/griddap/noaa_ngdc_8a7d_5062_cdc7.das";
-    String id "regionalDatasetScan/bermuda_3_msl_2013.nc";
-    String infoUrl "https://www.ngdc.noaa.gov/mgg/coastal/coastal.html";
-    String institution "DOC/NOAA/NESDIS/NCEI > National Centers for Environmental Information, NESDIS, NOAA; publisher; DOC/NOAA/NESDIS/NCEI > National Centers for Environmental Information, NESDIS, NOAA; 303-497-6826; 303-497-6513; 325 Broadway; Boulder; CO; 80305-3328; USA; ngdc.info@noaa.gov; custodian; DOC/NOAA/NESDIS/NCEI > National Centers for Environmental Information, NESDIS, NOAA; 303-497-6826; 303-497-6513; 325 Broadway; Boulder; CO; 80305-3328; USA; ngdc.info@noaa.gov; originator; NOAA NGDC, NESDIS, NOAA; originator";
-    String keywords "303-
-=== https://www.ngdc.noaa.gov/thredds/catalog/regional/catalog.xml
-HTTP 200 73215 bytes application/xml;charset=UTF-8
-<?xml version="1.0" encoding="UTF-8"?>
-<catalog xmlns="http://www.unidata.ucar.edu/namespaces/thredds/InvCatalog/v1.0" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.2">
-  <service name="all"
-urlPath="regional/bermuda_1_msl_2013.nc"
-urlPath="regional/bermuda_3_msl_2013.nc"
-=== https://www.ngdc.noaa.gov/thredds/catalog/regional/catalog.html
-HTTP 200 156440 bytes text/html;charset=UTF-8
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml">
-
-
-<head>
-  <title>TDS Catalog</title>
-
- 
-bermuda_1_msl_2013.nc
-bermuda_3_msl_2013.nc
-=== https://overpass-api.de/api/interpreter?data=%5Bout%3Acsv(%22seamark%3Atype%22%3Bfalse)%5D%5Btimeout%3A60%5D%3B(node%5B%22seamark%3Atype%22%5D(32.15%2C-65.0%2C32.55%2C-64.55)%3Bway%5B%22seamark%3Atype%22%5D(32.15%2C-65.0%2C32.55%2C-64.55)%3B)%3Bout%3B
-HTTP 406 558 bytes text/html
-
+=== https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/2695540/datums.json?units=metric
+HTTP 200 2193 bytes application/json
+{
+  "accepted": "Mar 25 2021",
+  "superseded": "",
+  "epoch": "0000-0000",
+  "units": "meters",
+  "OrthometricDatum": "Ortho",
+  "datums": [
+    {
+      "name": "STND",
+      "description": "Station Datum",
+      "value": 0.0
+    },
+    {
+      "name": "MHHW",
+      "description": "Mean Higher-High Water",
+      "value": 1.903
+    },
+    {
+      "name": "MHW",
+      "description": "Mean High Water",
+      "value": 1.826
+    },
+    {
+      "name": "DTL",
+      "description": "Mean Diurnal Tide Level",
+      "value": 1.471
+    },
+    {
+      "name": "MTL",
+      "description": "Mean Tide Level",
+      "value": 1.444
+    },
+    {
+      "name": "MSL",
+      "description": "Mean Sea Level",
+      "value": 1.446
+    },
+    {
+      "name": "MLW",
+      "description": "Mean Low Water",
+      "value": 1.063
+    },
+    {
+      "name": "MLLW",
+      "description": "Mean Lower-Low Water",
+      "value": 1.039
+    },
+    {
+      "name": "GT",
+      "description": "Great Diurnal Range",
+      "value": 0.864
+    },
+    {
+      "name": "MN",
+      "description": "Mean Range of Tide",
+      "value": 0.763
+    },
+    {
+      "name": "DHQ",
+      "description": "Mean Diurnal High Water Inequality",
+      "value": 0.077
+    },
+    {
+      "name": "DLQ",
+      "description": "Mean Diurnal Low Water Inequality",
+      "value": 0.024
+    },
+    {
+      "name": "HWI",
+      "description": "Greenwich High Water Interval (in hours)",
+      "value": 12.38
+    },
+    {
+      "name": "LWI",
+      "description": "Greenwich Low Water Interval (in hours)",
+      "value": 6.2
+    }
+  ],
+  "LAT": 0.76299995,
+  "LATdate": "20330331",
+  "LATtime": "18:48",
+  "HAT": 2.243,
+  "HATdate": "20071027",
+  "HATtime": "12:48",
+  "min": 0.551,
+  "mindate": "19970407",
+  "mintime": "06:06",
+  "max": 2.503,
+  "maxdate": "19951026",
+  "maxtime": "13:42",
+  "disclaimers": {
+    "disclaimers": [],
+    "self": null
+  },
+  "DatumAnalysisPeriod": [
+    "05/01/1993 - 04/30/1999",
+    "12/01/2002 - 11/30/2009",
+    "07/01/2011 - 06/30/2013",
+    "12/01/2016 - 11/30/2018"
+  ],
+  "NGSLink": "",
+  "ctrlStation": "",
+  "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/2695540/datums.json"
+}
+=== https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/2695540.json
+HTTP 200 2658 bytes application/json
+{
+  "count": 1,
+  "units": null,
+  "stations": [
+    {
+      "tidal": true,
+      "greatlakes": false,
+      "shefcode": "BEPB6",
+      "details": {
+        "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/2695540/details.json"
+      },
+      "sensors": {
+        "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/2695540/sensors.json"
+      },
+      "floodlevels": {
+        "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/2695540/floodlevels.json"
+      },
+      "datums": {
+        "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/2695540/datums.json"
+      },
+      "supersededdatums": {
+        "self": "https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/2695540/supersededdatums.j
+=== overpass POST
+HTTP 200
 seamark types:
-      6 <!-- a padding to disable MSIE and Chrome friendly error page -->
-      1 <html>
-      1 <hr><center>nginx</center>
-      1 <head><title>406 Not Acceptable</title></head>
-      1 <center><h1>406 Not Acceptable</h1></center>
-      1 <body>
-      1 </html>
-      1 </body>
-dem_all tif (1440, 1620) -3709.18505859375 58.03871154785156 cells <0: 2252250 >-3.66 & <0: 22050
+     25 harbour
+     19 wreck
+     12 light_minor
+     10 mooring
+      8 rock
+      5 buoy_lateral
+      4 beacon_special_purpose
+      3 buoy_special_purpose
+      2 light_major
+      2 cable_submarine
+      2 beacon_lateral
+      1 virtual_aton
+      1 small_craft_facility
+      1 signal_station_traffic
+      1 beacon_cardinal
+sample names:
+light_minor	
+light_minor	
+light_minor	
+light_minor	
+light_minor	
+beacon_lateral	
+beacon_lateral	
+light_minor	
+light_minor	
+light_minor	
+light_minor	
+light_minor	
+light_minor	
+light_minor	
+buoy_special_purpose	
+buoy_lateral	
+buoy_lateral	
+buoy_lateral	
+buoy_lateral	
+buoy_lateral	
+beacon_special_purpose	
+buoy_special_purpose	
+beacon_cardinal	North Rock
+beacon_special_purpose	
+beacon_special_purpose	
+buoy_special_purpose	
+beacon_special_purpose	
+light_major	St. David's Lighthouse
+light_major	Gibbs Hill Lighthouse
+=== bermuda_1_msl_2013.nc
+HTTP 200 10881444
+{'crs': (), 'lat': (1369,), 'lon': (1981,), 'Band1': (1369, 1981)}
+var Band1 (1369, 1981) -3905.006103515625 76.23651885986328 water<-0.5m 2640280 under 2m 15114
