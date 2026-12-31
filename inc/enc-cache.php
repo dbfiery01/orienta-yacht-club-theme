@@ -223,8 +223,16 @@ function oyc_enc_zoom_ok( $z, $v ) {
 /** One GetMap request. Returns the PNG bytes, '' on a failure, or 'XML' when
     NOAA answered but with an error document instead of a picture. */
 function oyc_enc_get( $url ) {
+	/* v1.7.517: NOAA refused our server on 2026-12-31. While it does, don't
+	   keep knocking (the 15-minute warm job would otherwise retry every tile). */
+	if ( get_transient( 'oyc_noaa_down' ) ) {
+		return '';
+	}
 	$r = wp_remote_get( $url, array( 'timeout' => 25 ) );
 	if ( is_wp_error( $r ) ) {
+		if ( preg_match( '/connection refused|could not resolve|SSL connect/i', $r->get_error_message() ) ) {
+			set_transient( 'oyc_noaa_down', 'connection refused', 10 * MINUTE_IN_SECONDS );
+		}
 		return '';
 	}
 	$png = wp_remote_retrieve_body( $r );
