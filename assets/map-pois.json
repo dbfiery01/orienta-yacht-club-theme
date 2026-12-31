@@ -1046,6 +1046,14 @@
       "lng": -71.5806,
       "desc": "Huge and well sheltered, but crowded in summer and the holding is soft. Deep in the middle (30-50 ft); most boats anchor in 15-25 ft around the edges.",
       "q": "Great Salt Pond Block Island anchorage"
+    },
+    {
+      "name": "North Cove",
+      "town": "Old Saybrook, CT",
+      "lat": 41.2892,
+      "lng": -72.3631,
+      "desc": "Harbor of refuge just inside the Connecticut River mouth: excellent shelter, but the basin is mostly moorings (charted special anchorage areas). Army Corps survey June 2025: entrance channel 5.6 ft, basin 4.3 ft, west end 3.6 ft at low water. Deeper drafts should enter and leave on a rising tide and ask the harbor master for a mooring.",
+      "q": "North Cove Old Saybrook harbor"
     }
   ],
   "fish": [
