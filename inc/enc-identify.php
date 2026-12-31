@@ -358,3 +358,164 @@ function oyc_enc_id() {
 	header( 'Cache-Control: no-store' );
 	wp_send_json( $out );
 }
+
+/* ── Nav-aid labels (Brad, 2026-12-31) ──
+   NOAA's chart pictures draw buoy and light labels in small thin italics,
+   and a label next to a tile edge is cut off (G C "1" showed as a faint
+   "G C" at zoom 16). The chart draws its own labels over them from zoom 14
+   (inc/wind-map.php, AIDS), from the buoys, beacons and lights in one zoom-12
+   tile, asked here: admin-ajax oyc_enc_aids&x&y (zoom-12 tile inside
+   OYC_ENC_AREA). Harbour charts first, then approach charts for aids the
+   harbour charts don't have (more than ~25 m from one). Cached a day.
+   Answer: {aids:[{k:buoy|beacon|light, lat, lon, n:OBJNAM, c:COLOUR,
+   s:BOYSHP|BCNSHP, lc:LITCHR, g:SIGGRP, p:SIGPER}]} */
+function oyc_enc_aid_layers() {
+	return array(
+		'buoy'   => array( 'Buoy_Lateral_point', 'Buoy_Cardinal_point', 'Buoy_Safe_Water_point', 'Buoy_Special_Purpose_General_point', 'Buoy_Isolated_Danger_point' ),
+		'beacon' => array( 'Beacon_Lateral_point', 'Beacon_Safe_Water_point', 'Beacon_Special_Purpose_General_point', 'Beacon_Cardinal_point', 'Beacon_Isolated_Danger_point' ),
+		'light'  => array( 'Light_point' ),
+	);
+}
+/* name => id for one service (the whole layer list, cached a day) */
+function oyc_enc_aid_ids( $svc ) {
+	$tk  = 'oyc_enc_aid_ly_' . $svc;
+	$got = get_transient( $tk );
+	if ( is_array( $got ) ) {
+		return $got;
+	}
+	$r   = oyc_enc_id_multi( array( 'x' => oyc_enc_id_url( $svc, '', array( 'f' => 'pjson' ) ) ), 5 );
+	$r   = $r['x'];
+	$ids = array();
+	if ( ! is_wp_error( $r ) && 200 === $r[0] ) {
+		$j = json_decode( $r[1], true );
+		foreach ( ( isset( $j['layers'] ) && is_array( $j['layers'] ) ? $j['layers'] : array() ) as $l ) {
+			if ( isset( $l['id'], $l['name'] ) && empty( $l['subLayerIds'] ) ) {
+				$ids[ strtolower( preg_replace( '/^[^.]*\./', '', (string) $l['name'] ) ) ] = (int) $l['id'];
+			}
+		}
+	}
+	if ( $ids ) {
+		set_transient( $tk, $ids, DAY_IN_SECONDS );
+	}
+	return $ids;
+}
+add_action( 'wp_ajax_oyc_enc_aids', 'oyc_enc_aids' );
+add_action( 'wp_ajax_nopriv_oyc_enc_aids', 'oyc_enc_aids' );
+function oyc_enc_aids() {
+	header( 'X-Robots-Tag: noindex' );
+	$x = isset( $_GET['x'] ) ? (int) $_GET['x'] : -1;   // phpcs:ignore WordPress.Security.NonceVerification
+	$y = isset( $_GET['y'] ) ? (int) $_GET['y'] : -1;   // phpcs:ignore WordPress.Security.NonceVerification
+	$n = 4096;
+	if ( $x < 0 || $y < 0 || $x >= $n || $y >= $n ) {
+		wp_send_json( array( 'aids' => array(), 'error' => 'tile' ), 400 );
+	}
+	$w  = $x / $n * 360 - 180;
+	$e  = ( $x + 1 ) / $n * 360 - 180;
+	$la = function ( $t ) use ( $n ) {
+		return rad2deg( atan( sinh( M_PI * ( 1 - 2 * $t / $n ) ) ) );
+	};
+	$no = $la( $y );
+	$so = $la( $y + 1 );
+	list( $as, $aw, $an, $ae ) = array_map( 'floatval', explode( ',', defined( 'OYC_ENC_AREA' ) ? OYC_ENC_AREA : '38,-77,42.5,-69.5' ) );
+	if ( $no < $as || $so > $an || $e < $aw || $w > $ae ) {
+		wp_send_json( array( 'aids' => array() ) );
+	}
+	$key = 'oyc_enc_aids_' . $x . '_' . $y;
+	$hit = get_transient( $key );
+	if ( is_array( $hit ) ) {
+		header( 'Cache-Control: public, max-age=86400' );
+		wp_send_json( array( 'aids' => $hit ) );
+	}
+	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+	$rk = 'oyc_enc_aids_rl_' . md5( $ip . '|' . gmdate( 'YmdHi' ) );
+	$rn = (int) get_transient( $rk );
+	if ( $rn >= 60 ) {
+		wp_send_json( array( 'aids' => array(), 'error' => 'rate' ), 429 );
+	}
+	set_transient( $rk, $rn + 1, 2 * MINUTE_IN_SECONDS );
+
+	$env  = implode( ',', array( round( $w, 7 ), round( $so, 7 ), round( $e, 7 ), round( $no, 7 ) ) );   // lon,lat order
+	$aids = array();
+	$fail = false;
+	foreach ( array( 'enc_harbour', 'enc_approach' ) as $svc ) {
+		$ids  = oyc_enc_aid_ids( $svc );
+		$urls = array();
+		$kind = array();
+		foreach ( oyc_enc_aid_layers() as $k => $names ) {
+			foreach ( $names as $nm ) {
+				$lid = isset( $ids[ strtolower( $nm ) ] ) ? $ids[ strtolower( $nm ) ] : null;
+				if ( null === $lid && 'enc_harbour' === $svc ) {
+					$fb  = array( 'Buoy_Lateral_point' => 6, 'Beacon_Lateral_point' => 1, 'Light_point' => 11 );
+					$lid = isset( $fb[ $nm ] ) ? $fb[ $nm ] : null;
+				}
+				if ( null === $lid ) {
+					continue;
+				}
+				$urls[ $nm ] = oyc_enc_id_url( $svc, '/' . (int) $lid . '/query', array(
+					'where'             => '1=1',
+					'geometry'          => $env,
+					'geometryType'      => 'esriGeometryEnvelope',
+					'inSR'              => 4326,
+					'outSR'             => 4326,
+					'spatialRel'        => 'esriSpatialRelIntersects',
+					'outFields'         => '*',
+					'returnGeometry'    => 'true',
+					'geometryPrecision' => 6,
+					'resultRecordCount' => 1000,
+					'f'                 => 'json',
+				) );
+				$kind[ $nm ] = $k;
+			}
+		}
+		$res  = oyc_enc_id_multi( $urls, 7 );
+		$have = $aids;
+		foreach ( $res as $nm => $r ) {
+			$j = ( ! is_wp_error( $r ) && 200 === $r[0] ) ? json_decode( $r[1], true ) : null;
+			if ( ! is_array( $j ) || ! isset( $j['features'] ) ) {
+				$fail = true;
+				continue;
+			}
+			foreach ( $j['features'] as $f ) {
+				if ( ! isset( $f['geometry']['x'], $f['geometry']['y'] ) ) {
+					continue;
+				}
+				$a   = isset( $f['attributes'] ) ? $f['attributes'] : array();
+				$lat = round( (float) $f['geometry']['y'], 6 );
+				$lon = round( (float) $f['geometry']['x'], 6 );
+				$dup = false;
+				foreach ( $have as $h ) {   /* the approach chart's copy of an aid the harbour chart has */
+					if ( $h['k'] === $kind[ $nm ] && abs( $h['lat'] - $lat ) < 0.00025 && abs( $h['lon'] - $lon ) < 0.00033 ) {
+						$dup = true;
+						break;
+					}
+				}
+				if ( $dup ) {
+					continue;
+				}
+				$g      = function ( $k ) use ( $a ) {
+					return isset( $a[ $k ] ) && null !== $a[ $k ] && '' !== trim( (string) $a[ $k ] ) ? trim( (string) $a[ $k ] ) : null;
+				};
+				$aids[] = array_filter( array(
+					'k'   => $kind[ $nm ],
+					'lat' => $lat,
+					'lon' => $lon,
+					'n'   => $g( 'OBJNAM' ),
+					'c'   => $g( 'COLOUR' ),
+					's'   => $g( 'BOYSHP' ) ? $g( 'BOYSHP' ) : $g( 'BCNSHP' ),
+					'lc'  => $g( 'LITCHR' ),
+					'g'   => $g( 'SIGGRP' ),
+					'p'   => $g( 'SIGPER' ),
+				), function ( $v ) {
+					return null !== $v;
+				} );
+			}
+		}
+	}
+	if ( ! $fail ) {
+		set_transient( $key, $aids, DAY_IN_SECONDS );
+		header( 'Cache-Control: public, max-age=86400' );
+	} else {
+		header( 'Cache-Control: no-store' );
+	}
+	wp_send_json( array( 'aids' => $aids, 'partial' => $fail ) );
+}
