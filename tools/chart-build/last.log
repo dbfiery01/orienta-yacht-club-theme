@@ -1,36 +1,17 @@
 All-ENCs package: https://charts.noaa.gov/ENCs/All_ENCs.zip
 570 of 7215 cells touch the area
+trying https://coastwatch.pfeg.noaa.gov/erddap/griddap/ETOPO_2022_v1_15s.nc?z%5B(31.0):2:(42.6)%5D%5B(-74.6):2:(-63.0)%5D
+  HTTP 200 7787572 bytes
+etopo (1392, 1392) 31.00208333333333 42.59375 -74.59791666666666 -63.00625 -5586.0 1198.7771
 289634 soundings from 539 cells
-Traceback (most recent call last):
-  File "/home/runner/work/orienta-yacht-club-theme/orienta-yacht-club-theme/tools/build-soundings.py", line 168, in <module>
-    main(sys.argv[1] if len(sys.argv) > 1 else '.', sys.argv[2] if len(sys.argv) > 2 else None)
-  File "/home/runner/work/orienta-yacht-club-theme/orienta-yacht-club-theme/tools/build-soundings.py", line 90, in main
-    lat, lon, zz = ET.load(etopo)
-                   ^^^^^^^^^^^^^^
-  File "/home/runner/work/orienta-yacht-club-theme/orienta-yacht-club-theme/tools/etopo.py", line 12, in load
-    f = netcdf_file(path, 'r', mmap=False)
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/io/_netcdf.py", line 248, in __init__
-    self.fp = open(self.filename, f'{omode}b')
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/tmp/etopo.nc'
+288962 ETOPO depths outside NOAA chart cover
+{'z9': 1973, 'z10': 4618, 'z11': 11592, 'z12': 33612, 'z13': 85040, 'pt': 289634, 'etopo': 288962}
 /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pyogrio/raw.py:200: RuntimeWarning: organizePolygons() received a polygon with more than 100 parts. The processing may be really slow.  You can skip the processing by setting METHOD=SKIP, or only make it analyze counter-clock wise parts by setting METHOD=ONLY_CCW if you can assume that the outline of holes is counter-clock wise defined
   return ogr_read(
 563 cells with depth areas / contours / hazards
-Traceback (most recent call last):
-  File "/home/runner/work/orienta-yacht-club-theme/orienta-yacht-club-theme/tools/build-chartbg.py", line 327, in <module>
-    main(sys.argv[1], sys.argv[2] if len(sys.argv) == 3 else None)
-  File "/home/runner/work/orienta-yacht-club-theme/orienta-yacht-club-theme/tools/build-chartbg.py", line 314, in main
-    et = etopo_layers(etopo_path)
-         ^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/orienta-yacht-club-theme/orienta-yacht-club-theme/tools/build-chartbg.py", line 151, in etopo_layers
-    grid = ET.load(path)
-           ^^^^^^^^^^^^^
-  File "/home/runner/work/orienta-yacht-club-theme/orienta-yacht-club-theme/tools/etopo.py", line 12, in load
-    f = netcdf_file(path, 'r', mmap=False)
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/io/_netcdf.py", line 248, in __init__
-    self.fp = open(self.filename, f'{omode}b')
-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: '/tmp/etopo.nc'
+ETOPO (1392, 1392) 394 contour lines; 570 cover polygons
+zoom 9 125 tiles
+zoom 10 330 tiles
+zoom 11 980 tiles
+zoom 12 3130 tiles
 identify 15519 tiles 559 cells 299681052 bytes
