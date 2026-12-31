@@ -26,10 +26,11 @@ TOWNS = [('Mamaroneck, NY', 40.945, -73.728, 2.2), ('Great Neck, NY', 40.800, -7
 ORDER = ['City Island, Bronx', 'Mamaroneck, NY', 'Greenwich, CT', 'Stamford, CT', 'Oyster Bay, NY', 'Sag Harbor, NY', 'Greenport, NY', 'Port Jefferson, NY', 'Mount Sinai, NY', 'Great Neck, NY']
 CATS = {'restaurant', 'casual_eatery', 'bar', 'brewery', 'pub', 'cafe', 'coffee_shop', 'deli', 'sandwich_shop'}  # Brad 2026-12-31: keep cafes and delis
 PASTRY = {'bakery', 'patisserie_cake_shop', 'donut_shop', 'coffee_roastery', 'coffee_shop'}  # Brad 2026-12-31: add pastry and coffee shops
-DROPH = {'ice_cream_shop', 'dessert_shop', 'candy_store', 'juice_bar', 'smoothie_juice_bar',
-         'frozen_yogurt_shop', 'food_truck',
-         'chocolatier', 'gelato', 'shaved_ice_shop', 'grocery_store', 'bubble_tea_shop'}
-CHAINS = {"Dunkin'", 'Subway', 'Baskin-Robbins', 'Carvel Ice Cream', 'IHOP', 'Starbucks', "McDonald's"}
+TREATS = {'ice_cream_shop', 'dessert_shop', 'frozen_yogurt_shop', 'gelato', 'shaved_ice_shop', 'juice_bar',
+          'smoothie_juice_bar', 'bubble_tea_shop', 'chocolatier', 'candy_store'}  # Brad 2026-12-31: Ralph's Italian Ices etc.
+PASTRY |= TREATS
+DROPH = {'food_truck', 'grocery_store'}
+CHAINS = set()  # Brad 2026-12-31 wants chains like Dunkin' too
 BAD = re.compile(r'\b(llc|inc|corp|corporation|hospitality|management|catering|caterers|events?|holdings|group|quickserve|express)\b', re.I)
 # hand-checked bad rows (misplaced geocodes, duplicates of a sister listing)
 DROP = {'Bemelmans Bar, The Carlyle', 'Bimbo Bakeries', 'Prime', 'The Marinas at Harbor Point', 'Food By Flik', 'Harbor H Dr Restaurant', 'Rascal Flatts', 'Smithtown Bistro & Pub', "Sammy's Fish Box", 'Seafood Kingz 2'}
@@ -45,7 +46,9 @@ TYPES = [('seafood', ['seafood', 'fish and chips']),
          ('bar', ['bar', 'cocktail bar', 'brewery', 'pub', 'irish pub', 'beer bar', 'sports bar', 'wine bar', 'dive bar', 'gastropub', 'lounge']),
          ('cafe', ['cafe', 'coffee shop', 'acai bowls', 'coffee roastery', 'tea room']),
          ('bakery', ['bakery', 'donut shop', 'bagel shop', 'patisserie cake shop']),
-         ('deli', ['delicatessen', 'deli'])]
+         ('deli', ['delicatessen', 'deli']),
+         ('treats', ['ice cream shop', 'dessert shop', 'frozen yogurt shop', 'gelato', 'shaved ice shop', 'juice bar',
+                     'smoothie juice bar', 'bubble tea shop', 'chocolatier', 'candy store'])]
 def type_of(c):
     for k, cs in TYPES:
         if c in cs: return k
