@@ -814,7 +814,8 @@ function oyc_wind_map_html( $embed = false ) {
 /* nav-aid labels drawn over NOAA's (AIDS in the script) */
 #oycwm .aid-lbl{background:none;border:0;white-space:nowrap;pointer-events:none}
 #oycwm .aid-lbl .al-in{position:absolute;left:-60px;top:-9px;text-align:right}
-#oycwm .aid-lbl span{display:block;width:max-content;margin-left:auto;background:rgba(255,255,255,.85);color:#111;font:700 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:0 3px;border-radius:3px;letter-spacing:.01em}
+/* clear background (Brad 2026-12-31): text only, with a thin light halo so it still reads over soundings and contours */
+#oycwm .aid-lbl span{display:block;width:max-content;margin-left:auto;background:none;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 1px #fff;color:#111;font:700 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:0 3px;border-radius:3px;letter-spacing:.01em}
 #oycwm .aid-lbl .al-2{font-weight:600;font-size:11px;color:#333}
 #oycwm .pc-route{font-weight:700;color:#fff;font-size:.8rem}
 #oycwm .pc-route small{display:block;font-weight:500;color:#9fc3da;font-size:.68rem;margin-top:1px}
@@ -1135,13 +1136,13 @@ function oyc_wind_map_html( $embed = false ) {
 						<label><input type="checkbox" id="tgChart" checked> NOAA chart</label>
 						<label><input type="checkbox" id="tgClubs" checked> Reciprocal clubs</label>
 						<label><input type="checkbox" id="tgDine" checked> Dock &amp; dine</label>
-						<label title="Restaurants, cafes, coffee, pastry and ice cream shops and delis within about a 5-minute walk of the water in City Island, Mamaroneck, Greenwich, Stamford, Westport, Manhasset Bay (Port Washington), Glen Cove, Oyster Bay, Port Jefferson, Mount Sinai, Sag Harbor and Greenport (zoom in to see them)"><input type="checkbox" id="tgRest"> Restaurants</label>
+						<label title="Restaurants, cafes, coffee, pastry and ice cream shops and delis within about a 5-minute walk of the water in the harbour towns from City Island to Nantucket (Long Island Sound, Block Island, Martha&rsquo;s Vineyard, Nantucket) (zoom in to see them)"><input type="checkbox" id="tgRest"> Restaurants</label>
 						<div class="rest-subs" id="restSubs" hidden></div>
 						<label><input type="checkbox" id="tgFuel" checked> Fuel docks</label>
 						<label><input type="checkbox" id="tgAnch" checked> Anchorages</label>
 						<label><input type="checkbox" id="tgFish" checked> Fishing spots</label>
 					</div>
-					<details class="lyr-help"><summary>About the chart and places</summary><span class="hint">NOAA chart = official electronic chart data (depths, buoys, lights, rocks), not for navigation &middot; tap a pin for distance from OYC &amp; links &middot; fuel, anchorage and fishing notes are local knowledge — verify on the chart and call ahead &middot; Restaurants = restaurants, cafes, coffee, pastry and ice cream shops and delis within about a 5-minute walk of the water in City Island, Mamaroneck, Greenwich, Stamford, Westport, Manhasset Bay (Port Washington), Glen Cove, Oyster Bay, Port Jefferson, Mount Sinai, Sag Harbor and Greenport; they show from zoom 12 in; listings from Overture Maps (overturemaps.org) and businesses change, so check before you go</span></details>
+					<details class="lyr-help"><summary>About the chart and places</summary><span class="hint">NOAA chart = official electronic chart data (depths, buoys, lights, rocks), not for navigation &middot; tap a pin for distance from OYC &amp; links &middot; fuel, anchorage and fishing notes are local knowledge — verify on the chart and call ahead &middot; Restaurants = restaurants, cafes, coffee, pastry and ice cream shops and delis within about a 5-minute walk of the water in the harbour towns from City Island to Nantucket (Long Island Sound, Block Island, Martha&rsquo;s Vineyard, Nantucket); they show from zoom 12 in; listings from Overture Maps (overturemaps.org) and businesses change, so check before you go</span></details>
 				</div>
 			</aside>
 			<div class="maprot" id="mapRot">
