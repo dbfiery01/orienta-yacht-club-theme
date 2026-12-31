@@ -1135,13 +1135,13 @@ function oyc_wind_map_html( $embed = false ) {
 						<label><input type="checkbox" id="tgChart" checked> NOAA chart</label>
 						<label><input type="checkbox" id="tgClubs" checked> Reciprocal clubs</label>
 						<label><input type="checkbox" id="tgDine" checked> Dock &amp; dine</label>
-						<label title="Restaurants, cafes, coffee and pastry shops and delis within about a 5-minute walk of the water in City Island, Mamaroneck, Greenwich, Stamford, Oyster Bay, Port Jefferson, Mount Sinai, Sag Harbor and Greenport (zoom in to see them)"><input type="checkbox" id="tgRest"> Restaurants</label>
+						<label title="Restaurants, cafes, coffee, pastry and ice cream shops and delis within about a 5-minute walk of the water in City Island, Mamaroneck, Greenwich, Stamford, Oyster Bay, Port Jefferson, Mount Sinai, Sag Harbor and Greenport (zoom in to see them)"><input type="checkbox" id="tgRest"> Restaurants</label>
 						<div class="rest-subs" id="restSubs" hidden></div>
 						<label><input type="checkbox" id="tgFuel" checked> Fuel docks</label>
 						<label><input type="checkbox" id="tgAnch" checked> Anchorages</label>
 						<label><input type="checkbox" id="tgFish" checked> Fishing spots</label>
 					</div>
-					<details class="lyr-help"><summary>About the chart and places</summary><span class="hint">NOAA chart = official electronic chart data (depths, buoys, lights, rocks), not for navigation &middot; tap a pin for distance from OYC &amp; links &middot; fuel, anchorage and fishing notes are local knowledge — verify on the chart and call ahead &middot; Restaurants = restaurants, cafes, coffee and pastry shops and delis within about a 5-minute walk of the water in City Island, Mamaroneck, Greenwich, Stamford, Oyster Bay, Port Jefferson, Mount Sinai, Sag Harbor and Greenport; they show from zoom 12 in; listings from Overture Maps (overturemaps.org) and businesses change, so check before you go</span></details>
+					<details class="lyr-help"><summary>About the chart and places</summary><span class="hint">NOAA chart = official electronic chart data (depths, buoys, lights, rocks), not for navigation &middot; tap a pin for distance from OYC &amp; links &middot; fuel, anchorage and fishing notes are local knowledge — verify on the chart and call ahead &middot; Restaurants = restaurants, cafes, coffee, pastry and ice cream shops and delis within about a 5-minute walk of the water in City Island, Mamaroneck, Greenwich, Stamford, Oyster Bay, Port Jefferson, Mount Sinai, Sag Harbor and Greenport; they show from zoom 12 in; listings from Overture Maps (overturemaps.org) and businesses change, so check before you go</span></details>
 				</div>
 			</aside>
 			<div class="maprot" id="mapRot">
@@ -4476,8 +4476,8 @@ fetch('<?php echo esc_url( get_template_directory_uri() ); ?>/assets/map-pois.js
    tools/build-restaurants.py from Overture Maps Places). Text is escaped: the
    names come from an outside dataset. */
 function poiEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-var REST_T={seafood:['Seafood','#1f6fb2'],italian:['Italian &amp; pizza','#b8352b'],american:['American &amp; grill','#8a5a2b'],mexican:['Mexican &amp; Latin','#d0801c'],euro:['Mediterranean &amp; European','#6a8f2a'],asian:['Asian','#9b2f7d'],bar:['Bars &amp; pubs','#3b3f8f'],cafe:['Cafes &amp; coffee','#6b4a35'],bakery:['Bakeries &amp; pastry','#c2577a'],deli:['Delis','#2f8a6b'],other:['Other','#5a6b7d']};
-var REST_ORDER=['seafood','italian','american','mexican','euro','asian','bar','cafe','bakery','deli','other'],restG={};
+var REST_T={seafood:['Seafood','#1f6fb2'],italian:['Italian &amp; pizza','#b8352b'],american:['American &amp; grill','#8a5a2b'],mexican:['Mexican &amp; Latin','#d0801c'],euro:['Mediterranean &amp; European','#6a8f2a'],asian:['Asian','#9b2f7d'],bar:['Bars &amp; pubs','#3b3f8f'],cafe:['Cafes &amp; coffee','#6b4a35'],bakery:['Bakeries &amp; pastry','#c2577a'],deli:['Delis','#2f8a6b'],treats:['Ice cream &amp; treats','#e0457b'],other:['Other','#5a6b7d']};
+var REST_ORDER=['seafood','italian','american','mexican','euro','asian','bar','cafe','bakery','deli','treats','other'],restG={};
 REST_ORDER.forEach(function(k){restG[k]=L.layerGroup();});
 /* one switch per type under Restaurants; each remembers its own on/off (default on) */
 (function(){
