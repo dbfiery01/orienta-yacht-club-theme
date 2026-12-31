@@ -76,6 +76,26 @@ function oyc_enc_id_url( $svc, $path, $args ) {
 
 /* GET several URLs at once. Returns key => array(code, body) or WP_Error. */
 function oyc_enc_id_multi( $urls, $timeout ) {
+	/* v1.7.517: if NOAA refused a connection a moment ago, don't knock again
+	   (Brad 2026-12-31: "Connection refused" from encdirect.noaa.gov) */
+	$down = get_transient( 'oyc_noaa_down' );
+	if ( $down ) {
+		$out = array();
+		foreach ( $urls as $k => $u ) {
+			$out[ $k ] = new WP_Error( 'enc_id', 'NOAA\'s chart service refused our site a moment ago (' . $down . '); trying again in a few minutes' );
+		}
+		return $out;
+	}
+	$out = oyc_enc_id_multi_raw( $urls, $timeout );
+	foreach ( $out as $r ) {
+		if ( is_wp_error( $r ) && preg_match( '/connection refused|could not resolve|SSL connect/i', $r->get_error_message() ) ) {
+			set_transient( 'oyc_noaa_down', 'connection refused', 10 * MINUTE_IN_SECONDS );
+			break;
+		}
+	}
+	return $out;
+}
+function oyc_enc_id_multi_raw( $urls, $timeout ) {
 	$out = array();
 	$cls = class_exists( '\WpOrg\Requests\Requests' ) ? '\WpOrg\Requests\Requests' : ( class_exists( 'Requests' ) ? 'Requests' : '' );
 	if ( $cls && count( $urls ) > 1 ) {
@@ -257,54 +277,70 @@ function oyc_enc_id_service( $svc, $lat, $lon, $dlat, $dlon, $timeout ) {
 	}
 	$out['src']    = $ly['src'];
 	$out['layers'] = $ly['ids'];
-	$env        = implode( ',', array( round( $lon - $dlon, 7 ), round( $lat - $dlat, 7 ), round( $lon + $dlon, 7 ), round( $lat + $dlat, 7 ) ) );   // xmin,ymin,xmax,ymax = lon,lat
-	$wanted     = oyc_enc_id_layers_wanted();
-	$urls       = array();
+	$env    = implode( ',', array( round( $lon - $dlon, 7 ), round( $lat - $dlat, 7 ), round( $lon + $dlon, 7 ), round( $lat + $dlat, 7 ) ) );   // xmin,ymin,xmax,ymax = lon,lat
+	$wanted = oyc_enc_id_layers_wanted();
+	/* v1.7.517: ONE ArcGIS "identify" request across all layers of the service
+	   (was one /query per layer: ~35 requests a tap once charted areas were added,
+	   and NOAA started refusing our server). The map extent is the search box
+	   drawn as a 41x41 px image with a 20 px tolerance, so it covers the same box. */
+	$keyof = array();
 	foreach ( $ly['ids'] as $k => $id ) {
-		$args = array(
-			'where'             => '1=1',
-			'geometry'          => $env,
-			'geometryType'      => 'esriGeometryEnvelope',
-			'inSR'              => 4326,
-			'outSR'             => 4326,
-			'spatialRel'        => 'esriSpatialRelIntersects',
-			'outFields'         => '*',
-			'returnGeometry'    => 'true',
-			'geometryPrecision' => 6,
-			'resultRecordCount' => 'sounding_p' === $k ? 200 : 50,
-			'f'                 => 'json',
-		);
-		$isar = 0 === strpos( $k, 'ar:' );
-		if ( $isar && '_point' !== substr( $k, -6 ) ) {
-			$args['maxAllowableOffset'] = max( 0.00002, $dlat / 3 );   // areas can cover a whole chart: outline only roughly
-			$args['resultRecordCount']  = 20;
-		} elseif ( ! $isar && '_p' !== substr( $k, -2 ) ) {
-			$args['maxAllowableOffset'] = max( 0.000005, $dlat / 10 );   // simplify long outlines a little
-		}
-		$urls[ $k ] = oyc_enc_id_url( $svc, '/' . (int) $id . '/query', $args );
+		$keyof[ (int) $id ] = $k;
 	}
-	$res = oyc_enc_id_multi( array_filter( $urls ), $timeout );
-	foreach ( $res as $k => $r ) {
-		$isar = 0 === strpos( $k, 'ar:' );
-		$kind = $isar ? 'area' : $wanted[ $k ]['kind'];
-		$j    = ( ! is_wp_error( $r ) && 200 === $r[0] ) ? json_decode( $r[1], true ) : null;
-		if ( ! is_array( $j ) || isset( $j['error'] ) || ! isset( $j['features'] ) ) {
-			$msg = is_wp_error( $r ) ? $r->get_error_message() : ( isset( $j['error']['message'] ) ? $j['error']['message'] : 'HTTP ' . $r[0] );
+	$url = oyc_enc_id_url( $svc, '/identify', array(
+		'geometry'           => round( $lon, 7 ) . ',' . round( $lat, 7 ),
+		'geometryType'       => 'esriGeometryPoint',
+		'sr'                 => 4326,
+		'layers'             => 'all:' . implode( ',', array_keys( $keyof ) ),
+		'tolerance'          => 20,
+		'mapExtent'          => $env,
+		'imageDisplay'       => '41,41,96',
+		'returnGeometry'     => 'true',
+		'maxAllowableOffset' => max( 0.000005, $dlat / 10 ),
+		'geometryPrecision'  => 6,
+		'returnFieldName'    => 'true',
+		'returnUnformattedValues' => 'true',
+		'f'                  => 'json',
+	) );
+	$res = oyc_enc_id_multi( array( 'id' => $url ), $timeout );
+	$r   = $res['id'];
+	$j   = ( ! is_wp_error( $r ) && 200 === $r[0] ) ? json_decode( $r[1], true ) : null;
+	if ( ! is_array( $j ) || isset( $j['error'] ) || ! isset( $j['results'] ) ) {
+		$msg = is_wp_error( $r ) ? $r->get_error_message() : ( isset( $j['error']['message'] ) ? $j['error']['message'] : 'HTTP ' . $r[0] );
+		foreach ( array_unique( array_map( function ( $k ) use ( $wanted ) { return 0 === strpos( $k, 'ar:' ) ? 'area' : $wanted[ $k ]['kind']; }, array_keys( $ly['ids'] ) ) ) as $kind ) {
 			$out['errors'][] = array( 'svc' => $svc, 'kind' => $kind, 'msg' => (string) $msg );
+		}
+		return $out;
+	}
+	$out['ok_n'] = count( $ly['ids'] );
+	if ( isset( $ly['ids']['depth_a'] ) ) {
+		$out['depth_ok'] = true;
+	}
+	$bykey = array();
+	foreach ( $j['results'] as $f ) {
+		$lid = isset( $f['layerId'] ) ? (int) $f['layerId'] : -1;
+		if ( ! isset( $keyof[ $lid ] ) ) {
 			continue;
 		}
-		$out['ok_n']++;
-		if ( ! empty( $j['exceededTransferLimit'] ) ) {
-			$out['more'] = true;
-		}
-		$fs = array();
-		foreach ( $j['features'] as $f ) {
+		$bykey[ $keyof[ $lid ] ][] = $f;
+	}
+	foreach ( $bykey as $k => $list ) {
+		$isar = 0 === strpos( $k, 'ar:' );
+		$kind = $isar ? 'area' : $wanted[ $k ]['kind'];
+		$fs   = array();
+		foreach ( $list as $f ) {
+			$a = isset( $f['attributes'] ) && is_array( $f['attributes'] ) ? $f['attributes'] : array();
+			foreach ( $a as $ak => $av ) {   /* identify writes missing values as "Null" */
+				if ( is_string( $av ) && 'null' === strtolower( trim( $av ) ) ) {
+					$a[ $ak ] = null;
+				}
+			}
 			$fs[] = array(
 				'kind'       => $kind,
 				'svc'        => $svc,
 				'layer_id'   => (int) $ly['ids'][ $k ],
 				'layer_name' => $isar ? substr( $k, 3 ) : $wanted[ $k ]['name'],
-				'attrs'      => isset( $f['attributes'] ) && is_array( $f['attributes'] ) ? $f['attributes'] : array(),
+				'attrs'      => $a,
 				'geom'       => oyc_enc_id_geom( isset( $f['geometry'] ) ? $f['geometry'] : null ),
 			);
 		}
