@@ -138,6 +138,9 @@ def read(src):
                 v = v if v is not None and v == v else None
                 danger = (w is not None and w == w and int(w) in (1, 2, 4, 5)) or (v is not None and v < SHALLOW_M)
                 cell['haz'].append((pt.x, pt.y, danger))
+        # big areas first: a shoal that sits in a hole of a bigger depth area is then
+        # drawn after that hole is cleared (else it showed as a see-through gap)
+        cell['areas'].sort(key=lambda kp: -kp[1].area)
         if cell['areas'] or cell['cont'] or cell['haz']:
             cells.append(cell)
     cells.sort(key=lambda c: (c['band'], c['name']))
