@@ -375,7 +375,7 @@ function oyc_enc_id() {
 	$dlon = $g( 'dlon' );
 	list( $as, $aw, $an, $ae ) = array_map( 'floatval', explode( ',', defined( 'OYC_ENC_AREA' ) ? OYC_ENC_AREA : '38,-77,42.5,-69.5' ) );
 	if ( ! is_finite( $lat ) || ! is_finite( $lon ) || $lat < $as || $lat > $an || $lon < $aw || $lon > $ae ) {
-		wp_send_json( array( 'ok' => false, 'error' => 'outside', 'message' => 'this spot is outside the area the chart identifies (Chesapeake Bay, Delaware Bay and River, New Jersey and Long Island Sound to Nantucket Shoals, and offshore to Bermuda)' ), 400 );
+		wp_send_json( array( 'ok' => false, 'error' => 'outside', 'message' => 'this spot is outside the area the chart identifies (the East Coast from Key West to Cape Cod and Nantucket Shoals, and offshore to Bermuda)' ), 400 );
 	}
 	if ( ! is_finite( $dlat ) || ! is_finite( $dlon ) ) {
 		$dlat = 0.0005;

@@ -299,8 +299,8 @@ function oyc_enc_local_refresh() {
 	if ( get_transient( 'oyc_enc_local_run' ) ) {
 		return;
 	}
-	set_transient( 'oyc_enc_local_run', 1, 15 * MINUTE_IN_SECONDS );
-	@set_time_limit( 600 ); // phpcs:ignore
+	set_transient( 'oyc_enc_local_run', 1, 25 * MINUTE_IN_SECONDS );
+	@set_time_limit( 1500 ); // phpcs:ignore
 	$dir = oyc_enc_local_dir();
 	wp_mkdir_p( $dir );
 	$zip = $dir . '/dl.zip';
@@ -315,6 +315,25 @@ function oyc_enc_local_refresh() {
 		oyc_enc_local_rmdir( $new );
 		$u = unzip_file( $zip, $new );
 		$m = file_exists( $new . '/meta.json' ) ? json_decode( (string) file_get_contents( $new . '/meta.json' ), true ) : null;
+		/* the copy can come in several zips (GitHub's 100 MB file limit); meta.json in the first lists them */
+		if ( ! is_wp_error( $u ) && is_array( $m ) && ! empty( $m['parts'] ) && is_array( $m['parts'] ) ) {
+			$base = dirname( OYC_ENC_LOCAL_URL ) . '/';
+			foreach ( array_slice( $m['parts'], 1 ) as $part ) {
+				if ( ! preg_match( '/^enc-objects-\d+\.zip$/', (string) $part ) ) {
+					continue;
+				}
+				@unlink( $zip ); // phpcs:ignore
+				$r = wp_remote_get( $base . $part, array( 'timeout' => 300, 'stream' => true, 'filename' => $zip ) );
+				if ( is_wp_error( $r ) || 200 !== (int) wp_remote_retrieve_response_code( $r ) || ! file_exists( $zip ) || 'PK' !== file_get_contents( $zip, false, null, 0, 2 ) ) {
+					$u = new WP_Error( 'part', 'download of ' . $part . ' failed: ' . ( is_wp_error( $r ) ? $r->get_error_message() : 'HTTP ' . wp_remote_retrieve_response_code( $r ) ) );
+					break;
+				}
+				$u = unzip_file( $zip, $new );
+				if ( is_wp_error( $u ) ) {
+					break;
+				}
+			}
+		}
 		if ( is_wp_error( $u ) ) {
 			$msg = 'unzip failed: ' . $u->get_error_message();
 		} elseif ( ! is_array( $m ) || empty( $m['box'] ) || empty( $m['tiles'] ) || count( glob( $new . '/t/*.json' ) ) < 0.9 * (int) $m['tiles'] ) {
