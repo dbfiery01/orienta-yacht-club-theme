@@ -15,7 +15,7 @@ zoom 10 330 tiles
 zoom 11 980 tiles
 zoom 12 3130 tiles
 identify 15519 tiles 559 cells 299681052 bytes
--rw-r--r-- 1 runner runner 52115184 Dec 31 17:47 /tmp/enc-objects.zip
+-rw-r--r-- 1 runner runner 52115183 Dec 31 18:06 /tmp/enc-objects.zip
 identify bytes depth/b5 77857488 40991
 identify bytes sounding/b5 57202708 234425
 identify bytes area/b5 41336222 15316
