@@ -796,7 +796,7 @@ function oyc_wind_map_html( $embed = false ) {
 }
 /* nav-aid labels drawn over NOAA's (AIDS in the script) */
 #oycwm .aid-lbl{background:none;border:0;white-space:nowrap;pointer-events:none}
-#oycwm .aid-lbl .al-in{position:absolute;right:13px;top:-9px;text-align:right}
+#oycwm .aid-lbl .al-in{position:absolute;left:-60px;top:-9px;text-align:right}
 #oycwm .aid-lbl span{display:block;width:max-content;margin-left:auto;background:rgba(255,255,255,.85);color:#111;font:700 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:0 3px;border-radius:3px;letter-spacing:.01em}
 #oycwm .aid-lbl .al-2{font-weight:600;font-size:11px;color:#333}
 #oycwm .pc-route{font-weight:700;color:#fff;font-size:.8rem}
@@ -3045,7 +3045,11 @@ var IDN=(function(){
    thin italics and cut them off at tile edges (G C "1" read as a faint
    "G C" at zoom 16). From zoom 14, with the NOAA chart on, the map draws its
    own label beside NOAA's: dark text on a white backing, to the LEFT of the
-   symbol so NOAA's label (on the right) stays readable (Brad 2026-12-31), from NOAA's ENC data (admin-ajax oyc_enc_aids, one
+   symbol so NOAA's label (on the right) stays readable (Brad 2026-12-31).
+   layout() places each label in screen pixels: it tries left, left-low,
+   left-high, below, above, then under/over NOAA's label, and takes the first
+   spot that clears every NOAA label area, every buoy symbol and every label
+   already placed (fewest pixels of overlap if none is clear). From NOAA's ENC data (admin-ajax oyc_enc_aids, one
    zoom-12 tile per request, cached a day; text built in assets/js/enc-identify.js
    aidLabel). Not for navigation. */
 (function(){
@@ -3064,15 +3068,39 @@ var IDN=(function(){
 		aids.forEach(function(a){var k=a.lat.toFixed(4)+','+a.lon.toFixed(4);(spots[k]=spots[k]||[]).push(a);});
 		Object.keys(spots).forEach(function(k){if(drawn[k])return;var L1=E.aidLabel(spots[k]);if(!L1.l1)return;drawn[k]=1;
 			var a=spots[k][0],h='<div class="al-in"><span class="al-1">'+esc(L1.l1)+'</span>'+(L1.l2?'<span class="al-2">'+esc(L1.l2)+'</span>':'')+'</div>';
-			L.marker([a.lat,a.lon],{pane:'aidLblPane',interactive:false,keyboard:false,icon:L.divIcon({className:'aid-lbl',html:h,iconSize:[0,0],iconAnchor:[0,0]})}).addTo(grp);});
+			var m=L.marker([a.lat,a.lon],{pane:'aidLblPane',interactive:false,keyboard:false,icon:L.divIcon({className:'aid-lbl',html:h,iconSize:[0,0],iconAnchor:[0,0]})}).addTo(grp);
+			marks.push(m);});
+		layout();
+	}
+	var marks=[];
+	function ov(a,b){var w=Math.min(a[2],b[2])-Math.max(a[0],b[0]),h=Math.min(a[3],b[3])-Math.max(a[1],b[1]);return (w>0&&h>0)?w*h:0;}
+	function layout(){
+		var items=[],keep=[];
+		marks.forEach(function(m){var el=m.getElement();if(!el)return;var inn=el.firstChild;if(!inn)return;
+			var p=map.latLngToContainerPoint(m.getLatLng());items.push({p:p,el:inn,w:inn.offsetWidth||40,h:inn.offsetHeight||16});});
+		/* areas to keep clear: each buoy/light symbol (drawn up and right of
+		   its position) and NOAA's own label to its right */
+		items.forEach(function(it){var x=it.p.x,y=it.p.y;
+			keep.push([x-9,y-27,x+13,y+7]);
+			keep.push([x+7,y-15,x+11+it.w,y+it.h-3]);});
+		items.sort(function(a,b){return a.p.y-b.p.y||a.p.x-b.p.x;});
+		var placed=[];
+		items.forEach(function(it){var x=it.p.x,y=it.p.y,w=it.w,h=it.h;
+			var cands=[[-14-w,-h/2-3],[-14-w,7],[-14-w,-12-h],[-w/2,10],[-w/2,-30-h],[8,h+0],[8,-18-h]];
+			var best=null,bo=1e9;
+			for(var i=0;i<cands.length;i++){var c=cands[i],r=[x+c[0],y+c[1],x+c[0]+w,y+c[1]+h],o=0;
+				keep.forEach(function(k){o+=ov(r,k);});placed.forEach(function(k){o+=ov(r,k);});
+				if(o<bo){bo=o;best=c;}if(o===0)break;}
+			it.el.style.left=Math.round(best[0])+'px';it.el.style.top=Math.round(best[1])+'px';
+			placed.push([x+best[0]-2,y+best[1]-2,x+best[0]+w+2,y+best[1]+h+2]);});
 	}
 	function refresh(){
-		if(!map.hasLayer(encLayer)||map.getZoom()<MINZ){if(Object.keys(drawn).length){grp.clearLayers();drawn={};}return;}
+		if(!map.hasLayer(encLayer)||map.getZoom()<MINZ){if(Object.keys(drawn).length){grp.clearLayers();drawn={};marks=[];}return;}
 		var b=map.getBounds().pad(0.1),t0=tileOf(b.getNorth(),b.getWest()),t1=tileOf(b.getSouth(),b.getEast());
 		if((t1[0]-t0[0]+1)*(t1[1]-t0[1]+1)>12)return;
 		for(var x=t0[0];x<=t1[0];x++)for(var y=t0[1];y<=t1[1];y++)get(x,y).then(function(aids){if(map.getZoom()>=MINZ&&map.hasLayer(encLayer))draw(aids);});
 	}
-	map.on('moveend zoomend layeradd layerremove',function(e){if(e.type.indexOf('layer')===0&&e.layer!==encLayer)return;refresh();});
+	map.on('moveend zoomend layeradd layerremove',function(e){if(e.type.indexOf('layer')===0&&e.layer!==encLayer)return;if(e.type==='zoomend')layout();refresh();});
 	refresh();
 })();
 /* explicit "✕ Remove" in a callout (event-delegated so it survives popup re-renders) */
