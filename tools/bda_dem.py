@@ -31,7 +31,9 @@ def load(path):
     lon = np.array(v[lo][:], dtype=float)
     z = np.array(v[zk][:], dtype=np.float32)
     f.close()
-    z[(z < -9e4) | ~np.isfinite(z)] = np.nan
+    # no data: the fill value, and exactly 0 m, which the DEM has where no survey
+    # reached (Harrington Sound, ~20 m deep, is all 0 there; some shore edges too)
+    z[(z < -9e4) | ~np.isfinite(z) | (np.abs(z) < 0.02)] = np.nan
     if lat[0] > lat[-1]:
         lat, z = lat[::-1], z[::-1]
     return lat, lon, (-z - MSL_ABOVE_LOW).astype(np.float32)

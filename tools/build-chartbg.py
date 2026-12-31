@@ -172,13 +172,24 @@ def dem_layers(path):
     from scipy.ndimage import median_filter
     grid = BD.load(path)
     lat, lon, d = grid
-    dz = np.where(np.isfinite(d), d, -50.0)                 # no data: land, for the lines
-    dz = median_filter(dz, size=3)                          # fewer one-cell wiggles in the lines
-    gen = contourpy.contour_generator(lon, lat, dz, line_type='Separate')
+    bad = ~np.isfinite(d)                                   # no data: no lines there
+    dz = median_filter(np.where(bad, -1.0, d), size=3)      # fewer one-cell wiggles in the lines
+    gen = contourpy.contour_generator(lon, lat, np.ma.array(dz, mask=bad), line_type='Separate')
     cont = []
     for ft in DEM_CONTOURS_FT:
-        cont += [ln for ln in gen.lines(ft * 0.3048) if len(ln) >= 4]
+        cont += [(ft, ln) for ln in gen.lines(ft * 0.3048) if len(ln) >= 4]
     return grid, cont
+
+
+def dem_line_ok(ft, ln, z):
+    """zoomed out the patch reefs were a scribble: zoom 9-10 only 30 ft and 100
+    fathoms, zoom 11 adds 6 and 18 ft; lines under ~6 px across are left out"""
+    if z <= 10 and ft not in (30, 600):
+        return False
+    if z == 11 and ft not in (6, 18, 30, 600):
+        return False
+    span = max(ln[:, 0].max() - ln[:, 0].min(), ln[:, 1].max() - ln[:, 1].min())
+    return span * 2 ** z * TS / 360 >= 6
 
 
 def tile_home(z, x, y):
@@ -322,9 +333,9 @@ def render(cells, z, cover=None, etopo=None, dem=None):
                     img = Image.fromarray(arr, 'P')
                     img.putpalette(PAL + [0] * (768 - len(PAL)))
                     d = ImageDraw.Draw(img)
-                    for ln in dem[1]:
+                    for ft, ln in dem[1]:
                         bb = (ln[:, 0].min(), ln[:, 1].min(), ln[:, 0].max(), ln[:, 1].max())
-                        if near(bb):
+                        if near(bb) and dem_line_ok(ft, ln, z):
                             d.line(pts(ln), fill=CONT, width=1)
             if dem is not None and BDA[0]:        # land cut out; sounds inside it keep the DEM's depths
                 mk = Image.new('1', img.size, 0)
