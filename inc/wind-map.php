@@ -1786,7 +1786,7 @@ var ENC_CACHE=<?php echo wp_json_encode( esc_url_raw( function_exists( 'oyc_enc_
    is empty and the normal chart shows through. See OYC_ENC_DETAIL. */
 var ENC_DETAIL=<?php echo wp_json_encode( defined( 'OYC_ENC_DETAIL' ) ? OYC_ENC_DETAIL : '' ); ?>;
 /* chart shading contour variants (5 ft): same display_params the server uses */
-var ENC_CV=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? 'c' . OYC_ENC_CHART_FT : '' ); ?>,ENC_CP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'c' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CDP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'cd' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CHP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'ch' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CXP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'cx' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CEP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'ce' . OYC_ENC_CHART_FT ) : '' ); ?>;
+var ENC_CV=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? 'c' . OYC_ENC_CHART_FT : '' ); ?>,ENC_CP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'c' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CDP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'cd' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CHP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'ch' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CXP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'cx' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CEP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'ce' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CSP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'cs' . OYC_ENC_CHART_FT ) : '' ); ?>;
 /* our own soundings (assets/soundings, built from NOAA's ENC files by tools/build-soundings.py) */
 var SND_URL=<?php echo wp_json_encode( get_template_directory_uri() . '/assets/soundings' ); ?>,SND_V=<?php echo wp_json_encode( OYC_VERSION ); ?>,SND_BOX=L.latLngBounds([40.5,-74.1],[42.1,-69.9]);
 /* cache version: changes whenever the cached tiles are thrown away, so browsers
@@ -1812,20 +1812,21 @@ var encLayer=L.layerGroup([encBase]);
    blue under 5 ft, grey contours, rocks), drawn from the NOAA ENC files by
    tools/build-chartbg.py into assets/chartbg. Land is transparent, so NOAA's
    chart (c5) shows through for the coast and names. */
-if(ENC_CV)encLayer.addLayer(L.tileLayer(SND_URL.replace(/soundings$/,'chartbg')+'/{z}/{x}/{y}.png?v='+encodeURIComponent(SND_V),{minZoom:9,maxZoom:12,zIndex:3,bounds:SND_BOX,keepBuffer:4}));
+if(ENC_CV)encLayer.addLayer(L.tileLayer(SND_URL.replace(/soundings$/,'chartbg')+'/{z}/{x}/{y}.png?v='+encodeURIComponent(SND_V),{minZoom:9,maxZoom:13,maxNativeZoom:12,zIndex:3,bounds:SND_BOX,keepBuffer:4}));   /* zoom 13: the z12 tiles (512 px) at full size, under encMix */
 if(ENC_CV&&ENC_CXP)encLayer.addLayer(new EncWMS(ENC_WMS,encOpts({minZoom:ENC_CEP?14:12,maxZoom:19,zIndex:4,encVar:'cx'+ENC_CV.slice(1),display_params:ENC_CXP})));
-/* encMix, zoom 13. NOAA draws a chart with no detail at a given scale as one
-   flat blue area (175,205,225) with no soundings, and which chart that is
-   changes across the Sound. So each tile starts from a main chart and, wherever
-   that is flat blue, takes the pixels of a more detailed chart instead:
-     zoom 13     approach charts with every sounding (ce5), then cx5
-   Pixels can only be read from our own cache, so a tile not cached yet shows
-   the main chart straight from NOAA and our server caches the rest in the
-   background. */
+/* encMix, zoom 13 (v1.7.540). Brad 2026-12-31: the soundings at zoom 13 were
+   far too dense (NOAA's harbour charts with every sounding, cx5) and some areas
+   were NOAA's flat blue. Inside SND_BOX zoom 13 now looks like zoom 9-12: the
+   map's own chart background (chartBg, z12 tiles shown at full size) and its
+   own soundings (sndLayer, z13 file, shallowest per cell), with NOAA's chart
+   without soundings (cs5) on top for buoys, lights, coastline and lines. cs5's
+   water fills (white and the 175,205,225 blue) are made transparent so our
+   chart shows through; that needs the tile from our own cache, so a tile not
+   cached yet shows our chart alone and our server caches cs5 in the background.
+   Outside SND_BOX: NOAA's approach chart (ce5) as before. */
 if(ENC_CV&&ENC_CEP){
 	var ENC_FT=ENC_CV.slice(1);
-	var encMixSpec=function(){return {main:'ce',test:'ce',fills:['cx']};};
-	var encParams={c:ENC_CP,cd:ENC_CDP,ch:ENC_CHP,ce:ENC_CEP,cx:ENC_CXP};
+	var encParams={c:ENC_CP,cd:ENC_CDP,ch:ENC_CHP,ce:ENC_CEP,cx:ENC_CXP,cs:ENC_CSP};
 	var encWmsUrl=function(k,c){var o=20037508.342789244,sz=2*o/Math.pow(2,c.z),x0=-o+c.x*sz,y1=o-c.y*sz,px=c.z<=ENC_HIRES_MAX?512:256;
 		return ENC_WMS+'?service=WMS&request=GetMap&version=1.3.0&layers=2,3,4,5,6,7&styles=&format=image%2Fpng&transparent=true&crs=EPSG%3A3857&width='+px+'&height='+px
 			+'&bbox='+[x0,y1-sz,x0+sz,y1].join(',')+'&display_params='+encodeURIComponent(encParams[k]);};
@@ -1833,28 +1834,20 @@ if(ENC_CV&&ENC_CEP){
 	var encCached=function(k,c){return ENC_CACHE?ENC_CACHE+'/'+k+ENC_FT+'/'+c.z+'/'+c.x+'/'+c.y+'.png?cv='+ENC_VER:'';};
 	var encAjax=function(k,c){return ENC_AJAX+'?action=oyc_enc_tile&z='+c.z+'&x='+c.x+'&y='+c.y+'&v='+k+ENC_FT+'&cv='+ENC_VER;};
 	var encFlat=function(d,j){return d[j+3]>200&&Math.abs(d[j]-175)<6&&Math.abs(d[j+1]-205)<6&&Math.abs(d[j+2]-225)<6;};
+	var encWhite=function(d,j){return d[j]>248&&d[j+1]>248&&d[j+2]>248;};
+	var encInBox=function(c){var n=Math.pow(2,c.z),lon0=c.x/n*360-180,lon1=(c.x+1)/n*360-180,
+		lat=function(y){var t=Math.PI-2*Math.PI*y/n;return 180/Math.PI*Math.atan(0.5*(Math.exp(t)-Math.exp(-t)));};
+		return SND_BOX.contains(L.latLngBounds([lat(c.y+1),lon0],[lat(c.y),lon1]));};
 	var EncMix=L.GridLayer.extend({
 		createTile:function(c,done){
-			var sp=encMixSpec(c.z),px=c.z<=ENC_HIRES_MAX?512:256,cv=document.createElement('canvas');cv.width=cv.height=px;
-			var keys=[sp.test].concat(sp.fills);
-			Promise.all(keys.map(function(k){return encImg(encCached(k,c));})).then(function(r){
-				var g=cv.getContext('2d');
-				keys.forEach(function(k,i){if(!r[i]&&ENC_CACHE)encWarm(encAjax(k,c));});
-				if(!r[0]||r.slice(1).some(function(im){return !im;})){   /* main or fill chart not cached yet: show it from NOAA, with the fill charts (harbour, cx) drawn over it,
-				                so detail shows on a first view too instead of NOAA's flat blue (Fishers Island Sound, 2026-12-31) */
-					if(!sp.main){done(null,cv);return;}
-					return Promise.all([sp.main].concat(sp.fills).map(function(k){return encImg(encWmsUrl(k,c));})).then(function(ims){
-						ims.forEach(function(im){if(im)g.drawImage(im,0,0,px,px);});done(null,cv);});
-				}
-				var rd=function(im){var t=document.createElement('canvas');t.width=t.height=px;var tg=t.getContext('2d');tg.drawImage(im,0,0,px,px);return tg.getImageData(0,0,px,px).data;};
-				var T=rd(r[0]),F=r.slice(1).map(function(im){return im?rd(im):null;});
-				var O=g.createImageData(px,px),o=O.data;
-				for(var j=0;j<o.length;j+=4){
-					var src=sp.main?T:null;
-					if(encFlat(T,j))for(var f=0;f<F.length;f++){var d=F[f];if(!d||d[j+3]<10)continue;src=d;if(!encFlat(d,j))break;}
-					if(src){o[j]=src[j];o[j+1]=src[j+1];o[j+2]=src[j+2];o[j+3]=src[j+3];}
-				}
-				g.putImageData(O,0,0);done(null,cv);
+			var px=256,cv=document.createElement('canvas');cv.width=cv.height=px;var g=cv.getContext('2d');
+			if(!encInBox(c)){   /* beyond our own chart: NOAA's approach chart as it is */
+				encImg(encWmsUrl('ce',c)).then(function(im){if(im)g.drawImage(im,0,0,px,px);done(null,cv);});return cv;}
+			encImg(encCached('cs',c)).then(function(im){
+				if(!im){if(ENC_CACHE)encWarm(encAjax('cs',c));done(null,cv);return;}   /* our chart alone until cs5 is cached */
+				g.drawImage(im,0,0,px,px);var D=g.getImageData(0,0,px,px),d=D.data;
+				for(var j=0;j<d.length;j+=4)if(encFlat(d,j)||encWhite(d,j))d[j+3]=0;
+				g.putImageData(D,0,0);done(null,cv);
 			});
 			return cv;
 		}});
@@ -1894,7 +1887,7 @@ var SndLayer=L.GridLayer.extend({
 		return cv;
 	}});
 var sndLayer=null;
-if(ENC_CV){sndLayer=new SndLayer({minZoom:9,maxZoom:12,zIndex:6,bounds:SND_BOX,keepBuffer:2});encLayer.addLayer(sndLayer);}
+if(ENC_CV){sndLayer=new SndLayer({minZoom:9,maxZoom:13,zIndex:6,bounds:SND_BOX,keepBuffer:2});encLayer.addLayer(sndLayer);}
 /* The chart takes priority over the street map: NOAA's chart server often drops
    or times out a tile (worst right after a zoom, when it gets a burst of
    requests), and each lost tile left a square of the street map's blue water
