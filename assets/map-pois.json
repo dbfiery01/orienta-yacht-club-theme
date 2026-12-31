@@ -1,5 +1,5 @@
 {
-  "_note": "POI layers for the Wind & Radar map (inc/wind-map.php). Clubs are the OYC reciprocity list (added 2026-10-08; Sag Harbor + Watch Hill coords supplied manually — the source list had a wrong-harbor longitude and a missing position). Anchorage and fuel entries are curated from local knowledge + OpenStreetMap (positions spot-checked; availability changes — popups say call ahead). Dine entries mirror the Dock & Dine page. Fields: name, town, lat, lng, desc, q (Google query), url (optional). Fishing spots (added 2026-10-18) are 23 western-Sound spots researched from fishing reports and state reef pages; every pin sits on a NOAA chart feature (reef, ledge, light or the buoy marking the structure). Species are only those a source names for that spot; months are usual fishing months within legal seasons. Rules differ between NY and CT and change yearly.",
+  "_note": "POI layers for the Wind & Radar map (inc/wind-map.php). Clubs are the OYC reciprocity list (added 2026-10-08; Sag Harbor + Watch Hill coords supplied manually — the source list had a wrong-harbor longitude and a missing position). Anchorage and fuel entries are curated from local knowledge + OpenStreetMap (positions spot-checked; availability changes — popups say call ahead). Dine entries mirror the Dock & Dine page. Fields: name, town, lat, lng, desc, q (Google query), url (optional). Fishing spots (added 2026-10-18) are 23 western-Sound spots researched from fishing reports and state reef pages; every pin sits on a NOAA chart feature (reef, ledge, light or the buoy marking the structure). Species are only those a source names for that spot; months are usual fishing months within legal seasons. Rules differ between NY and CT and change yearly. Anchorages added 2026-12-31 (West Harbor Oyster Bay, Cold Spring Harbor, The Sand Hole, Price Bend, Thimble Islands, West Neck Harbor, Three Mile Harbor, Great Salt Pond): each pin checked against the NOAA ENC charts (not on land, inside a 2 m+ depth area, nearest soundings); Cold Spring Harbor and West Neck Harbor sit in charted anchorage areas.",
   "clubs": [
     {
       "name": "Allen Harbor YC",
@@ -982,6 +982,70 @@
       "lng": -71.872,
       "desc": "Classic summer anchorage behind the point; open W; beach ashore.",
       "q": "Napatree Point anchorage"
+    },
+    {
+      "name": "West Harbor, Oyster Bay",
+      "town": "Bayville / Mill Neck, NY",
+      "lat": 40.8953,
+      "lng": -73.5331,
+      "desc": "Roomy and quiet west of Centre Island; good mud. The chart shows about 7 ft here and shoaler toward the shores, so stay in the middle.",
+      "q": "West Harbor Oyster Bay NY"
+    },
+    {
+      "name": "Cold Spring Harbor",
+      "town": "Cold Spring Harbor, NY",
+      "lat": 40.8743,
+      "lng": -73.4728,
+      "desc": "Charted anchorage area off the village; about 15 ft. Quiet, but open to the north the whole length of the harbor.",
+      "q": "Cold Spring Harbor anchorage NY"
+    },
+    {
+      "name": "The Sand Hole",
+      "town": "Lloyd Neck, NY",
+      "lat": 40.9386,
+      "lng": -73.4895,
+      "desc": "Tiny landlocked pond inside Lloyd Point, about 7-10 ft inside. The entrance is very shallow (2-3 ft charted), so go in near high water on a rising tide and only if your draft allows.",
+      "q": "Sand Hole Lloyd Neck"
+    },
+    {
+      "name": "Price Bend",
+      "town": "Eatons Neck / Northport Bay, NY",
+      "lat": 40.9235,
+      "lng": -73.3954,
+      "desc": "Summer favorite on the south side of Eatons Neck; 7-10 ft, sand and mud. Good in a northerly; open to the south across Northport Bay.",
+      "q": "Price Bend Northport Bay"
+    },
+    {
+      "name": "Thimble Islands",
+      "town": "Branford, CT",
+      "lat": 41.258,
+      "lng": -72.758,
+      "desc": "Scenic anchoring among the islands, 7-8 ft here. Rocks everywhere and private moorings: settled weather only, pick your way in with the chart.",
+      "q": "Thimble Islands Branford CT"
+    },
+    {
+      "name": "West Neck Harbor",
+      "town": "Shelter Island, NY",
+      "lat": 41.044,
+      "lng": -72.3437,
+      "desc": "Charted anchorage area in a landlocked harbor; excellent shelter. About 10 ft at the pin but 6 ft in places: check depth at low water before you settle.",
+      "q": "West Neck Harbor Shelter Island"
+    },
+    {
+      "name": "Three Mile Harbor",
+      "town": "East Hampton, NY",
+      "lat": 41.0162,
+      "lng": -72.1886,
+      "desc": "All-weather once inside the long dredged channel; about 10-12 ft in the inner harbor. Mind the channel markers on the way in.",
+      "q": "Three Mile Harbor East Hampton anchorage"
+    },
+    {
+      "name": "Great Salt Pond",
+      "town": "New Harbor, Block Island, RI",
+      "lat": 41.1916,
+      "lng": -71.5806,
+      "desc": "Huge and well sheltered, but crowded in summer and the holding is soft. Deep in the middle (30-50 ft); most boats anchor in 15-25 ft around the edges.",
+      "q": "Great Salt Pond Block Island anchorage"
     }
   ],
   "fish": [
