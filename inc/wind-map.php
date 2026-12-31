@@ -788,6 +788,8 @@ function oyc_wind_map_html( $embed = false ) {
 #oycwm .id-regtx p{margin:0 0 6px}
 #oycwm .id-regsrc{color:#87a9c0;font-style:italic}
 #oycwm .id-det dd{margin:0;color:#eaf4fb;word-break:break-word}
+#oycwm .id-note summary{cursor:pointer;font-weight:700}
+#oycwm .id-note div{white-space:pre-line;margin-top:3px;font-size:.92em;line-height:1.35}
 #oycwm .id-raw{margin-top:6px}
 #oycwm .id-raw summary{cursor:pointer;color:#d4a851;font-size:.68rem}
 #oycwm .id-raw pre{white-space:pre-wrap;word-break:break-all;font-size:.62rem;background:rgba(0,0,0,.25);padding:6px;border-radius:6px;max-height:180px;overflow:auto;margin:4px 0 0}
@@ -2986,7 +2988,11 @@ var IDN=(function(){
 	function settings(){var o=opt();
 		return '<div class="id-set">Flag depths under <b>'+(o.draftFt+o.marginFt).toFixed(1)+' ft</b>: draft '+esc(draftTxt(o.draftFt))+' (Layers) + margin <input type="number" id="idMargin" min="0" max="30" step="0.5" value="'+o.marginFt+'" aria-label="Margin over draft, feet"> ft</div>';}
 	function foot(){var r=S.resp,q=r&&r.query,t=S.tap,tol=t?E.toleranceDeg(t.lat,t.z,20).m:0;
-		return '<div class="pc-foot id-foot">'+(r&&r.svc?'NOAA ENC Direct &middot; '+esc(SVC[r.svc]||r.svc)+' &middot; ':'NOAA ENC Direct &middot; ')+'searched &plusmn;'+(tol<10?tol.toFixed(1):Math.round(tol))+' m around your tap. Depths below chart datum (MLLW). <b>Not for navigation</b>: check the official chart and your own eyes.</div>';}
+		var srcN=r&&r.source==='local'?'NOAA ENC charts'+(r.built?' (site copy, '+esc(String(r.built).slice(0,10))+')':''):'NOAA ENC Direct';
+		return '<div class="pc-foot id-foot">'+srcN+' &middot; '+(r&&r.svc?esc(SVC[r.svc]||r.svc)+' &middot; ':'')+'searched &plusmn;'+(tol<10?tol.toFixed(1):Math.round(tol))+' m around your tap. Depths below chart datum (MLLW). <b>Not for navigation</b>: check the official chart and your own eyes.</div>';}
+	/* a chart note's text (the NOTE file printed on the paper chart): its title line, the rest behind a tap */
+	function noteHtml(lab,v){var t=String(v);if(lab.indexOf('Chart note')!==0||t.indexOf('\n')<0)return esc(t);
+		var i=t.indexOf('\n');return '<details class="id-note"><summary>'+esc(t.slice(0,i))+'</summary><div>'+esc(t.slice(i+1).trim())+'</div></details>';}
 	/* eCFR section cited by a note: its heading, and its text behind "Show regulation" (admin-ajax oyc_ecfr, inc/ecfr.php) */
 	var REG={};
 	function regBox(u){var m=/^https:\/\/www\.ecfr\.gov\/current\/title-(\d+)\/section-(\d+\.\d+)$/.exec(u);if(!m)return '';
@@ -3006,7 +3012,7 @@ var IDN=(function(){
 		if(d)h+='<span class="id-dep'+(d.known?'':' unk')+'">'+esc(d.text)+'</span>';
 		if(it.flag&&d&&d.flagText)h+='<span class="id-fl">&#9888; '+esc(d.flagText)+'</span>';
 		h+='</span><span class="id-ds">'+(it.dist===null?'':it.dist<1?'here':it.dist<1000?Math.round(it.dist)+'&nbsp;m':(it.dist/1852).toFixed(2)+'&nbsp;nm')+'</span></button>';
-		if(sel){h+='<div class="id-det"><dl>';it.rows.forEach(function(r){h+='<dt>'+esc(r[0])+'</dt><dd>'+(r[2]&&/^https:\/\/(www\.ecfr\.gov|nauticalcharts\.noaa\.gov)\//.test(r[2])?'<a href="'+esc(r[2])+'" target="_blank" rel="noopener">'+esc(r[1])+' &#8599;</a>'+regBox(r[2]):esc(r[1]))+'</dd>';});
+		if(sel){h+='<div class="id-det"><dl>';it.rows.forEach(function(r){h+='<dt>'+esc(r[0])+'</dt><dd>'+(r[2]&&/^https:\/\/(www\.ecfr\.gov|nauticalcharts\.noaa\.gov)\//.test(r[2])?'<a href="'+esc(r[2])+'" target="_blank" rel="noopener">'+esc(r[1])+' &#8599;</a>'+regBox(r[2]):noteHtml(r[0],r[1]))+'</dd>';});
 			h+='</dl><details class="id-raw"><summary>Raw NOAA attributes ('+esc(it.svc||'')+' layer '+esc(it.layerId)+' '+esc(it.layer||'')+')</summary><pre>'+esc(JSON.stringify(it.raw,null,1))+'</pre></details></div>';}
 		return h;}
 	function render(){

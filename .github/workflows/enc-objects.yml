@@ -1,0 +1,75 @@
+# Weekly: rebuild the chart's own copy of NOAA chart objects for tap-to-identify
+# (tools/build-enc-objects.py) from NOAA's official ENC files, and publish it as
+# enc-objects.zip on the enc-data branch. The website downloads it on Saturdays
+# (inc/enc-local.php). NOAA issues ENC updates weekly.
+name: ENC objects for Identify
+
+on:
+  schedule:
+    - cron: '30 6 * * 5'      # Fridays 06:30 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: enc-objects
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install GDAL reader
+        run: pip install pyogrio geopandas shapely
+
+      - name: Download NOAA ENC files (CT, NY, RI)
+        run: |
+          mkdir -p /tmp/enc && cd /tmp/enc
+          for st in CT NY RI; do
+            ok=0
+            for i in 1 2 3; do
+              if curl -fsSL --retry 2 -o ${st}.zip "https://charts.noaa.gov/ENCs/${st}_ENCs.zip"; then ok=1; break; fi
+              sleep 20
+            done
+            if [ $ok = 0 ]; then
+              echo "charts.noaa.gov failed for $st; using the website's copy"
+              curl -fsSL -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' \
+                -o ${st}.zip "https://www.orientayachtclub.com/wp-content/uploads/oyc-enc-src/${st}_ENCs.zip"
+            fi
+            unzip -qo ${st}.zip -d src
+          done
+
+      - name: Build
+        run: python3 tools/build-enc-objects.py /tmp/enc/src /tmp/out
+
+      - name: Check
+        run: |
+          python3 - <<'PY'
+          import json
+          m = json.load(open('/tmp/out/meta.json'))
+          print(m['tiles'], 'tiles,', len(m['cells']), 'cells,', m['bytes'], 'bytes')
+          assert m['tiles'] > 1000 and len(m['cells']) > 50, 'too little data: not publishing'
+          PY
+
+      - name: Publish to enc-data branch
+        run: |
+          cd /tmp/out
+          zip -qr9 /tmp/enc-objects.zip t meta.json
+          mkdir /tmp/pub && cd /tmp/pub
+          cp /tmp/enc-objects.zip /tmp/out/meta.json .
+          printf 'Built weekly by .github/workflows/enc-objects.yml from NOAA ENC files. Read by inc/enc-local.php.\n' > README.md
+          git init -q -b enc-data
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add . && git commit -qm "ENC objects $(date -u +%F)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" enc-data
