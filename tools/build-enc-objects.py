@@ -7,7 +7,7 @@ objects - rocks, wrecks, obstructions, buoys, beacons, lights, soundings,
 depth areas, and caution / restricted / cable / anchorage ... areas with
 their notes - read from NOAA's official ENC chart files, refreshed weekly.
 
-Input : the state ENC zips (charts.noaa.gov/ENCs/CT_ENCs.zip, NY_, RI_),
+Input : the state ENC zips (charts.noaa.gov/ENCs/CT_ENCs.zip, NY_, RI_, MA_),
         unzipped into one folder (ENC_ROOT/<cell>/<cell>.000 + .001... + .TXT).
 Needs : pip install pyogrio geopandas shapely   (GDAL's S-57 reader)
 Run   : python3 tools/build-enc-objects.py <unzipped-folder> <out-folder>
@@ -33,7 +33,7 @@ import pyogrio
 from shapely.geometry import box, mapping
 from shapely.validation import make_valid
 
-S, W, N, E = 40.50, -74.10, 41.45, -71.40      # Long Island Sound and approaches (same as soundings)
+S, W, N, E = 40.50, -74.10, 42.10, -69.90      # Long Island Sound to Cape Cod and the islands (same as soundings, 2026-12-31)
 Z = 13
 MARGIN = 0.15                                  # clip box = tile + 15% each side
 
