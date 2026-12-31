@@ -43,7 +43,7 @@ GRID = {9: 24, 10: 28, 11: 32, 12: 36, 13: 40}           # px between soundings 
 def spread(depth_m):
     """Brad 2026-12-31: open water was a solid wall of numbers. Deeper water
     gets wider spacing; the shallows near hazards keep the full density."""
-    return 1.0 if depth_m < 18.3 else 1.8 if depth_m < 183 else 2.6
+    return 1.0 if depth_m < 18.3 else 1.4 if depth_m < 183 else 2.0
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'soundings')
 
 
@@ -97,6 +97,15 @@ def main(src, etopo=None):
             shapely.prepare(cu)
             idx = np.nonzero(ok)[0]
             ok[idx[shapely.contains_xy(cu, LO[idx], LA[idx])]] = False
+        bf = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'bermuda.geojson')
+        if os.path.exists(bf):              # no ETOPO depths on Bermuda's land
+            from shapely.geometry import shape
+            for ft in json.load(open(bf))['features']:
+                if ft['properties']['kind'] == 'land':
+                    g = shape(ft['geometry'])
+                    shapely.prepare(g)
+                    idx = np.nonzero(ok)[0]
+                    ok[idx[shapely.contains_xy(g, LO[idx], LA[idx])]] = False
         for a, b, d in zip(LA[ok], LO[ok], -ZZ[ok]):
             pts.append((float(a), float(b), float(d), 0))
         print(len(pts) - n_enc, 'ETOPO depths outside NOAA chart cover')

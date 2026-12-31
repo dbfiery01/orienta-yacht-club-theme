@@ -166,6 +166,43 @@ def tile_home(z, x, y):
     return s <= r[2] and n >= r[0] and w <= r[3] and e >= r[1]
 
 
+BDA_BOX = (32.15, -65.0, 32.55, -64.55)
+
+
+def dashed(d, pl, on, off, fill, width):
+    """draw polyline pl as dashes on px long, gaps off px"""
+    pos, draw = 0.0, True
+    for (x0, y0), (x1, y1) in zip(pl, pl[1:]):
+        seg = math.hypot(x1 - x0, y1 - y0)
+        t = 0.0
+        while t < seg:
+            left = (on if draw else off) - pos
+            u = min(seg, t + left)
+            if draw:
+                d.line([(x0 + (x1 - x0) * t / seg, y0 + (y1 - y0) * t / seg),
+                        (x0 + (x1 - x0) * u / seg, y0 + (y1 - y0) * u / seg)], fill=fill, width=width)
+            pos += u - t
+            t = u
+            if pos >= (on if draw else off) - 1e-9:
+                pos, draw = 0.0, not draw
+
+
+def bermuda():
+    """Bermuda land + outer reef line (tools/data/bermuda.geojson, from Overture
+    Maps / OpenStreetMap): ETOPO's 1 km grid can't draw the islands' shape."""
+    import json
+    from shapely.geometry import shape
+    f = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'bermuda.geojson')
+    if not os.path.exists(f):
+        return [], []
+    land, reef = [], []
+    for ft in json.load(open(f))['features']:
+        g = shape(ft['geometry'])
+        (land if ft['properties']['kind'] == 'land' else reef).extend(rings(g))
+    land.sort(key=lambda p: -p.area)       # islands inside a sound are drawn after the sound
+    return land, reef
+
+
 def block_px(z, bx, by, B):
     """lat per pixel row, lon per pixel column of a B x B tile block"""
     n = 2 ** z * TS
@@ -198,6 +235,11 @@ def render(cells, z, cover=None, etopo=None):
             if etopo is not None:
                 zz = ET_sample(etopo[0], lats, lons)
                 arr = np.where(zz < -SHALLOW_M, DEEP, np.where(zz < 0, SHAL, T)).astype(np.uint8)
+                # Bermuda: water everywhere ETOPO's coarse cells say shallow or land;
+                # the real coastline (land polygons) is cut out below
+                bda = (((lats >= BDA_BOX[0]) & (lats <= BDA_BOX[2]))[:, None]
+                       & ((lons >= BDA_BOX[1]) & (lons <= BDA_BOX[3]))[None, :])
+                arr[bda] = DEEP
             else:
                 arr = np.zeros((B * TS, B * TS), np.uint8)
             img = Image.fromarray(arr, 'P')
@@ -236,6 +278,19 @@ def render(cells, z, cover=None, etopo=None):
                 img = Image.fromarray(arr, 'P')
                 img.putpalette(PAL + [0] * (768 - len(PAL)))
                 d = ImageDraw.Draw(img)
+            if etopo is not None and BDA[0]:
+                for p in BDA[0]:
+                    if near(p.bounds):
+                        ep = pts(p.exterior.coords)
+                        if len(ep) >= 3:
+                            d.polygon(ep, fill=T)
+                        for h in p.interiors:          # harbours and sounds inside the land
+                            hp = pts(h.coords)
+                            if len(hp) >= 3:
+                                d.polygon(hp, fill=DEEP)
+                for p in BDA[1]:                       # outer reef line: dotted dark line
+                    if near(p.bounds):
+                        dashed(d, pts(p.exterior.coords), 5, 4, HAZ, 2 if z >= 11 else 1)
             for c in cells:
                 for k, p in c['areas']:
                     if not near(p.bounds):
@@ -306,10 +361,14 @@ def read_cover(src):
     return out
 
 
+BDA = [[], []]
+
+
 def main(src, etopo_path=None):
     cells = read(src)
     print(len(cells), 'cells with depth areas / contours / hazards')
     cover, et = None, None
+    BDA[:] = bermuda()
     if etopo_path:
         et = etopo_layers(etopo_path)
         cover = read_cover(src)
