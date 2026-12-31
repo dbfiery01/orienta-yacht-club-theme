@@ -33,7 +33,7 @@ define( 'OYC_ENC_MAX_AGE', 30 * DAY_IN_SECONDS );
 /* Home-waters tiles are re-fetched once they are this old, so the chart there
    picks up NOAA's weekly updates (Local Notice to Mariners corrections). */
 define( 'OYC_ENC_REFRESH', 7 * DAY_IN_SECONDS );
-define( 'OYC_ENC_MAX_BYTES', 600 * 1024 * 1024 );     // 600 MB ceiling
+define( 'OYC_ENC_MAX_BYTES', 1100 * 1024 * 1024 );    // 1.1 GB ceiling (600 MB until 2026-12-31; zoom 13 now pre-loaded LIS to Cape Cod)
 /* Area we cache at all (Chesapeake to Cape Cod), and home waters we pre-load. */
 define( 'OYC_ENC_AREA', '38.0,-77.0,42.5,-69.5' );     // south,west,north,east
 define( 'OYC_ENC_HOME', '40.78,-73.84,41.08,-73.38' );
@@ -755,6 +755,38 @@ function oyc_enc_home_tiles() {
 	return $out;
 }
 
+/* Zoom 13 everywhere our own chart (assets/chartbg) has water, LIS to Cape Cod
+   (Brad 2026-12-31: Fishers Island Sound showed flat blue at zoom 13). Zoom 13
+   is drawn by encMix in inc/wind-map.php, which can only mix the approach and
+   harbour charts once both are in our cache; outside home waters they were
+   cached only after someone looked, so first views showed NOAA's flat blue.
+   ce5 + cx5 for every zoom-13 tile under a chartbg zoom-12 tile, home tiles
+   left out (already above). Refreshed every OYC_ENC_EXT_REFRESH, under the
+   30-day prune age, so they stay cached. [[z,x,y,v], ...] */
+define( 'OYC_ENC_EXT_REFRESH', 21 * DAY_IN_SECONDS );
+function oyc_enc_ext_tiles() {
+	$out  = array();
+	$home = array();
+	foreach ( oyc_enc_home_tiles() as $t ) {
+		$home[ $t[0] . '/' . $t[1] . '/' . $t[2] ] = 1;
+	}
+	$files = glob( get_template_directory() . '/assets/chartbg/12/*/*.png' );
+	foreach ( (array) $files as $f ) {
+		$x12 = (int) basename( dirname( $f ) );
+		$y12 = (int) basename( $f, '.png' );
+		for ( $i = 0; $i < 4; $i++ ) {
+			$x = 2 * $x12 + ( $i & 1 );
+			$y = 2 * $y12 + ( $i >> 1 );
+			if ( isset( $home[ '13/' . $x . '/' . $y ] ) ) {
+				continue;
+			}
+			$out[] = array( 13, $x, $y, 'ce' . OYC_ENC_CHART_FT );
+			$out[] = array( 13, $x, $y, 'cx' . OYC_ENC_CHART_FT );
+		}
+	}
+	return $out;
+}
+
 /* Fetch up to 40 missing or ageing home tiles per run (about a minute of work).
    A home tile is refreshed once it is OYC_ENC_REFRESH (7 days) old, so home
    waters show NOAA's weekly chart updates; the old tile stays until the new one
@@ -769,12 +801,14 @@ function oyc_enc_warm( $limit = 40 ) {
 	@set_time_limit( 180 ); // phpcs:ignore
 	$done  = 0;
 	$fails = 0;
-	foreach ( oyc_enc_home_tiles() as $t ) {
+	$home = oyc_enc_home_tiles();
+	$nh   = count( $home );
+	foreach ( array_merge( $home, oyc_enc_ext_tiles() ) as $i => $t ) {
 		if ( $done >= $limit || $fails >= 3 ) {
 			break;
 		}
 		$f = oyc_enc_file( $t[0], $t[1], $t[2], $t[3] );
-		if ( file_exists( $f ) && ( time() - filemtime( $f ) ) < OYC_ENC_REFRESH ) {
+		if ( file_exists( $f ) && ( time() - filemtime( $f ) ) < ( $i < $nh ? OYC_ENC_REFRESH : OYC_ENC_EXT_REFRESH ) ) {
 			continue;
 		}
 		if ( '' !== oyc_enc_fetch( $t[0], $t[1], $t[2], $t[3] ) ) {

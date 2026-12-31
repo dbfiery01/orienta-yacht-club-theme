@@ -1136,13 +1136,13 @@ function oyc_wind_map_html( $embed = false ) {
 						<label><input type="checkbox" id="tgChart" checked> NOAA chart</label>
 						<label><input type="checkbox" id="tgClubs" checked> Reciprocal clubs</label>
 						<label><input type="checkbox" id="tgDine" checked> Dock &amp; dine</label>
-						<label title="Restaurants, cafes, coffee, pastry and ice cream shops and delis within about a 5-minute walk of the water in the harbour towns from City Island to Nantucket (both shores of Long Island Sound, the Connecticut River, Shelter Island, Orient, Montauk, Fishers Island, Mystic, Stonington, Watch Hill, Newport, Block Island, Martha&rsquo;s Vineyard, Nantucket) (zoom in to see them)"><input type="checkbox" id="tgRest"> Restaurants</label>
+						<label title="Restaurants, cafes, coffee, pastry and ice cream shops and delis within about a 5-minute walk of the water in the harbour towns from City Island to Nantucket (both shores of Long Island Sound, the Connecticut River, Shelter Island, Orient, Montauk, Fishers Island, Mystic, Stonington, Watch Hill, Newport, Narragansett Bay, the Sakonnet River, Block Island, Martha&rsquo;s Vineyard, Nantucket) (zoom in to see them)"><input type="checkbox" id="tgRest"> Restaurants</label>
 						<div class="rest-subs" id="restSubs" hidden></div>
 						<label><input type="checkbox" id="tgFuel" checked> Fuel docks</label>
 						<label><input type="checkbox" id="tgAnch" checked> Anchorages</label>
 						<label><input type="checkbox" id="tgFish" checked> Fishing spots</label>
 					</div>
-					<details class="lyr-help"><summary>About the chart and places</summary><span class="hint">NOAA chart = official electronic chart data (depths, buoys, lights, rocks), not for navigation &middot; tap a pin for distance from OYC &amp; links &middot; fuel, anchorage and fishing notes are local knowledge — verify on the chart and call ahead &middot; Restaurants = restaurants, cafes, coffee, pastry and ice cream shops and delis within about a 5-minute walk of the water in the harbour towns from City Island to Nantucket (both shores of Long Island Sound, the Connecticut River, Shelter Island, Orient, Montauk, Fishers Island, Mystic, Stonington, Watch Hill, Newport, Block Island, Martha&rsquo;s Vineyard, Nantucket); they show from zoom 12 in; listings from Overture Maps (overturemaps.org) and businesses change, so check before you go</span></details>
+					<details class="lyr-help"><summary>About the chart and places</summary><span class="hint">NOAA chart = official electronic chart data (depths, buoys, lights, rocks), not for navigation &middot; tap a pin for distance from OYC &amp; links &middot; fuel, anchorage and fishing notes are local knowledge — verify on the chart and call ahead &middot; Restaurants = restaurants, cafes, coffee, pastry and ice cream shops and delis within about a 5-minute walk of the water in the harbour towns from City Island to Nantucket (both shores of Long Island Sound, the Connecticut River, Shelter Island, Orient, Montauk, Fishers Island, Mystic, Stonington, Watch Hill, Newport, Narragansett Bay, the Sakonnet River, Block Island, Martha&rsquo;s Vineyard, Nantucket); they show from zoom 12 in; listings from Overture Maps (overturemaps.org) and businesses change, so check before you go</span></details>
 				</div>
 			</aside>
 			<div class="maprot" id="mapRot">
@@ -1840,9 +1840,11 @@ if(ENC_CV&&ENC_CEP){
 			Promise.all(keys.map(function(k){return encImg(encCached(k,c));})).then(function(r){
 				var g=cv.getContext('2d');
 				keys.forEach(function(k,i){if(!r[i]&&ENC_CACHE)encWarm(encAjax(k,c));});
-				if(!r[0]){   /* main chart not cached yet: show it from NOAA as it is */
+				if(!r[0]||r.slice(1).some(function(im){return !im;})){   /* main or fill chart not cached yet: show it from NOAA, with the fill charts (harbour, cx) drawn over it,
+				                so detail shows on a first view too instead of NOAA's flat blue (Fishers Island Sound, 2026-12-31) */
 					if(!sp.main){done(null,cv);return;}
-					return encImg(encWmsUrl(sp.main,c)).then(function(im){if(im)g.drawImage(im,0,0,px,px);done(null,cv);});
+					return Promise.all([sp.main].concat(sp.fills).map(function(k){return encImg(encWmsUrl(k,c));})).then(function(ims){
+						ims.forEach(function(im){if(im)g.drawImage(im,0,0,px,px);});done(null,cv);});
 				}
 				var rd=function(im){var t=document.createElement('canvas');t.width=t.height=px;var tg=t.getContext('2d');tg.drawImage(im,0,0,px,px);return tg.getImageData(0,0,px,px).data;};
 				var T=rd(r[0]),F=r.slice(1).map(function(im){return im?rd(im):null;});
