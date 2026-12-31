@@ -319,6 +319,7 @@ require_once get_template_directory() . '/inc/enc-cache.php';
  */
 require_once get_template_directory() . '/inc/enc-identify.php';
 require_once get_template_directory() . '/inc/ecfr.php';
+require_once get_template_directory() . '/inc/enc-local.php';
 
 /**
  * Coast Guard Local Notice to Mariners (District 1) for the map's Notices layer.

@@ -452,6 +452,14 @@ function oyc_wind_map_html( $embed = false ) {
 #oycwm .poi-club::after{content:"";position:absolute;left:2px;top:2px;border-left:14px solid #a67c24;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
 #oycwm .poi-dine{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:21px;height:21px;border-radius:50%;background:#0b2a4a;border:1.5px solid #fff;box-shadow:0 0 0 1px #0b2a4a,0 1px 3px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box}
 #oycwm .poi-dine svg{display:block}
+/* restaurants near the water (assets/restaurants.json): smaller burgundy fork disc */
+#oycwm .poi-rest{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:17px;height:17px;border-radius:50%;background:#8a2433;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box}
+#oycwm .poi-rest svg{display:block;width:9px;height:9px}
+/* Restaurants sub-type switches under the Restaurants switch (one per type, colour = pin colour) */
+#oycwm .rest-subs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 4px;padding:0 0 4px 22px}
+#oycwm .rest-subs[hidden]{display:none}
+#oycwm .lyr-drawer .layers .rest-subs label{min-height:28px;font-size:.78rem;padding:2px 6px}
+#oycwm .rest-subs .rdot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 #oycwm .poi-fuel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:21px;height:21px;border-radius:50%;background:#a67c24;border:1.5px solid #fff;box-shadow:0 0 0 1px #6e5318,0 1px 3px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box}
 #oycwm .poi-fuel svg{display:block}
 #oycwm .poi-anc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:21px;height:21px;border-radius:50%;background:#fff;border:1.5px solid #0b2a4a;box-shadow:0 1px 3px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box}
@@ -785,6 +793,8 @@ function oyc_wind_map_html( $embed = false ) {
 #oycwm .id-regtx p{margin:0 0 6px}
 #oycwm .id-regsrc{color:#87a9c0;font-style:italic}
 #oycwm .id-det dd{margin:0;color:#eaf4fb;word-break:break-word}
+#oycwm .id-note summary{cursor:pointer;font-weight:700}
+#oycwm .id-note div{white-space:pre-line;margin-top:3px;font-size:.92em;line-height:1.35}
 #oycwm .id-raw{margin-top:6px}
 #oycwm .id-raw summary{cursor:pointer;color:#d4a851;font-size:.68rem}
 #oycwm .id-raw pre{white-space:pre-wrap;word-break:break-all;font-size:.62rem;background:rgba(0,0,0,.25);padding:6px;border-radius:6px;max-height:180px;overflow:auto;margin:4px 0 0}
@@ -804,7 +814,8 @@ function oyc_wind_map_html( $embed = false ) {
 /* nav-aid labels drawn over NOAA's (AIDS in the script) */
 #oycwm .aid-lbl{background:none;border:0;white-space:nowrap;pointer-events:none}
 #oycwm .aid-lbl .al-in{position:absolute;left:-60px;top:-9px;text-align:right}
-#oycwm .aid-lbl span{display:block;width:max-content;margin-left:auto;background:rgba(255,255,255,.85);color:#111;font:700 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:0 3px;border-radius:3px;letter-spacing:.01em}
+/* clear background (Brad 2026-12-31): text only, with a thin light halo so it still reads over soundings and contours */
+#oycwm .aid-lbl span{display:block;width:max-content;margin-left:auto;background:none;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 1px #fff;color:#111;font:700 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:0 3px;border-radius:3px;letter-spacing:.01em}
 #oycwm .aid-lbl .al-2{font-weight:600;font-size:11px;color:#333}
 #oycwm .pc-route{font-weight:700;color:#fff;font-size:.8rem}
 #oycwm .pc-route small{display:block;font-weight:500;color:#9fc3da;font-size:.68rem;margin-top:1px}
@@ -1125,11 +1136,13 @@ function oyc_wind_map_html( $embed = false ) {
 						<label><input type="checkbox" id="tgChart" checked> NOAA chart</label>
 						<label><input type="checkbox" id="tgClubs" checked> Reciprocal clubs</label>
 						<label><input type="checkbox" id="tgDine" checked> Dock &amp; dine</label>
+						<label title="Restaurants, cafes, coffee, pastry and ice cream shops and delis within about a 5-minute walk of the water in the harbour towns from City Island to Nantucket (Long Island Sound, Mystic, Newport, Block Island, Martha&rsquo;s Vineyard, Nantucket) (zoom in to see them)"><input type="checkbox" id="tgRest"> Restaurants</label>
+						<div class="rest-subs" id="restSubs" hidden></div>
 						<label><input type="checkbox" id="tgFuel" checked> Fuel docks</label>
 						<label><input type="checkbox" id="tgAnch" checked> Anchorages</label>
 						<label><input type="checkbox" id="tgFish" checked> Fishing spots</label>
 					</div>
-					<details class="lyr-help"><summary>About the chart and places</summary><span class="hint">NOAA chart = official electronic chart data (depths, buoys, lights, rocks), not for navigation &middot; tap a pin for distance from OYC &amp; links &middot; fuel, anchorage and fishing notes are local knowledge — verify on the chart and call ahead</span></details>
+					<details class="lyr-help"><summary>About the chart and places</summary><span class="hint">NOAA chart = official electronic chart data (depths, buoys, lights, rocks), not for navigation &middot; tap a pin for distance from OYC &amp; links &middot; fuel, anchorage and fishing notes are local knowledge — verify on the chart and call ahead &middot; Restaurants = restaurants, cafes, coffee, pastry and ice cream shops and delis within about a 5-minute walk of the water in the harbour towns from City Island to Nantucket (Long Island Sound, Mystic, Newport, Block Island, Martha&rsquo;s Vineyard, Nantucket); they show from zoom 12 in; listings from Overture Maps (overturemaps.org) and businesses change, so check before you go</span></details>
 				</div>
 			</aside>
 			<div class="maprot" id="mapRot">
@@ -1775,7 +1788,7 @@ var ENC_DETAIL=<?php echo wp_json_encode( defined( 'OYC_ENC_DETAIL' ) ? OYC_ENC_
 /* chart shading contour variants (5 ft): same display_params the server uses */
 var ENC_CV=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? 'c' . OYC_ENC_CHART_FT : '' ); ?>,ENC_CP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'c' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CDP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'cd' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CHP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'ch' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CXP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'cx' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CEP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'ce' . OYC_ENC_CHART_FT ) : '' ); ?>;
 /* our own soundings (assets/soundings, built from NOAA's ENC files by tools/build-soundings.py) */
-var SND_URL=<?php echo wp_json_encode( get_template_directory_uri() . '/assets/soundings' ); ?>,SND_V=<?php echo wp_json_encode( OYC_VERSION ); ?>,SND_BOX=L.latLngBounds([40.5,-74.1],[41.45,-71.4]);
+var SND_URL=<?php echo wp_json_encode( get_template_directory_uri() . '/assets/soundings' ); ?>,SND_V=<?php echo wp_json_encode( OYC_VERSION ); ?>,SND_BOX=L.latLngBounds([40.5,-74.1],[42.1,-69.9]);
 /* cache version: changes whenever the cached tiles are thrown away, so browsers
    don't keep showing tiles from an older chart style (they cache them a week) */
 var ENC_VER=<?php echo (int) ( defined( 'OYC_ENC_VER' ) ? OYC_ENC_VER : 1 ); ?>;
@@ -2982,7 +2995,11 @@ var IDN=(function(){
 	function settings(){var o=opt();
 		return '<div class="id-set">Flag depths under <b>'+(o.draftFt+o.marginFt).toFixed(1)+' ft</b>: draft '+esc(draftTxt(o.draftFt))+' (Layers) + margin <input type="number" id="idMargin" min="0" max="30" step="0.5" value="'+o.marginFt+'" aria-label="Margin over draft, feet"> ft</div>';}
 	function foot(){var r=S.resp,q=r&&r.query,t=S.tap,tol=t?E.toleranceDeg(t.lat,t.z,20).m:0;
-		return '<div class="pc-foot id-foot">'+(r&&r.svc?'NOAA ENC Direct &middot; '+esc(SVC[r.svc]||r.svc)+' &middot; ':'NOAA ENC Direct &middot; ')+'searched &plusmn;'+(tol<10?tol.toFixed(1):Math.round(tol))+' m around your tap. Depths below chart datum (MLLW). <b>Not for navigation</b>: check the official chart and your own eyes.</div>';}
+		var srcN=r&&r.source==='local'?'NOAA ENC charts'+(r.built?' (site copy, '+esc(String(r.built).slice(0,10))+')':''):'NOAA ENC Direct';
+		return '<div class="pc-foot id-foot">'+srcN+' &middot; '+(r&&r.svc?esc(SVC[r.svc]||r.svc)+' &middot; ':'')+'searched &plusmn;'+(tol<10?tol.toFixed(1):Math.round(tol))+' m around your tap. Depths below chart datum (MLLW). <b>Not for navigation</b>: check the official chart and your own eyes.</div>';}
+	/* a chart note's text (the NOTE file printed on the paper chart): its title line, the rest behind a tap */
+	function noteHtml(lab,v){var t=String(v);if(lab.indexOf('Chart note')!==0||t.indexOf('\n')<0)return esc(t);
+		var i=t.indexOf('\n');return '<details class="id-note"><summary>'+esc(t.slice(0,i))+'</summary><div>'+esc(t.slice(i+1).trim())+'</div></details>';}
 	/* eCFR section cited by a note: its heading, and its text behind "Show regulation" (admin-ajax oyc_ecfr, inc/ecfr.php) */
 	var REG={};
 	function regBox(u){var m=/^https:\/\/www\.ecfr\.gov\/current\/title-(\d+)\/section-(\d+\.\d+)$/.exec(u);if(!m)return '';
@@ -3002,7 +3019,7 @@ var IDN=(function(){
 		if(d)h+='<span class="id-dep'+(d.known?'':' unk')+'">'+esc(d.text)+'</span>';
 		if(it.flag&&d&&d.flagText)h+='<span class="id-fl">&#9888; '+esc(d.flagText)+'</span>';
 		h+='</span><span class="id-ds">'+(it.dist===null?'':it.dist<1?'here':it.dist<1000?Math.round(it.dist)+'&nbsp;m':(it.dist/1852).toFixed(2)+'&nbsp;nm')+'</span></button>';
-		if(sel){h+='<div class="id-det"><dl>';it.rows.forEach(function(r){h+='<dt>'+esc(r[0])+'</dt><dd>'+(r[2]&&/^https:\/\/(www\.ecfr\.gov|nauticalcharts\.noaa\.gov)\//.test(r[2])?'<a href="'+esc(r[2])+'" target="_blank" rel="noopener">'+esc(r[1])+' &#8599;</a>'+regBox(r[2]):esc(r[1]))+'</dd>';});
+		if(sel){h+='<div class="id-det"><dl>';it.rows.forEach(function(r){h+='<dt>'+esc(r[0])+'</dt><dd>'+(r[2]&&/^https:\/\/(www\.ecfr\.gov|nauticalcharts\.noaa\.gov)\//.test(r[2])?'<a href="'+esc(r[2])+'" target="_blank" rel="noopener">'+esc(r[1])+' &#8599;</a>'+regBox(r[2]):noteHtml(r[0],r[1]))+'</dd>';});
 			h+='</dl><details class="id-raw"><summary>Raw NOAA attributes ('+esc(it.svc||'')+' layer '+esc(it.layerId)+' '+esc(it.layer||'')+')</summary><pre>'+esc(JSON.stringify(it.raw,null,1))+'</pre></details></div>';}
 		return h;}
 	function render(){
@@ -4381,7 +4398,7 @@ document.getElementById('chartSel').addEventListener('change',loadChart);
 /* ---------- layer toggles ---------- */
 /* ---- POI layers: reciprocal clubs + dock & dine (assets/map-pois.json) ----
    Always-on chips (not tied to a view tab); choice persists per visitor. */
-var poiClubs=L.layerGroup(),poiDine=L.layerGroup(),poiFuel=L.layerGroup(),poiAnch=L.layerGroup(),poiFish=L.layerGroup();
+var poiClubs=L.layerGroup(),poiDine=L.layerGroup(),poiRest=L.layerGroup(),poiFuel=L.layerGroup(),poiAnch=L.layerGroup(),poiFish=L.layerGroup();
 var POI_HOME={lat:40.9486,lon:-73.7296};
 function poiNm(lat,lng){var R=3440.065,dLa=(lat-POI_HOME.lat)*Math.PI/180,dLo=(lng-POI_HOME.lon)*Math.PI/180,a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(POI_HOME.lat*Math.PI/180)*Math.cos(lat*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2);return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
 function poiDir(lat,lng){var la1=POI_HOME.lat*Math.PI/180,la2=lat*Math.PI/180,dLo=(lng-POI_HOME.lon)*Math.PI/180;var b=(Math.atan2(Math.sin(dLo)*Math.cos(la2),Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dLo))*180/Math.PI+360)%360;return ['N','NE','E','SE','S','SW','W','NW'][Math.round(b/45)%8];}
@@ -4456,10 +4473,50 @@ fetch('<?php echo esc_url( get_template_directory_uri() ); ?>/assets/map-pois.js
 		fishMk[p.name]=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'poi-mk',html:'<div class="poi-fish'+off+'" title="'+String(p.name).replace(/"/g,'&quot;')+'">'+POI_FISH+'</div>',iconSize:[0,0]}),zIndexOffset:790}).bindPopup(fishPopup(p),POI_POP).addTo(poiFish);
 	});
 }).catch(function(){});
-function poiWire(id,layer,key){
+/* Restaurants near the water (assets/restaurants.json, built by
+   tools/build-restaurants.py from Overture Maps Places). Text is escaped: the
+   names come from an outside dataset. */
+function poiEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var REST_T={seafood:['Seafood','#1f6fb2'],italian:['Italian &amp; pizza','#b8352b'],american:['American &amp; grill','#8a5a2b'],mexican:['Mexican &amp; Latin','#d0801c'],euro:['Mediterranean &amp; European','#6a8f2a'],asian:['Asian','#9b2f7d'],bar:['Bars &amp; pubs','#3b3f8f'],cafe:['Cafes &amp; coffee','#6b4a35'],bakery:['Bakeries &amp; pastry','#c2577a'],deli:['Delis','#2f8a6b'],treats:['Ice cream &amp; treats','#e0457b'],other:['Other','#5a6b7d']};
+var REST_ORDER=['seafood','italian','american','mexican','euro','asian','bar','cafe','bakery','deli','treats','other'],restG={};
+REST_ORDER.forEach(function(k){restG[k]=L.layerGroup();});
+/* one switch per type under Restaurants; each remembers its own on/off (default on) */
+(function(){
+	var box=document.getElementById('restSubs'),master=document.getElementById('tgRest');if(!box||!master)return;
+	REST_ORDER.forEach(function(k){
+		var on=true;try{on=localStorage.getItem('oyc_wm_rest_'+k)!=='0';}catch(e){}
+		var lb=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.checked=on;cb.id='tgRest_'+k;
+		var dot=document.createElement('span');dot.className='rdot';dot.style.background=REST_T[k][1];
+		lb.appendChild(cb);lb.appendChild(dot);lb.insertAdjacentHTML('beforeend',' '+REST_T[k][0]);box.appendChild(lb);
+		if(on)poiRest.addLayer(restG[k]);
+		cb.addEventListener('change',function(){if(cb.checked)poiRest.addLayer(restG[k]);else poiRest.removeLayer(restG[k]);try{localStorage.setItem('oyc_wm_rest_'+k,cb.checked?'1':'0');}catch(e){}});
+	});
+	function vis(){box.hidden=!master.checked;}
+	master.addEventListener('change',vis);setTimeout(vis,0);
+})();
+function restPopup(p){
+	var d=poiNm(p.lat,p.lng),walk=p.walk_m!=null?(p.walk_m<60?'on the water':'about '+Math.max(1,Math.round(p.walk_m/80))+' min walk from the water'):'';
+	var sub=(REST_T[p.type]||REST_T.other)[0]+' &middot; '+(d<10?d.toFixed(1):Math.round(d))+' nm '+poiDir(p.lat,p.lng)+' &middot; '+poiEsc(p.town);
+	var info=[];
+	if(p.cuisine&&(REST_T[p.type]||REST_T.other)[0].toLowerCase().indexOf(p.cuisine)!==0)info.push(poiEsc(p.cuisine.charAt(0).toUpperCase()+p.cuisine.slice(1)));
+	if(walk)info.push(walk);
+	var desc=info.join(' &middot; ')+(p.addr?'<br>'+poiEsc(p.addr):'')+(p.phone?'<br><a href="tel:'+poiEsc(String(p.phone).replace(/[^0-9+]/g,''))+'">'+poiEsc(String(p.phone).replace(/^\+1(\d{3})(\d{3})(\d{4})$/,'($1) $2-$3'))+'</a>':'');
+	var links='';
+	if(p.url&&/^https?:\/\//.test(p.url))links+='<a href="'+poiEsc(p.url)+'" target="_blank" rel="noopener">Website</a>';
+	links+='<a href="https://www.google.com/search?q='+encodeURIComponent(p.q||p.name)+'" target="_blank" rel="noopener">Reviews &amp; hours on Google</a>';
+	return '<div class="pp-name">'+poiEsc(p.name)+'</div><div class="pp-sub">'+sub+'</div><div class="pp-desc">'+desc+'</div><div class="pp-desc" style="opacity:.7;font-size:11px">Listing from Overture Maps &mdash; check before you go.</div><div class="pp-links">'+links+'</div>';
+}
+var POI_FORK_S=POI_FORK.replace('width="11" height="11"','width="9" height="9"');
+fetch('<?php echo esc_url( get_template_directory_uri() ); ?>/assets/restaurants.json?v='+encodeURIComponent('<?php echo esc_js( OYC_VERSION ); ?>')).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
+	(j.restaurants||[]).forEach(function(p){
+		var t=REST_T[p.type]?p.type:'other';
+		L.marker([p.lat,p.lng],{icon:L.divIcon({className:'poi-mk',html:'<div class="poi-rest" style="background:'+REST_T[t][1]+'" title="'+poiEsc(p.name)+'">'+POI_FORK_S+'</div>',iconSize:[0,0]}),zIndexOffset:780}).bindPopup(restPopup(p),POI_POP).addTo(restG[t]);
+	});
+}).catch(function(){});
+function poiWire(id,layer,key,def){
 	var cb=document.getElementById(id),st=null;
 	try{st=localStorage.getItem(key);}catch(e){}
-	cb.checked=(st===null)?true:(st==='1');
+	cb.checked=(st===null)?(def!==false):(st==='1');
 	if(cb.checked)layer.addTo(map);
 	cb.addEventListener('change',function(){
 		if(cb.checked)layer.addTo(map);else map.removeLayer(layer);
@@ -4468,6 +4525,13 @@ function poiWire(id,layer,key){
 }
 poiWire('tgClubs',poiClubs,'oyc_wm_clubs');
 poiWire('tgDine',poiDine,'oyc_wm_dine');
+/* Restaurants: off until switched on, and only drawn from zoom 12 in (about 190
+   pins packed into six harbour towns would bury the chart further out). The
+   switch adds/removes poiRestZ; poiRestZ holds poiRest only while zoomed in. */
+var poiRestZ=L.layerGroup(),REST_MINZ=12;
+function restZoom(){if(map.getZoom()>=REST_MINZ){if(!poiRestZ.hasLayer(poiRest))poiRestZ.addLayer(poiRest);}else if(poiRestZ.hasLayer(poiRest))poiRestZ.removeLayer(poiRest);}
+map.on('zoomend',restZoom);restZoom();
+poiWire('tgRest',poiRestZ,'oyc_wm_rest',false);
 poiWire('tgFuel',poiFuel,'oyc_wm_fuel');
 poiWire('tgAnch',poiAnch,'oyc_wm_anch');
 poiWire('tgFish',poiFish,'oyc_wm_fish');
@@ -5687,7 +5751,7 @@ map.whenReady(function(){setTimeout(drawGraticule,400);});
 (function(){
 	var bar=document.getElementById('presetBar'),drawer=document.getElementById('lyrDrawer'),btn=document.getElementById('lyrBtn');
 	if(!bar||!drawer||!btn)return;
-	var MANAGED=['tgArrows','tgIso','tgRadarOv','tgTemp','tgPrecip','tgWave','tgCur','tgGulf','tgLay','tgFleet','tgAis','tgRace','tgRaceTools','tgChart','tgClubs','tgDine','tgFuel','tgAnch','tgFish'];
+	var MANAGED=['tgArrows','tgIso','tgRadarOv','tgTemp','tgPrecip','tgWave','tgCur','tgGulf','tgLay','tgFleet','tgAis','tgRace','tgRaceTools','tgChart','tgClubs','tgDine','tgRest','tgFuel','tgAnch','tgFish'];
 	var PRESETS={
 		/* the Sail / Race / Fish / Cruise buttons were removed (v1.7.448): each of
 		   their layers is its own switch in the Layers drawer, and My chart keeps
