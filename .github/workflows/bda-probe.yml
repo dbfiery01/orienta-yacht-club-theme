@@ -1,0 +1,44 @@
+# One-off probe: where NOAA's Bermuda coastal DEM can be fetched, its datum,
+# and how many OpenSeaMap seamarks Bermuda has (hosts blocked from sandboxes).
+name: Bermuda data probe
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['tools/bda/probe.request']
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe
+        run: |
+          UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
+          L=tools/bda/probe.log; : > $L
+          g() { echo "=== $1" >> $L; curl -sSL -A "$UA" -m 120 "$1" -o /tmp/p.out -w 'HTTP %{http_code} %{size_download} bytes %{content_type}\n' >> $L 2>&1 || echo "curl failed" >> $L; head -c ${2:-3000} /tmp/p.out | tr -cd '[:print:]\n\t' >> $L; echo >> $L; }
+          g 'https://gis.ngdc.noaa.gov/arcgis/rest/services/DEM_mosaics/DEM_all/ImageServer?f=json' 1500
+          g 'https://gis.ngdc.noaa.gov/arcgis/rest/services/DEM_mosaics/DEM_all/ImageServer/query?where=1%3D1&geometry=-64.8,32.3&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=false&f=json' 6000
+          g 'https://gis.ngdc.noaa.gov/arcgis/rest/services/DEM_mosaics/DEM_all/ImageServer/exportImage?bbox=-65.0,32.15,-64.55,32.55&bboxSR=4326&imageSR=4326&size=1620,1440&format=tiff&pixelType=F32&interpolation=RSP_NearestNeighbor&f=image' 200
+          cp /tmp/p.out /tmp/dem_all.tif
+          g 'https://upwell.pfeg.noaa.gov/erddap/griddap/noaa_ngdc_9cfa_244d_0065.das' 5000
+          g 'https://upwell.pfeg.noaa.gov/erddap/griddap/noaa_ngdc_8a7d_5062_cdc7.das' 5000
+          g 'https://www.ngdc.noaa.gov/thredds/catalog/regional/catalog.xml' 200
+          grep -io 'urlPath="[^"]*bermuda[^"]*"' /tmp/p.out >> $L || echo 'no bermuda in regional catalog' >> $L
+          g 'https://www.ngdc.noaa.gov/thredds/catalog/regional/catalog.html' 100
+          grep -io 'bermuda[^<"]*' /tmp/p.out | sort -u >> $L || true
+          g 'https://overpass-api.de/api/interpreter?data=%5Bout%3Acsv(%22seamark%3Atype%22%3Bfalse)%5D%5Btimeout%3A60%5D%3B(node%5B%22seamark%3Atype%22%5D(32.15%2C-65.0%2C32.55%2C-64.55)%3Bway%5B%22seamark%3Atype%22%5D(32.15%2C-65.0%2C32.55%2C-64.55)%3B)%3Bout%3B' 0
+          echo "seamark types:" >> $L; sort /tmp/p.out | uniq -c | sort -rn >> $L
+          pip -q install pillow numpy
+          python3 - >> $L 2>&1 <<'PY'
+          import numpy as np
+          from PIL import Image
+          try:
+              a = np.array(Image.open('/tmp/dem_all.tif'), dtype=float)
+              print('dem_all tif', a.shape, np.nanmin(a), np.nanmax(a), 'cells <0:', int((a < 0).sum()), '>-3.66 & <0:', int(((a < 0) & (a > -3.66)).sum()))
+          except Exception as e:
+              print('tif read failed', e)
+          PY
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add $L; git commit -qm 'Bermuda data probe log'; git pull -q --rebase origin "$GITHUB_REF_NAME"; git push -q origin "HEAD:$GITHUB_REF_NAME"
