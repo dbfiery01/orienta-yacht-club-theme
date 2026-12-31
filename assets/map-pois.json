@@ -1,5 +1,5 @@
 {
-  "_note": "POI layers for the Wind & Radar map (inc/wind-map.php). Clubs are the OYC reciprocity list (added 2026-10-08; Sag Harbor + Watch Hill coords supplied manually — the source list had a wrong-harbor longitude and a missing position). Anchorage and fuel entries are curated from local knowledge + OpenStreetMap (positions spot-checked; availability changes — popups say call ahead). Dine entries mirror the Dock & Dine page. Fields: name, town, lat, lng, desc, q (Google query), url (optional). Fishing spots (added 2026-10-18) are 23 western-Sound spots researched from fishing reports and state reef pages; every pin sits on a NOAA chart feature (reef, ledge, light or the buoy marking the structure). Species are only those a source names for that spot; months are usual fishing months within legal seasons. Rules differ between NY and CT and change yearly. Anchorages added 2026-12-31 (West Harbor Oyster Bay, Cold Spring Harbor, The Sand Hole, Price Bend, Thimble Islands, West Neck Harbor, Three Mile Harbor, Great Salt Pond): each pin checked against the NOAA ENC charts (not on land, inside a 2 m+ depth area, nearest soundings); Cold Spring Harbor and West Neck Harbor sit in charted anchorage areas.",
+  "_note": "POI layers for the Wind & Radar map (inc/wind-map.php). Clubs are the OYC reciprocity list (added 2026-10-08; Sag Harbor + Watch Hill coords supplied manually — the source list had a wrong-harbor longitude and a missing position). Anchorage and fuel entries are curated from local knowledge + OpenStreetMap (positions spot-checked; availability changes — popups say call ahead). Dine entries mirror the Dock & Dine page. Fields: name, town, lat, lng, desc, q (Google query), url (optional). Fishing spots (added 2026-10-18) are 23 western-Sound spots researched from fishing reports and state reef pages; every pin sits on a NOAA chart feature (reef, ledge, light or the buoy marking the structure). Species are only those a source names for that spot; months are usual fishing months within legal seasons. Rules differ between NY and CT and change yearly. Anchorages added 2026-12-31 (West Harbor Oyster Bay, Cold Spring Harbor, The Sand Hole, Price Bend, Thimble Islands, West Neck Harbor, Three Mile Harbor, Great Salt Pond): each pin checked against the NOAA ENC charts (not on land, inside a 2 m+ depth area, nearest soundings); Cold Spring Harbor and West Neck Harbor sit in charted anchorage areas. Marinas and Customs & check-in (added 2026-12-31) are Bermuda: positions from Overture Maps / cruising guides, approximate; clearance rules from Noonsite (May 2025) — confirm with Bermuda Radio.",
   "clubs": [
     {
       "name": "Allen Harbor YC",
@@ -1927,6 +1927,54 @@
       },
       "tip": "Late-season school bass with some blues work off the east end on any moving tide; look for diving birds.",
       "state": "CT"
+    }
+  ],
+  "marina": [
+    {
+      "name": "St. George's Dinghy & Sports Club",
+      "town": "St. George's, Bermuda",
+      "lat": 32.3805,
+      "lng": -64.6758,
+      "desc": "Visitor berths and moorings in St. George's Harbour, a short walk from Customs on Ordnance Island. Book ahead in the Newport-Bermuda / Marion-Bermuda race season. 441-297-1612.",
+      "url": "http://www.stgdsc.com/",
+      "q": "St. George's Dinghy and Sports Club Bermuda"
+    },
+    {
+      "name": "Royal Bermuda Yacht Club",
+      "town": "Hamilton, Bermuda",
+      "lat": 32.2911,
+      "lng": -64.7873,
+      "desc": "Hamilton Harbour, on Point Pleasant Road. Visiting yachts by arrangement. 441-295-2214. Clear in at St. George's first.",
+      "url": "http://www.rbyc.bm/",
+      "q": "Royal Bermuda Yacht Club Hamilton"
+    },
+    {
+      "name": "Dockyard Marina (Pier 41)",
+      "town": "Royal Naval Dockyard, Bermuda",
+      "lat": 32.3246,
+      "lng": -64.8342,
+      "desc": "Marina in the old Royal Naval Dockyard at the west end; fuel and supplies at Pier 41 (441-238-4141). Clear in at St. George's first.",
+      "q": "Dockyard Marina Pier 41 Bermuda"
+    },
+    {
+      "name": "Caroline Bay Marina",
+      "town": "Morgan's Point, Southampton, Bermuda",
+      "lat": 32.2713,
+      "lng": -64.8612,
+      "desc": "Newer marina at Morgan's Point in the Great Sound. 441-707-5423. Clear in at St. George's first.",
+      "url": "http://www.carolinebaymarina.com/",
+      "q": "Caroline Bay Marina Bermuda"
+    }
+  ],
+  "clear": [
+    {
+      "name": "Customs & Immigration, Ordnance Island",
+      "town": "St. George's, Bermuda",
+      "lat": 32.3806,
+      "lng": -64.6768,
+      "desc": "Bermuda's only port of entry for yachts. Before you go: file the SailClear pre-arrival notice. About 30 nm out, call Bermuda Radio on VHF 16 (they move you to 27) with your ETA; enter through Town Cut only when Radio clears you. One officer clears Customs, Immigration and Health. Since May 2025 the Customs dock has been out of use: Radio sends you to anchor and dinghy in, or to your booked marina berth. Arriving midnight to 08:00: anchor at Powder Hole (quarantine anchorage, SE side of St. George's Harbour) and report at 08:00. Fly the Q flag until cleared. Check current rules with Bermuda Radio.",
+      "url": "https://www.sailclear.com/",
+      "q": "Bermuda Customs yacht clearance Ordnance Island St. George's"
     }
   ]
 }

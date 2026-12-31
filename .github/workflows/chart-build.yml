@@ -21,6 +21,10 @@ concurrency:
   group: chart-build-${{ github.ref }}
   cancel-in-progress: true
 
+defaults:
+  run:
+    shell: bash       # with pipefail, so a failing step fails the build
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -33,19 +37,31 @@ jobs:
           python-version: '3.12'
 
       - name: Install
-        run: pip install pyogrio geopandas shapely pillow numpy scipy contourpy
+        run: pip install pyogrio geopandas shapely pillow numpy scipy contourpy netCDF4
 
       - name: NOAA ENC cells for the area
         run: tools/fetch-enc.sh /tmp/enc 2>&1 | tee /tmp/build.log
 
-      - name: ETOPO 2022 depths (ERDDAP, 30 arc-seconds)
+      - name: ETOPO 2022 depths (30 arc-seconds, several NOAA sources)
         run: |
-          U='https://coastwatch.pfeg.noaa.gov/erddap/griddap/ETOPO_2022_v1_15s.nc'
-          for q in 'z%5B(31.0):2:(42.6)%5D%5B(-74.6):2:(-63.0)%5D' 'z%5B(42.6):2:(31.0)%5D%5B(-74.6):2:(-63.0)%5D'; do
-            curl -fsSL --retry 3 -o /tmp/etopo.nc "$U?$q" && break || echo "ERDDAP query failed: $q"
+          UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
+          Q15='z%5B(31.0):2:(42.6)%5D%5B(-74.6):2:(-63.0)%5D'
+          Q30='z%5B(31.0):1:(42.6)%5D%5B(-74.6):1:(-63.0)%5D'
+          for u in \
+            "https://coastwatch.pfeg.noaa.gov/erddap/griddap/ETOPO_2022_v1_15s.nc?$Q15" \
+            "https://oceanwatch.pfeg.noaa.gov/noaa_wide/erddap/griddap/ETOPO_2022_v1_30s.nc?$Q30" \
+            "https://coastwatch.pfeg.noaa.gov/erddap/griddap/ETOPO_2022_v1_30s.nc?$Q30" \
+            "https://www.ngdc.noaa.gov/thredds/ncss/global/ETOPO2022/30s/30s_surface_elev_netcdf/ETOPO_2022_v1_30s_N90W180_surface.nc?var=z&north=42.6&south=31&west=-74.6&east=-63&accept=netcdf3" \
+            "https://www.ngdc.noaa.gov/thredds/ncss/global/ETOPO2022/60s/60s_surface_elev_netcdf/ETOPO_2022_v1_60s_N90W180_surface.nc?var=z&north=42.6&south=31&west=-74.6&east=-63&accept=netcdf3" \
+            "https://www.ngdc.noaa.gov/thredds/fileServer/global/ETOPO2022/15s/15s_surface_elev_netcdf/ETOPO_2022_v1_15s_N45W075_surface.nc" ; do
+            echo "trying $u" | tee -a /tmp/build.log
+            code=$(curl -sSL -A "$UA" --retry 2 -m 900 -o /tmp/etopo.nc -w '%{http_code}' "$u" || true)
+            echo "  HTTP $code $(stat -c %s /tmp/etopo.nc 2>/dev/null) bytes" | tee -a /tmp/build.log
+            if [ "$code" = 200 ] && python3 -c "import sys; sys.path.insert(0,'tools'); import etopo; g=etopo.load('/tmp/etopo.nc'); print('etopo', g[2].shape, g[0][0], g[0][-1], g[1][0], g[1][-1], g[2].min(), g[2].max())" 2>&1 | tee -a /tmp/build.log | grep -q '^etopo'; then break; fi
+            head -c 300 /tmp/etopo.nc | tr -cd '[:print:]\n' | tee -a /tmp/build.log; echo | tee -a /tmp/build.log
+            rm -f /tmp/etopo.nc
           done
-          ls -l /tmp/etopo.nc | tee -a /tmp/build.log
-          python3 -c "import sys; sys.path.insert(0,'tools'); import etopo; g=etopo.load('/tmp/etopo.nc'); print('etopo', g[2].shape, g[0][0], g[0][-1], g[1][0], g[1][-1], g[2].min(), g[2].max())" | tee -a /tmp/build.log
+          test -s /tmp/etopo.nc
 
       - name: Soundings
         run: python3 tools/build-soundings.py /tmp/enc/src /tmp/etopo.nc 2>&1 | tail -20 | tee -a /tmp/build.log
