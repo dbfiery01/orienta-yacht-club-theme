@@ -22,10 +22,10 @@ TOWNS = [('Mamaroneck, NY', 40.945, -73.728, 2.2), ('Great Neck, NY', 40.800, -7
          ('Greenwich, CT', 41.020, -73.605, 4.0), ('Sag Harbor, NY', 40.998, -72.293, 1.8),
          ('Greenport, NY', 41.102, -72.362, 1.8)]
 ORDER = ['City Island, Bronx', 'Mamaroneck, NY', 'Greenwich, CT', 'Oyster Bay, NY', 'Sag Harbor, NY', 'Greenport, NY', 'Great Neck, NY']
-CATS = {'restaurant', 'casual_eatery', 'bar', 'brewery', 'pub'}
-DROPH = {'ice_cream_shop', 'dessert_shop', 'candy_store', 'bakery', 'coffee_shop', 'juice_bar', 'smoothie_juice_bar',
-         'donut_shop', 'bagel_shop', 'frozen_yogurt_shop', 'deli', 'food_truck', 'cafe', 'tea_room', 'coffee_roastery',
-         'chocolatier', 'gelato', 'shaved_ice_shop', 'delicatessen', 'grocery_store', 'bubble_tea_shop'}
+CATS = {'restaurant', 'casual_eatery', 'bar', 'brewery', 'pub', 'cafe', 'coffee_shop', 'deli', 'sandwich_shop'}  # Brad 2026-12-31: keep cafes and delis
+DROPH = {'ice_cream_shop', 'dessert_shop', 'candy_store', 'bakery', 'juice_bar', 'smoothie_juice_bar',
+         'donut_shop', 'frozen_yogurt_shop', 'food_truck', 'coffee_roastery',
+         'chocolatier', 'gelato', 'shaved_ice_shop', 'grocery_store', 'bubble_tea_shop'}
 CHAINS = {"Dunkin'", 'Subway', 'Baskin-Robbins', 'Carvel Ice Cream', 'IHOP', 'Starbucks', "McDonald's"}
 BAD = re.compile(r'\b(llc|inc|corp|corporation|hospitality|management|catering|caterers|events?|holdings|group|quickserve|express)\b', re.I)
 # hand-checked bad rows (misplaced geocodes, duplicates of a sister listing)
