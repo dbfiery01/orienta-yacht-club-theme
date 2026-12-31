@@ -8,7 +8,13 @@
  *   /api/versioner/v1/titles.json                         -> the title's latest issue date
  *   /api/versioner/v1/full/{date}/title-{t}.xml?section=S -> that section's XML
  * (the structure/{date}/title-33.json file Brad pointed to is the same data's
- * table of contents: headings only, no text). Answers are kept a day.
+ * table of contents: headings only, no text).
+ *
+ * v1.7.516 (Brad: "schedule this data to be pulled automatically and stored on
+ * the server daily"): every section is kept in the option oyc_ecfr_store (so a
+ * tap reads it from the server's own database), seeded with the Part 165/110
+ * sections for our waters. A daily wp-cron job (oyc_ecfr_daily) checks eCFR's
+ * issue date for each title and re-reads the stored sections when it changed.
  *
  * @package OrientYachtClub
  */
@@ -97,22 +103,94 @@ function oyc_ecfr_parse( $xml ) {
 	return array( 'head' => $head, 'paras' => $paras );
 }
 
+/* sections read ahead of any tap (Sector New York / Long Island Sound) */
+function oyc_ecfr_seed() {
+	return array( '33/165.169', '33/165.150', '33/165.151', '33/165.154', '33/165.160', '33/165.161', '33/165.164', '33/110.145', '33/110.146', '33/110.155', '33/110.60' );
+}
+function oyc_ecfr_store() {
+	$st = get_option( 'oyc_ecfr_store' );
+	return is_array( $st ) ? $st : array();
+}
+function oyc_ecfr_put( $res ) {
+	$st = oyc_ecfr_store();
+	$st[ $res['title'] . '/' . $res['section'] ] = $res;
+	if ( count( $st ) > 300 ) {   /* keep the 300 most recently read */
+		uasort( $st, function ( $a, $b ) { return (int) $b['got'] - (int) $a['got']; } );
+		$st = array_slice( $st, 0, 300, true );
+	}
+	update_option( 'oyc_ecfr_store', $st, false );
+}
+/* read one section from eCFR now. array(result) or WP_Error */
+function oyc_ecfr_fetch( $t, $s, $date = null, $timeout = 15 ) {
+	$date = $date ? $date : oyc_ecfr_date( $t );
+	if ( is_wp_error( $date ) ) {
+		return $date;
+	}
+	$xml = oyc_ecfr_get( OYC_ECFR_API . 'full/' . $date . '/title-' . $t . '.xml?section=' . rawurlencode( $s ), $timeout );
+	$p   = is_wp_error( $xml ) ? $xml : oyc_ecfr_parse( $xml );
+	if ( is_wp_error( $p ) ) {
+		return $p;
+	}
+	return array( 'ok' => true, 'title' => $t, 'section' => $s, 'date' => $date, 'head' => $p['head'], 'paras' => $p['paras'], 'url' => 'https://www.ecfr.gov/current/title-' . $t . '/section-' . $s, 'got' => time() );
+}
+
+/* daily: new eCFR issue -> re-read every stored section; read the seeds once */
+add_action( 'init', function () {
+	if ( ! wp_next_scheduled( 'oyc_ecfr_daily' ) ) {
+		wp_schedule_event( time() + 300, 'daily', 'oyc_ecfr_daily' );
+	}
+} );
+add_action( 'oyc_ecfr_daily', 'oyc_ecfr_daily' );
+function oyc_ecfr_daily() {
+	$st    = oyc_ecfr_store();
+	$keys  = array_unique( array_merge( array_keys( $st ), oyc_ecfr_seed() ) );
+	$dates = array();
+	$t0    = time();
+	foreach ( $keys as $k ) {
+		if ( time() - $t0 > 100 ) {
+			break;   /* the rest waits for tomorrow */
+		}
+		list( $t, $s ) = array_map( 'strval', explode( '/', $k ) );
+		$t = (int) $t;
+		if ( ! isset( $dates[ $t ] ) ) {
+			delete_transient( 'oyc_ecfr_date_' . $t );   /* ask eCFR for today's issue date */
+			$dates[ $t ] = oyc_ecfr_date( $t );
+		}
+		if ( is_wp_error( $dates[ $t ] ) ) {
+			continue;
+		}
+		if ( isset( $st[ $k ] ) && $st[ $k ]['date'] === $dates[ $t ] ) {
+			continue;   /* already this issue */
+		}
+		$r = oyc_ecfr_fetch( $t, $s, $dates[ $t ] );
+		if ( ! is_wp_error( $r ) ) {
+			oyc_ecfr_put( $r );
+		}
+		usleep( 300000 );   /* be gentle with eCFR */
+	}
+	update_option( 'oyc_ecfr_last_run', time(), false );
+}
+
 add_action( 'wp_ajax_oyc_ecfr', 'oyc_ecfr' );
 add_action( 'wp_ajax_nopriv_oyc_ecfr', 'oyc_ecfr' );
 function oyc_ecfr() {
 	header( 'X-Robots-Tag: noindex' );
+	if ( ! empty( $_GET['status'] ) ) {   // phpcs:ignore WordPress.Security.NonceVerification
+		$st = oyc_ecfr_store();
+		wp_send_json( array( 'stored' => array_keys( $st ), 'last_run' => (int) get_option( 'oyc_ecfr_last_run' ), 'next_run' => (int) wp_next_scheduled( 'oyc_ecfr_daily' ) ) );
+	}
 	$t = isset( $_GET['t'] ) ? absint( $_GET['t'] ) : 0;   // phpcs:ignore WordPress.Security.NonceVerification
 	$s = isset( $_GET['s'] ) && is_string( $_GET['s'] ) ? wp_unslash( $_GET['s'] ) : '';   // phpcs:ignore WordPress.Security.NonceVerification
 	if ( $t < 1 || $t > 50 || ! preg_match( '/^\d{1,4}\.\d{1,5}$/', $s ) ) {
 		wp_send_json( array( 'ok' => false, 'message' => 'a section like t=33&s=165.169' ), 400 );
 	}
 	$url = 'https://www.ecfr.gov/current/title-' . $t . '/section-' . $s;
-	$k   = 'oyc_ecfr_' . $t . '_' . str_replace( '.', '_', $s );
-	$hit = get_transient( $k );
-	if ( is_array( $hit ) ) {
+	$st  = oyc_ecfr_store();
+	if ( isset( $st[ $t . '/' . $s ] ) ) {   /* stored on the server: no eCFR call */
 		header( 'Cache-Control: public, max-age=3600' );
-		wp_send_json( $hit );
+		wp_send_json( $st[ $t . '/' . $s ] + array( 'stored' => true ) );
 	}
+	$k = 'oyc_ecfr_' . $t . '_' . str_replace( '.', '_', $s );
 	if ( get_transient( $k . '_x' ) ) {
 		wp_send_json( array( 'ok' => false, 'message' => 'eCFR did not answer a moment ago; try again in a few minutes', 'url' => $url ), 502 );
 	}
@@ -123,18 +201,12 @@ function oyc_ecfr() {
 		wp_send_json( array( 'ok' => false, 'message' => 'too many lookups in a minute', 'url' => $url ), 429 );
 	}
 	set_transient( $rk, $n + 1, 2 * MINUTE_IN_SECONDS );
-
-	$date = oyc_ecfr_date( $t );
-	$out  = is_wp_error( $date ) ? $date : oyc_ecfr_get( OYC_ECFR_API . 'full/' . $date . '/title-' . $t . '.xml?section=' . rawurlencode( $s ), 8 );
-	if ( ! is_wp_error( $out ) ) {
-		$out = oyc_ecfr_parse( $out );
-	}
-	if ( is_wp_error( $out ) ) {
+	$res = oyc_ecfr_fetch( $t, $s, null, 8 );
+	if ( is_wp_error( $res ) ) {
 		set_transient( $k . '_x', 1, 5 * MINUTE_IN_SECONDS );
-		wp_send_json( array( 'ok' => false, 'message' => $out->get_error_message(), 'url' => $url ), 502 );
+		wp_send_json( array( 'ok' => false, 'message' => $res->get_error_message(), 'url' => $url ), 502 );
 	}
-	$res = array( 'ok' => true, 'title' => $t, 'section' => $s, 'date' => $date, 'head' => $out['head'], 'paras' => $out['paras'], 'url' => $url );
-	set_transient( $k, $res, DAY_IN_SECONDS );
+	oyc_ecfr_put( $res );   /* kept, and refreshed daily from now on */
 	header( 'Cache-Control: public, max-age=3600' );
 	wp_send_json( $res );
 }
