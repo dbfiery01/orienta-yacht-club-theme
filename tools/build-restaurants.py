@@ -33,6 +33,23 @@ BAD = re.compile(r'\b(llc|inc|corp|corporation|hospitality|management|catering|c
 # hand-checked bad rows (misplaced geocodes, duplicates of a sister listing)
 DROP = {'Bemelmans Bar, The Carlyle', 'Bimbo Bakeries', 'Prime', 'The Marinas at Harbor Point', 'Food By Flik', 'Harbor H Dr Restaurant', 'Rascal Flatts', 'Smithtown Bistro & Pub', "Sammy's Fish Box", 'Seafood Kingz 2'}
 
+# Sub-types for the layer's switches (key -> cuisines from the Overture taxonomy leaf)
+TYPES = [('seafood', ['seafood', 'fish and chips']),
+         ('italian', ['italian', 'pizza']),
+         ('american', ['american', 'bar and grill', 'burger', 'barbecue', 'steakhouse', 'diner', 'chicken', 'hot dog',
+                       'pancake house', 'breakfast and brunch', 'sandwich shop']),
+         ('mexican', ['mexican', 'taco', 'latin american', 'caribbean', 'salvadoran', 'brazilian', 'cuban', 'peruvian']),
+         ('euro', ['mediterranean', 'french', 'greek', 'spanish', 'tapas bar', 'ukrainian', 'turkish', 'portuguese']),
+         ('asian', ['chinese', 'japanese', 'sushi', 'indian', 'north indian', 'thai', 'asian', 'ramen', 'korean', 'vietnamese']),
+         ('bar', ['bar', 'cocktail bar', 'brewery', 'pub', 'irish pub', 'beer bar', 'sports bar', 'wine bar', 'dive bar', 'gastropub', 'lounge']),
+         ('cafe', ['cafe', 'coffee shop', 'acai bowls', 'coffee roastery', 'tea room']),
+         ('bakery', ['bakery', 'donut shop', 'bagel shop', 'patisserie cake shop']),
+         ('deli', ['delicatessen', 'deli'])]
+def type_of(c):
+    for k, cs in TYPES:
+        if c in cs: return k
+    return 'other'
+
 LAT0 = 40.95; KX = 111320 * math.cos(math.radians(LAT0)); KY = 110540
 def xy(lng, lat): return ((lng + 73.0) * KX, (lat - LAT0) * KY)
 def proj(g): return shapely.transform(g, lambda c: [[(x + 73.0) * KX, (y - LAT0) * KY] for x, y in c])
@@ -85,6 +102,7 @@ def main():
         e = dict(name=x['name'], town=x['town'], lat=round(x['lat'], 5), lng=round(x['lng'], 5))
         c = (x['hier'] or ['restaurant'])[-1].replace('_restaurant', '').replace('_', ' ')
         if c != 'restaurant': e['cuisine'] = c
+        e['type'] = type_of(c)
         addr = ((p['addresses'] or [{}])[0] or {}).get('freeform')
         if addr: e['addr'] = addr.title() if addr.isupper() else addr
         if p['phones']: e['phone'] = p['phones'][0]

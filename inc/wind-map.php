@@ -453,8 +453,13 @@ function oyc_wind_map_html( $embed = false ) {
 #oycwm .poi-dine{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:21px;height:21px;border-radius:50%;background:#0b2a4a;border:1.5px solid #fff;box-shadow:0 0 0 1px #0b2a4a,0 1px 3px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box}
 #oycwm .poi-dine svg{display:block}
 /* restaurants near the water (assets/restaurants.json): smaller burgundy fork disc */
-#oycwm .poi-rest{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:17px;height:17px;border-radius:50%;background:#8a2433;border:1.5px solid #fff;box-shadow:0 0 0 1px #5e1823,0 1px 3px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box}
+#oycwm .poi-rest{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:17px;height:17px;border-radius:50%;background:#8a2433;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box}
 #oycwm .poi-rest svg{display:block;width:9px;height:9px}
+/* Restaurants sub-type switches under the Restaurants switch (one per type, colour = pin colour) */
+#oycwm .rest-subs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 4px;padding:0 0 4px 22px}
+#oycwm .rest-subs[hidden]{display:none}
+#oycwm .lyr-drawer .layers .rest-subs label{min-height:28px;font-size:.78rem;padding:2px 6px}
+#oycwm .rest-subs .rdot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 #oycwm .poi-fuel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:21px;height:21px;border-radius:50%;background:#a67c24;border:1.5px solid #fff;box-shadow:0 0 0 1px #6e5318,0 1px 3px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box}
 #oycwm .poi-fuel svg{display:block}
 #oycwm .poi-anc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:21px;height:21px;border-radius:50%;background:#fff;border:1.5px solid #0b2a4a;box-shadow:0 1px 3px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box}
@@ -1131,6 +1136,7 @@ function oyc_wind_map_html( $embed = false ) {
 						<label><input type="checkbox" id="tgClubs" checked> Reciprocal clubs</label>
 						<label><input type="checkbox" id="tgDine" checked> Dock &amp; dine</label>
 						<label title="Restaurants, cafes, coffee and pastry shops and delis within about a 5-minute walk of the water in City Island, Mamaroneck, Greenwich, Stamford, Oyster Bay, Port Jefferson, Mount Sinai, Sag Harbor and Greenport (zoom in to see them)"><input type="checkbox" id="tgRest"> Restaurants</label>
+						<div class="rest-subs" id="restSubs" hidden></div>
 						<label><input type="checkbox" id="tgFuel" checked> Fuel docks</label>
 						<label><input type="checkbox" id="tgAnch" checked> Anchorages</label>
 						<label><input type="checkbox" id="tgFish" checked> Fishing spots</label>
@@ -4470,11 +4476,28 @@ fetch('<?php echo esc_url( get_template_directory_uri() ); ?>/assets/map-pois.js
    tools/build-restaurants.py from Overture Maps Places). Text is escaped: the
    names come from an outside dataset. */
 function poiEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var REST_T={seafood:['Seafood','#1f6fb2'],italian:['Italian &amp; pizza','#b8352b'],american:['American &amp; grill','#8a5a2b'],mexican:['Mexican &amp; Latin','#d0801c'],euro:['Mediterranean &amp; European','#6a8f2a'],asian:['Asian','#9b2f7d'],bar:['Bars &amp; pubs','#3b3f8f'],cafe:['Cafes &amp; coffee','#6b4a35'],bakery:['Bakeries &amp; pastry','#c2577a'],deli:['Delis','#2f8a6b'],other:['Other','#5a6b7d']};
+var REST_ORDER=['seafood','italian','american','mexican','euro','asian','bar','cafe','bakery','deli','other'],restG={};
+REST_ORDER.forEach(function(k){restG[k]=L.layerGroup();});
+/* one switch per type under Restaurants; each remembers its own on/off (default on) */
+(function(){
+	var box=document.getElementById('restSubs'),master=document.getElementById('tgRest');if(!box||!master)return;
+	REST_ORDER.forEach(function(k){
+		var on=true;try{on=localStorage.getItem('oyc_wm_rest_'+k)!=='0';}catch(e){}
+		var lb=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.checked=on;cb.id='tgRest_'+k;
+		var dot=document.createElement('span');dot.className='rdot';dot.style.background=REST_T[k][1];
+		lb.appendChild(cb);lb.appendChild(dot);lb.insertAdjacentHTML('beforeend',' '+REST_T[k][0]);box.appendChild(lb);
+		if(on)poiRest.addLayer(restG[k]);
+		cb.addEventListener('change',function(){if(cb.checked)poiRest.addLayer(restG[k]);else poiRest.removeLayer(restG[k]);try{localStorage.setItem('oyc_wm_rest_'+k,cb.checked?'1':'0');}catch(e){}});
+	});
+	function vis(){box.hidden=!master.checked;}
+	master.addEventListener('change',vis);setTimeout(vis,0);
+})();
 function restPopup(p){
 	var d=poiNm(p.lat,p.lng),walk=p.walk_m!=null?(p.walk_m<60?'on the water':'about '+Math.max(1,Math.round(p.walk_m/80))+' min walk from the water'):'';
-	var sub='Restaurant &middot; '+(d<10?d.toFixed(1):Math.round(d))+' nm '+poiDir(p.lat,p.lng)+' &middot; '+poiEsc(p.town);
+	var sub=(REST_T[p.type]||REST_T.other)[0]+' &middot; '+(d<10?d.toFixed(1):Math.round(d))+' nm '+poiDir(p.lat,p.lng)+' &middot; '+poiEsc(p.town);
 	var info=[];
-	if(p.cuisine)info.push(poiEsc(p.cuisine.charAt(0).toUpperCase()+p.cuisine.slice(1)));
+	if(p.cuisine&&(REST_T[p.type]||REST_T.other)[0].toLowerCase().indexOf(p.cuisine)!==0)info.push(poiEsc(p.cuisine.charAt(0).toUpperCase()+p.cuisine.slice(1)));
 	if(walk)info.push(walk);
 	var desc=info.join(' &middot; ')+(p.addr?'<br>'+poiEsc(p.addr):'')+(p.phone?'<br><a href="tel:'+poiEsc(String(p.phone).replace(/[^0-9+]/g,''))+'">'+poiEsc(String(p.phone).replace(/^\+1(\d{3})(\d{3})(\d{4})$/,'($1) $2-$3'))+'</a>':'');
 	var links='';
@@ -4485,7 +4508,8 @@ function restPopup(p){
 var POI_FORK_S=POI_FORK.replace('width="11" height="11"','width="9" height="9"');
 fetch('<?php echo esc_url( get_template_directory_uri() ); ?>/assets/restaurants.json?v='+encodeURIComponent('<?php echo esc_js( OYC_VERSION ); ?>')).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){
 	(j.restaurants||[]).forEach(function(p){
-		L.marker([p.lat,p.lng],{icon:L.divIcon({className:'poi-mk',html:'<div class="poi-rest" title="'+poiEsc(p.name)+'">'+POI_FORK_S+'</div>',iconSize:[0,0]}),zIndexOffset:780}).bindPopup(restPopup(p),POI_POP).addTo(poiRest);
+		var t=REST_T[p.type]?p.type:'other';
+		L.marker([p.lat,p.lng],{icon:L.divIcon({className:'poi-mk',html:'<div class="poi-rest" style="background:'+REST_T[t][1]+'" title="'+poiEsc(p.name)+'">'+POI_FORK_S+'</div>',iconSize:[0,0]}),zIndexOffset:780}).bindPopup(restPopup(p),POI_POP).addTo(restG[t]);
 	});
 }).catch(function(){});
 function poiWire(id,layer,key,def){
