@@ -309,6 +309,61 @@
 		};
 	}
 
+
+	/* ---- nav-aid labels (chart-style, e.g. G C "1" / Fl G 4s) ----
+	   Abbreviations as on US charts (Chart No. 1); the S-57 codes come from
+	   the catalogue above. Something not in these lists is left out, never
+	   guessed. */
+	var COL_AB = { '1': 'W', '2': 'B', '3': 'R', '4': 'G', '5': 'Bu', '6': 'Y', '7': 'Gy', '8': 'Br', '9': 'Am', '10': 'Vi', '11': 'Or', '12': 'Mag' };
+	var LIT_AB = { '1': 'F', '2': 'Fl', '3': 'LFl', '4': 'Q', '5': 'VQ', '6': 'UQ', '7': 'Iso', '8': 'Oc', '9': 'IQ', '10': 'IVQ', '11': 'IUQ', '12': 'Mo', '13': 'F Fl', '19': 'Al Fl', '25': 'Q+LFl', '26': 'VQ+LFl', '28': 'Al' };
+	function colAb(v) {
+		if (blank(v)) return '';
+		var out = [];
+		String(v).split(',').forEach(function (p) { p = p.trim(); var a = COL_AB[String(+p)]; if (a && out[out.length - 1] !== a) out.push(a); });
+		return out.join('');
+	}
+	/* C = can, N = nun (conical); text values come through as words */
+	function shapeAb(v) {
+		if (blank(v)) return '';
+		var t = String(v).trim().toLowerCase();
+		if (t === '2' || /^can/.test(t)) return 'C';
+		if (t === '1' || /^conical|^nun/.test(t)) return 'N';
+		if (t === '5' || /^spar/.test(t)) return 'S';
+		return '';
+	}
+	/* the number/letter at the end of a NOAA aid name: "... Lighted Buoy 5", "... Buoy C", "... Daybeacon 2A" */
+	function aidNo(n) {
+		if (blank(n)) return '';
+		var m = /\b(?:buoy|beacon|daybeacon|light|lighted buoy)\s+"?([0-9]{1,3}[A-Z]?|[A-Z]{1,2}[0-9]{0,2})"?\s*$/i.exec(String(n).trim());
+		return m ? m[1].toUpperCase() : '';
+	}
+	function lightText(a) {
+		var ch = LIT_AB[String(+a.lc)];
+		if (!ch) return '';
+		var g = blank(a.g) ? '' : String(a.g).trim();
+		if (g === '()' || g === '(1)') g = '';
+		var t = ch + g, c = colAb(a.c), p = num(a.p);
+		if (c && c !== 'W') t += ' ' + c;          /* white is left out on US charts */
+		if (p !== null) t += ' ' + (Math.round(p * 10) / 10) + 's';
+		return t;
+	}
+	/* aids at one spot (a buoy and its light share a position) -> label lines */
+	function aidLabel(list) {
+		var mark = null, light = null;
+		list.forEach(function (a) { if (a.k === 'light') { if (!light) light = a; } else if (!mark) mark = a; });
+		var l1 = '', l2 = '';
+		if (mark) {
+			var c = colAb(mark.c), sh = light ? '' : shapeAb(mark.s), no = aidNo(mark.n);
+			l1 = [c, sh, no ? '"' + no + '"' : ''].filter(Boolean).join(' ');
+		} else if (light) {
+			var no2 = aidNo(light.n);
+			l1 = no2 ? '"' + no2 + '"' : '';
+		}
+		if (light) l2 = lightText(light);
+		if (!l1 && l2) { l1 = l2; l2 = ''; }
+		return { l1: l1, l2: l2 };
+	}
+
 	return {
 		DEC: DEC, KINDS: KINDS, M_FT: M_FT, UNKNOWN: UNKNOWN, EMPTY: EMPTY,
 		num: num, decode: decode, depthInfo: depthInfo, depthRange: depthRange,
@@ -316,6 +371,7 @@
 		fmtDist: fmtDist, fmtLatLon: fmtLatLon, toleranceDeg: toleranceDeg,
 		envelope: envelope, arcPoint: arcPoint, cacheKey: cacheKey,
 		describe: describe, sortItems: sortItems, summarize: summarize,
-		fetchJSON: fetchJSON, makeIdentifier: makeIdentifier
+		fetchJSON: fetchJSON, makeIdentifier: makeIdentifier,
+		aidLabel: aidLabel, aidNo: aidNo, lightText: lightText
 	};
 });

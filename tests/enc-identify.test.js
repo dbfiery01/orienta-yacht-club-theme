@@ -223,3 +223,23 @@ test('formatting helpers', () => {
 	assert.equal(E.fmtDist(120), '120 m (0.065 nm)');
 	assert.equal(E.distToGeom(0, 0, { type: 'line', paths: [[[-0.001, 0.001], [0.001, 0.001]]] }).toFixed(0), '111');
 });
+
+test('nav-aid labels in chart style', () => {
+	assert.equal(E.aidNo('Mamaroneck Harbor Channel Lighted Buoy 5'), '5');
+	assert.equal(E.aidNo('Hempstead Harbor Buoy C'), 'C');
+	assert.equal(E.aidNo('Some Daybeacon 2A'), '2A');
+	assert.equal(E.aidNo('Execution Rocks Light'), '');
+	/* G "5" and its light (live NOAA attributes, test 2) */
+	assert.deepEqual(E.aidLabel([
+		{ k: 'buoy', n: 'Mamaroneck Harbor Channel Lighted Buoy 5', c: '4', s: 'pillar' },
+		{ k: 'light', c: '4', lc: '2', g: '(1)', p: '4' },
+	]), { l1: 'G "5"', l2: 'Fl G 4s' });
+	/* unlighted green can: G C "1" */
+	assert.deepEqual(E.aidLabel([{ k: 'buoy', n: 'X Buoy 1', c: '4', s: 'can (cylindrical)' }]), { l1: 'G C "1"', l2: '' });
+	assert.deepEqual(E.aidLabel([{ k: 'buoy', n: 'X Buoy 2', c: '3', s: '1' }]), { l1: 'R N "2"', l2: '' });
+	assert.deepEqual(E.aidLabel([{ k: 'buoy', n: 'X Buoy "MR"', c: '3,1', s: 'spherical' }]), { l1: 'RW "MR"', l2: '' });
+	/* a lone light: group flashing, white left out */
+	assert.deepEqual(E.aidLabel([{ k: 'light', n: 'Execution Rocks Light', c: '1', lc: '2', g: '(2)', p: '10' }]), { l1: 'Fl(2) 10s', l2: '' });
+	/* unknown codes are left out, not guessed */
+	assert.equal(E.lightText({ lc: '99', c: '4', p: '4' }), '');
+});
