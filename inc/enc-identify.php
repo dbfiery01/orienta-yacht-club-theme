@@ -56,6 +56,15 @@ function oyc_enc_id_layers_wanted() {
 	);
 }
 
+/* Charted areas and lines with notes (Brad 2026-12-31: "explain all these
+   areas"): caution, restricted, cable, pipeline, anchorage, dumping and other
+   regulated areas, plus submarine cables/pipelines and navigation lines.
+   ENC Direct names these layers inconsistently ("Caution_Area",
+   "Wreck_area", "..._line"), so they are picked by pattern from the layer list. */
+function oyc_enc_id_area_rx() {
+	return '/^(caution_area|restricted_area|cable_area|pipeline_area|anchorage_area|anchor_berth|dumping_ground|fairway|precautionary_area|military_practice_area|cable_submarine|pipeline_submarine_on_land|navigation_line|recommended_track|recommended_route_centerline|traffic_separation\w*|traffice_separation\w*|two_way_route\w*|deep_water_route\w*|inshore_traffic_zone|administration_area\w*|contiguous_zone|territorial_sea_area|fishery_zone|fishing_ground|marine_farm_culture|dredged_area|spoil_ground|new_object|unknown_object)(_area|_line|_point)?$/';
+}
+
 /* A URL on the one allowed host, for one of the allowed services. */
 function oyc_enc_id_url( $svc, $path, $args ) {
 	if ( ! in_array( $svc, oyc_enc_id_services(), true ) ) {
@@ -107,71 +116,105 @@ function oyc_enc_id_multi( $urls, $timeout ) {
 	return $out;
 }
 
-/* The layer ids of one service, looked up by name. array(ids => key=>id, src => name|fallback) or WP_Error. */
+/* Layer list JSON of one service -> key => id (by name), or array() */
+function oyc_enc_id_parse_layers( $body ) {
+	$j      = json_decode( $body, true );
+	$ids    = array();
+	$byname = array();
+	$geomof = array();
+	foreach ( ( isset( $j['layers'] ) && is_array( $j['layers'] ) ? $j['layers'] : array() ) as $l ) {
+		if ( isset( $l['id'], $l['name'] ) && empty( $l['subLayerIds'] ) ) {
+			$n = strtolower( preg_replace( '/^[^.]*\./', '', (string) $l['name'] ) );   // "Harbor.Wreck_point" -> "wreck_point"
+			$byname[ $n ] = (int) $l['id'];
+			$geomof[ $n ] = isset( $l['geometryType'] ) ? (string) $l['geometryType'] : '';
+		}
+	}
+	foreach ( $byname as $bn => $id ) {   /* charted areas: "ar:<name>" */
+		if ( preg_match( oyc_enc_id_area_rx(), $bn ) ) {
+			$ids[ 'ar:' . $bn ] = $id;
+		}
+	}
+	foreach ( oyc_enc_id_layers_wanted() as $k => $w ) {
+		$n = strtolower( $w['name'] );
+		if ( isset( $byname[ $n ] ) ) {
+			$ids[ $k ] = $byname[ $n ];
+		} elseif ( 'depth_a' === $k ) {
+			/* the depth-area polygon layer's exact name varies: any "depth area" layer
+			   that isn't the line/point one (and is a polygon layer, where NOAA says) */
+			foreach ( $byname as $bn => $id ) {
+				if ( preg_match( '/depth_?area/', $bn ) && ! preg_match( '/(line|point|contour)/', $bn ) && ( '' === $geomof[ $bn ] || 'esriGeometryPolygon' === $geomof[ $bn ] ) ) {
+					$ids[ $k ] = $id;
+				}
+			}
+		}
+	}
+	return $ids;
+}
+
+/* Fetch one service's layer list and keep it (an option, so it never has to be
+   fetched again inside a tap). Returns the stored array or WP_Error. */
+function oyc_enc_id_fetch_layers( $svc, $timeout ) {
+	$url = oyc_enc_id_url( $svc, '', array( 'f' => 'json' ) );
+	$r   = oyc_enc_id_multi( array( 'x' => $url ), $timeout );
+	$r   = $r['x'];
+	if ( is_wp_error( $r ) || 200 !== $r[0] ) {
+		return new WP_Error( 'enc_id', is_wp_error( $r ) ? $r->get_error_message() : 'no layer list (HTTP ' . $r[0] . ')' );
+	}
+	$ids = oyc_enc_id_parse_layers( $r[1] );
+	if ( ! $ids ) {
+		return new WP_Error( 'enc_id', 'layer list had no layers we use' );
+	}
+	$fb = array();
+	if ( 'enc_harbour' === $svc ) {   /* a harbour layer not found by name: Brad's id for it */
+		foreach ( oyc_enc_id_layers_wanted() as $k => $w ) {
+			if ( ! isset( $ids[ $k ] ) ) {
+				$ids[ $k ] = $w['fb'];
+				$fb[]      = $k;
+			}
+		}
+	}
+	$got = array( 'ids' => $ids, 'src' => $fb ? 'name+fallback:' . implode( ',', $fb ) : 'name', 't' => time() );
+	update_option( 'oyc_enc_id_ly3_' . $svc, $got, false );
+	return $got;
+}
+
+/* background refresh (wp-cron), with a long timeout: NOAA's layer list can be slow */
+add_action( 'oyc_enc_id_refresh_layers', function ( $svc ) {
+	if ( in_array( $svc, oyc_enc_id_services(), true ) ) {
+		oyc_enc_id_fetch_layers( $svc, 25 );
+	}
+} );
+function oyc_enc_id_schedule_refresh( $svc ) {
+	if ( ! wp_next_scheduled( 'oyc_enc_id_refresh_layers', array( $svc ) ) ) {
+		wp_schedule_single_event( time() + 5, 'oyc_enc_id_refresh_layers', array( $svc ) );
+	}
+}
+
+/* The layer ids of one service, looked up by name. array(ids => key=>id, src => name|fallback) or WP_Error.
+   v1.7.512: kept as an option and refreshed in the background once a day, so a
+   tap never waits for NOAA's (slow, large) layer list once it has been read. */
 function oyc_enc_id_layer_ids( $svc, $timeout ) {
-	$tk  = 'oyc_enc_id_ly2_' . $svc;   // ly2: depth-area name fix (v1.7.507)
-	$got = get_transient( $tk );
+	$got = get_option( 'oyc_enc_id_ly3_' . $svc );
+	if ( is_array( $got ) && ! empty( $got['ids'] ) ) {
+		if ( time() - (int) $got['t'] > DAY_IN_SECONDS ) {
+			oyc_enc_id_schedule_refresh( $svc );
+		}
+		return $got;
+	}
+	$got = get_transient( 'oyc_enc_id_lyfail_' . $svc ) ? null : oyc_enc_id_fetch_layers( $svc, $timeout );
 	if ( is_array( $got ) ) {
 		return $got;
 	}
-	$url = oyc_enc_id_url( $svc, '', array( 'f' => 'pjson' ) );
-	$r   = oyc_enc_id_multi( array( 'x' => $url ), $timeout );
-	$r   = $r['x'];
-	$ids = array();
-	if ( ! is_wp_error( $r ) && 200 === $r[0] ) {
-		$j = json_decode( $r[1], true );
-		$byname = array();
-		$geomof = array();
-		foreach ( ( isset( $j['layers'] ) && is_array( $j['layers'] ) ? $j['layers'] : array() ) as $l ) {
-			if ( isset( $l['id'], $l['name'] ) && empty( $l['subLayerIds'] ) ) {
-				$n = strtolower( preg_replace( '/^[^.]*\./', '', (string) $l['name'] ) );   // "Harbor.Wreck_point" -> "wreck_point"
-				$byname[ $n ] = (int) $l['id'];
-				$geomof[ $n ] = isset( $l['geometryType'] ) ? (string) $l['geometryType'] : '';
-			}
-		}
-		foreach ( oyc_enc_id_layers_wanted() as $k => $w ) {
-			$n = strtolower( $w['name'] );
-			if ( isset( $byname[ $n ] ) ) {
-				$ids[ $k ] = $byname[ $n ];
-			} elseif ( 'depth_a' === $k ) {
-				/* the depth-area polygon layer's exact name varies: any "depth area" layer
-				   that isn't the line/point one (and is a polygon layer, where NOAA says) */
-				foreach ( $byname as $bn => $id ) {
-					if ( preg_match( '/depth_?area/', $bn ) && ! preg_match( '/(line|point|contour)/', $bn ) && ( '' === $geomof[ $bn ] || 'esriGeometryPolygon' === $geomof[ $bn ] ) ) {
-						$ids[ $k ] = $id;
-					}
-				}
-			}
-		}
-	}
-	if ( $ids ) {
-		$src = 'name';
-		$fb  = array();
-		if ( 'enc_harbour' === $svc ) {   /* a harbour layer not found by name: Brad's id for it */
-			foreach ( oyc_enc_id_layers_wanted() as $k => $w ) {
-				if ( ! isset( $ids[ $k ] ) ) {
-					$ids[ $k ] = $w['fb'];
-					$fb[]      = $k;
-				}
-			}
-		}
-		if ( $fb ) {
-			$src = 'name+fallback:' . implode( ',', $fb );
-		}
-		$got = array( 'ids' => $ids, 'src' => $src );
-		set_transient( $tk, $got, DAY_IN_SECONDS );
-		return $got;
-	}
+	set_transient( 'oyc_enc_id_lyfail_' . $svc, 1, 2 * MINUTE_IN_SECONDS );   // don't retry inline for a while
+	oyc_enc_id_schedule_refresh( $svc );
 	if ( 'enc_harbour' === $svc ) {
 		$fb = array();
 		foreach ( oyc_enc_id_layers_wanted() as $k => $w ) {
 			$fb[ $k ] = $w['fb'];
 		}
-		$got = array( 'ids' => $fb, 'src' => 'fallback' );
-		set_transient( $tk, $got, 10 * MINUTE_IN_SECONDS );   // try the names again soon
-		return $got;
+		return array( 'ids' => $fb, 'src' => 'fallback (layer list still loading: charted areas left out)' );
 	}
-	return new WP_Error( 'enc_id', is_wp_error( $r ) ? $r->get_error_message() : 'no layer list (HTTP ' . $r[0] . ')' );
+	return is_wp_error( $got ) ? $got : new WP_Error( 'enc_id', 'layer list still loading' );
 }
 
 /* ArcGIS geometry ({x,y} | {paths} | {rings}, lon/lat) -> ours with [lat,lon] pairs */
@@ -231,14 +274,19 @@ function oyc_enc_id_service( $svc, $lat, $lon, $dlat, $dlon, $timeout ) {
 			'resultRecordCount' => 'sounding_p' === $k ? 200 : 50,
 			'f'                 => 'json',
 		);
-		if ( '_p' !== substr( $k, -2 ) ) {
+		$isar = 0 === strpos( $k, 'ar:' );
+		if ( $isar && '_point' !== substr( $k, -6 ) ) {
+			$args['maxAllowableOffset'] = max( 0.00002, $dlat / 3 );   // areas can cover a whole chart: outline only roughly
+			$args['resultRecordCount']  = 20;
+		} elseif ( ! $isar && '_p' !== substr( $k, -2 ) ) {
 			$args['maxAllowableOffset'] = max( 0.000005, $dlat / 10 );   // simplify long outlines a little
 		}
 		$urls[ $k ] = oyc_enc_id_url( $svc, '/' . (int) $id . '/query', $args );
 	}
 	$res = oyc_enc_id_multi( array_filter( $urls ), $timeout );
 	foreach ( $res as $k => $r ) {
-		$kind = $wanted[ $k ]['kind'];
+		$isar = 0 === strpos( $k, 'ar:' );
+		$kind = $isar ? 'area' : $wanted[ $k ]['kind'];
 		$j    = ( ! is_wp_error( $r ) && 200 === $r[0] ) ? json_decode( $r[1], true ) : null;
 		if ( ! is_array( $j ) || isset( $j['error'] ) || ! isset( $j['features'] ) ) {
 			$msg = is_wp_error( $r ) ? $r->get_error_message() : ( isset( $j['error']['message'] ) ? $j['error']['message'] : 'HTTP ' . $r[0] );
@@ -255,7 +303,7 @@ function oyc_enc_id_service( $svc, $lat, $lon, $dlat, $dlon, $timeout ) {
 				'kind'       => $kind,
 				'svc'        => $svc,
 				'layer_id'   => (int) $ly['ids'][ $k ],
-				'layer_name' => $wanted[ $k ]['name'],
+				'layer_name' => $isar ? substr( $k, 3 ) : $wanted[ $k ]['name'],
 				'attrs'      => isset( $f['attributes'] ) && is_array( $f['attributes'] ) ? $f['attributes'] : array(),
 				'geom'       => oyc_enc_id_geom( isset( $f['geometry'] ) ? $f['geometry'] : null ),
 			);

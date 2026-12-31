@@ -244,3 +244,35 @@ test('nav-aid labels in chart style', () => {
 	/* unknown codes are left out, not guessed */
 	assert.equal(E.lightText({ lc: '99', c: '4', p: '4' }), '');
 });
+
+test('charted areas: caution note, restricted area codes, unknown class', () => {
+	/* live NOAA caution point off Mamaroneck (enc_harbour layer 31) */
+	const f = fx('caution-point-layer31.json')[0];
+	const it = E.describe(Object.assign(conv(f, 'area'), { layer_name: 'caution_area_point' }), { lat: 40.9412, lon: -73.6989 }, O);
+	assert.equal(it.title, 'Caution area');
+	assert.equal(it.hazard, false);
+	assert.ok(it.rows.some((r) => r[0] === 'Note' && r[1] === '1.5 meters/5 feet in 1994'));
+	assert.ok(['rock', 'wreck', 'obstr', 'buoy'].every((k) => E.KINDS[k].order < it.order) && it.order < E.KINDS.sounding.order);
+	const r = E.describe({ kind: 'area', layer_name: 'restricted_area', attrs: { OBJL: 112, CATREA: '24', RESTRN: '1,13', TXTDSC: 'US5NY1AC.TXT' }, geom: null }, { lat: 0, lon: 0 }, O);
+	assert.equal(r.title, 'Restricted area');
+	assert.deepEqual(r.rows.find((x) => x[0] === 'Category'), ['Category', 'no wake area']);
+	assert.equal(r.rows.find((x) => x[0] === 'Restriction')[1], 'anchoring prohibited, no wake');
+	assert.match(r.rows.find((x) => x[0] === 'Chart note file')[1], /US5NY1AC\.TXT/);
+	/* a class we have no name for: the layer name and the raw code, not a guess */
+	const u = E.describe({ kind: 'area', layer_name: 'odd_thing_area', attrs: { OBJL: 999, RESTRN: '77' }, geom: null }, { lat: 0, lon: 0 }, O);
+	assert.equal(u.title, 'odd thing [OBJL 999]');
+	assert.match(u.rows.find((x) => x[0] === 'Restriction')[1], /raw 77/);
+});
+
+test('chart notes: links for the regulations they cite', () => {
+	const note = 'Security Zone, 33 CFR 165.169: Navigation regulations are published in Chapter 2 of the U.S. Coast Pilot for this geographic area. Refer to regulation section numbers.';
+	assert.deepEqual(E.regLinks(note, 40.9), [
+		['33 CFR 165.169 (eCFR)', 'https://www.ecfr.gov/current/title-33/section-165.169'],
+		['Coast Pilot 2, chapter 2: navigation regulations (NOAA PDF)', 'https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp2/CPB2_C02_WEB.pdf'],
+	]);
+	assert.equal(E.regLinks('see 33 CFR Part 110', 39.5)[0][1], 'https://www.ecfr.gov/current/title-33/part-110');
+	assert.equal(E.regLinks('Chapter 2 of the Coast Pilot', 39.5)[0][1], 'https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp3/CPB3_C02_WEB.pdf');
+	assert.deepEqual(E.regLinks('1.5 meters/5 feet in 1994', 40.9), []);
+	const it = E.describe({ kind: 'area', layer_name: 'restricted_area', attrs: { OBJL: 112, INFORM: note }, geom: null }, { lat: 40.9, lon: -73.69 }, O);
+	assert.equal(it.rows.filter((r) => r[0] === 'Read').length, 2);
+});
