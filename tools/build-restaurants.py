@@ -17,15 +17,19 @@ OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'restaurants.json'
 POIS = os.path.join(os.path.dirname(__file__), '..', 'assets', 'map-pois.json')
 META_MIN = 0.5
 MAXW = 400  # metres to salt water (~5 min walk)
-BOX = (-73.82, 40.77, -72.25, 41.16)
+BOXES = [(-73.82, 40.77, -72.25, 41.16),   # Long Island Sound
+         (-71.65, 41.15, -70.00, 41.50)]   # Block Island, Martha's Vineyard, Nantucket
 TOWNS = [('Mamaroneck, NY', 40.945, -73.728, 2.2), ('Manhasset Bay (Port Washington), NY', 40.832, -73.700, 2.6), ('Glen Cove, NY', 40.860, -73.640, 2.0),
          ('Great Neck, NY', 40.800, -73.740, 3.2),
          ('Oyster Bay, NY', 40.873, -73.530, 2.0), ('City Island, Bronx', 40.849, -73.786, 1.5),
          ('Greenwich, CT', 41.020, -73.605, 4.0), ('Sag Harbor, NY', 40.998, -72.293, 1.8),
          ('Greenport, NY', 41.102, -72.362, 1.8), ('Port Jefferson, NY', 40.945, -73.068, 1.8),
          ('Mount Sinai, NY', 40.957, -73.030, 2.0), ('Stamford, CT', 41.040, -73.535, 2.3),
-         ('Westport, CT', 41.128, -73.362, 2.6)]
-ORDER = ['City Island, Bronx', 'Mamaroneck, NY', 'Greenwich, CT', 'Stamford, CT', 'Westport, CT', 'Manhasset Bay (Port Washington), NY', 'Glen Cove, NY', 'Oyster Bay, NY', 'Sag Harbor, NY', 'Greenport, NY', 'Port Jefferson, NY', 'Mount Sinai, NY', 'Great Neck, NY']
+         ('Westport, CT', 41.128, -73.362, 2.6),
+         ('Block Island, RI', 41.175, -71.567, 2.6), ('Vineyard Haven, MA', 41.455, -70.600, 1.8),
+         ('Oak Bluffs, MA', 41.457, -70.557, 1.5), ('Edgartown, MA', 41.389, -70.513, 1.8),
+         ('Menemsha, MA', 41.354, -70.767, 1.0), ('Nantucket, MA', 41.284, -70.099, 1.8)]
+ORDER = ['City Island, Bronx', 'Mamaroneck, NY', 'Greenwich, CT', 'Stamford, CT', 'Westport, CT', 'Manhasset Bay (Port Washington), NY', 'Glen Cove, NY', 'Oyster Bay, NY', 'Sag Harbor, NY', 'Greenport, NY', 'Port Jefferson, NY', 'Mount Sinai, NY', 'Block Island, RI', 'Vineyard Haven, MA', 'Oak Bluffs, MA', 'Edgartown, MA', 'Menemsha, MA', 'Nantucket, MA', 'Great Neck, NY']
 CATS = {'restaurant', 'casual_eatery', 'bar', 'brewery', 'pub', 'cafe', 'coffee_shop', 'deli', 'sandwich_shop'}  # Brad 2026-12-31: keep cafes and delis
 PASTRY = {'bakery', 'patisserie_cake_shop', 'donut_shop', 'coffee_roastery', 'coffee_shop'}  # Brad 2026-12-31: add pastry and coffee shops
 TREATS = {'ice_cream_shop', 'dessert_shop', 'frozen_yogurt_shop', 'gelato', 'shaved_ice_shop', 'juice_bar',
@@ -35,7 +39,7 @@ DROPH = {'food_truck', 'grocery_store'}
 CHAINS = set()  # Brad 2026-12-31 wants chains like Dunkin' too
 BAD = re.compile(r'\b(llc|inc|corp|corporation|hospitality|management|catering|caterers|events?|holdings|group|quickserve|express)\b', re.I)
 # hand-checked bad rows (misplaced geocodes, duplicates of a sister listing)
-DROP = {'Bemelmans Bar, The Carlyle', 'The Cove Restaurant & Oyster Bar', 'Sea Cliff Boardwalk', 'Bimbo Bakeries', 'Prime', 'The Marinas at Harbor Point', 'Food By Flik', 'Harbor H Dr Restaurant', 'Rascal Flatts', 'Smithtown Bistro & Pub', "Sammy's Fish Box", 'Seafood Kingz 2'}
+DROP = {'Bemelmans Bar, The Carlyle', 'Ferry Boat Island', 'Martha S Vineyard', 'Fish Port, General Santos City,Philippines', 'Edgartown Yacht Club', 'Edgartown Reading Room', 'Kaitlin Miller', 'The Black Dog Water St. Bakery', 'The Cove Restaurant & Oyster Bar', 'Sea Cliff Boardwalk', 'Bimbo Bakeries', 'Prime', 'The Marinas at Harbor Point', 'Food By Flik', 'Harbor H Dr Restaurant', 'Rascal Flatts', 'Smithtown Bistro & Pub', "Sammy's Fish Box", 'Seafood Kingz 2'}
 
 # Sub-types for the layer's switches (key -> cuisines from the Overture taxonomy leaf)
 TYPES = [('seafood', ['seafood', 'fish and chips']),
@@ -65,9 +69,12 @@ def fetch(kind, cols):
     s3 = pfs.S3FileSystem(anonymous=True, region='us-west-2',
                           proxy_options=os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy'))
     d = ds.dataset(f'overturemaps-us-west-2/release/{RELEASE}/{kind}/', filesystem=s3, format='parquet')
-    f = ((ds.field('bbox', 'xmax') > BOX[0]) & (ds.field('bbox', 'xmin') < BOX[2]) &
-         (ds.field('bbox', 'ymax') > BOX[1]) & (ds.field('bbox', 'ymin') < BOX[3]))
-    return d.to_table(filter=f, columns=cols).to_pylist()
+    rows = []
+    for B in BOXES:
+        f = ((ds.field('bbox', 'xmax') > B[0]) & (ds.field('bbox', 'xmin') < B[2]) &
+             (ds.field('bbox', 'ymax') > B[1]) & (ds.field('bbox', 'ymin') < B[3]))
+        rows += d.to_table(filter=f, columns=cols).to_pylist()
+    return rows
 
 def main():
     water = fetch('theme=base/type=water', ['subtype', 'class', 'geometry', 'is_salt'])
