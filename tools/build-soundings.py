@@ -27,7 +27,7 @@ warnings.filterwarnings('ignore')
 import pyogrio
 
 S, W, N, E = 40.50, -74.10, 42.10, -69.90          # Long Island Sound to Cape Cod and the islands (2026-12-31)
-GRID = {9: 24, 10: 28, 11: 32, 12: 36}             # px between soundings at each zoom
+GRID = {9: 24, 10: 28, 11: 32, 12: 36, 13: 40}           # px between soundings at each zoom
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'soundings')
 
 

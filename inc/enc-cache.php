@@ -80,7 +80,7 @@ function oyc_enc_variant( $v ) {
 	if ( preg_match( '/^(s|h)(\d{1,2})$/', $v, $m ) && in_array( (int) $m[2], array_map( 'intval', explode( ',', OYC_ENC_SAFE_FT ) ), true ) ) {
 		return $m[1] . (int) $m[2];
 	}
-	if ( preg_match( '/^(c|cd|ch|cx|ce)(\d{1,2})$/', $v, $m ) && (int) $m[2] === (int) OYC_ENC_CHART_FT ) {
+	if ( preg_match( '/^(c|cd|ch|cx|ce|cs)(\d{1,2})$/', $v, $m ) && (int) $m[2] === (int) OYC_ENC_CHART_FT ) {
 		return $m[1] . (int) $m[2];
 	}
 	return false;
@@ -93,7 +93,7 @@ function oyc_enc_is_safe( $v ) {
 
 /** The chart the member sees: c5 (normal), cd5 (detail layer, zoom 9-12, under the map's own soundings), ch5 (harbour charts, zoom 10-11, no longer drawn), ce5 (approach charts with every sounding, zoom 13), cx5 (harbour charts with every sounding, zoom 13+). */
 function oyc_enc_is_contour( $v ) {
-	return (bool) preg_match( '/^c[dhxe]?\d/', (string) $v );
+	return (bool) preg_match( '/^c[dhxes]?\d/', (string) $v );
 }
 
 /* The chart on the map is drawn with NOAA's shallow/safety/deep contours all
@@ -117,8 +117,12 @@ define( 'OYC_ENC_CHART_FT', 5 );
               NOAA's ENC files, inside SND_BOX. NOAA's charts at these scales
               show much of the Sound as one flat blue sheet (Brad wanted it the
               same at every zoom).
-     z13      ce5 = approach charts with every sounding, cx5 where those are
-              flat blue (Fishers Island Sound): encMix in inc/wind-map.php
+     z13      v1.7.540 (Brad 2026-12-31: zoom 13 soundings far too dense off
+              Old Saybrook, from cx5's every-sounding fill): the map's own chart
+              background (z12 tiles, 512 px, shown at z13) and its own z13
+              soundings, with NOAA's chart without soundings (cs5, DisplayCategory
+              1,2) on top for buoys, lights, coast and lines, its water fills made
+              transparent: encMix in inc/wind-map.php
      z14+     cx5 = harbour charts with every sounding */
 
 
@@ -131,7 +135,7 @@ function oyc_enc_safe_params( $v ) {
 		$m = 3; // 10 ft: NOAA uses the next contour at or deeper than this, so ask for 3 m (9.8 ft), the metric charts' contour, rather than 3.05 m, which would jump to 5 m.
 	}
 	$p = array();
-	if ( 's' === $k || 'h' === $k ) {
+	if ( 's' === $k || 'h' === $k || 'cs' === $k ) {   // cs5: the zoom-13 chart without soundings or most text (our own soundings go on top)
 		$p[] = '{"name":"DisplayCategory","value":"1,2"}';
 	}
 	foreach ( array( 'ShallowContour', 'SafetyContour', 'DeepContour', 'SafetyDepth' ) as $n ) {
@@ -209,7 +213,7 @@ function oyc_enc_zoom_ok( $z, $v ) {
 		if ( 0 === strpos( $v, 'ch' ) ) {
 			return $z >= 10 && $z <= 11;
 		}
-		if ( 0 === strpos( $v, 'ce' ) ) {
+		if ( 0 === strpos( $v, 'ce' ) || 0 === strpos( $v, 'cs' ) ) {
 			return 13 === (int) $z;
 		}
 		if ( 0 === strpos( $v, 'cx' ) ) {
@@ -739,15 +743,10 @@ function oyc_enc_home_tiles() {
 		for ( $x = oyc_enc_tile_x( $w, $z ); $x <= oyc_enc_tile_x( $e, $z ); $x++ ) {
 			for ( $y = oyc_enc_tile_y( $n, $z ); $y <= oyc_enc_tile_y( $s, $z ); $y++ ) {
 				// what the map shows (see "Soundings by zoom"): c5 everywhere,
-				// ce5 + cx5 at 13
+				// cs5 at 13 (v1.7.540: our own chart and soundings under it)
 				$out[] = array( $z, $x, $y, 'c' . OYC_ENC_CHART_FT );
-				foreach ( array( 'ce' ) as $k ) {
-					if ( oyc_enc_zoom_ok( $z, $k . OYC_ENC_CHART_FT ) ) {
-						$out[] = array( $z, $x, $y, $k . OYC_ENC_CHART_FT );
-					}
-				}
-				if ( 13 === $z ) {   // cx5 fills in where zoom-13 approach charts are flat blue
-					$out[] = array( $z, $x, $y, 'cx' . OYC_ENC_CHART_FT );
+				if ( 13 === $z ) {
+					$out[] = array( $z, $x, $y, 'cs' . OYC_ENC_CHART_FT );
 				}
 			}
 		}
@@ -760,7 +759,7 @@ function oyc_enc_home_tiles() {
    is drawn by encMix in inc/wind-map.php, which can only mix the approach and
    harbour charts once both are in our cache; outside home waters they were
    cached only after someone looked, so first views showed NOAA's flat blue.
-   ce5 + cx5 for every zoom-13 tile under a chartbg zoom-12 tile, home tiles
+   cs5 (v1.7.540; was ce5 + cx5) for every zoom-13 tile under a chartbg zoom-12 tile, home tiles
    left out (already above). Refreshed every OYC_ENC_EXT_REFRESH, under the
    30-day prune age, so they stay cached. [[z,x,y,v], ...] */
 define( 'OYC_ENC_EXT_REFRESH', 21 * DAY_IN_SECONDS );
@@ -780,8 +779,7 @@ function oyc_enc_ext_tiles() {
 			if ( isset( $home[ '13/' . $x . '/' . $y ] ) ) {
 				continue;
 			}
-			$out[] = array( 13, $x, $y, 'ce' . OYC_ENC_CHART_FT );
-			$out[] = array( 13, $x, $y, 'cx' . OYC_ENC_CHART_FT );
+			$out[] = array( 13, $x, $y, 'cs' . OYC_ENC_CHART_FT );
 		}
 	}
 	return $out;
