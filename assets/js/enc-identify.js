@@ -190,6 +190,24 @@
 	function arcPoint(g) { return { lat: g.y, lon: g.x }; }   /* {x:lon, y:lat} -> lat/lon */
 	function cacheKey(lat, lon, z) { return lat.toFixed(5) + ',' + lon.toFixed(5) + '@' + Math.round(z); }
 
+	/* Links for regulations a chart note cites (Brad 2026-12-31): "33 CFR 165.169"
+	   -> eCFR; "Chapter 2 of the U.S. Coast Pilot" -> NOAA's chapter 2 PDF of the
+	   Coast Pilot volume for the spot (2: Cape Cod to Sandy Hook, 3: south of it).
+	   Returns [[label, url], ...]. */
+	function regLinks(text, lat) {
+		var out = [], seen = {}, m, re = /\b(\d{1,2})\s*CFR\s*(?:Part\s*)?(\d{1,4})(?:\.(\d{1,5}))?/gi;
+		text = String(text || '');
+		while ((m = re.exec(text))) {
+			var u = 'https://www.ecfr.gov/current/title-' + (+m[1]) + (m[3] ? '/section-' + (+m[2]) + '.' + m[3] : '/part-' + (+m[2]));
+			if (!seen[u]) { seen[u] = 1; out.push([m[1] + ' CFR ' + m[2] + (m[3] ? '.' + m[3] : '') + ' (eCFR)', u]); }
+		}
+		if (/coast\s*pilot/i.test(text) && /chapter\s*2\b/i.test(text)) {
+			var v = (lat === undefined || lat === null || lat >= 40.45) ? 2 : 3;
+			out.push(['Coast Pilot ' + v + ', chapter 2: navigation regulations (NOAA PDF)', 'https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp' + v + '/CPB' + v + '_C02_WEB.pdf']);
+		}
+		return out;
+	}
+
 	/* ---- one feature -> what the sheet shows ---- */
 	function row(rows, label, v) { if (v !== null && v !== undefined && v !== '') rows.push([label, String(v)]); }
 	function coded(rows, label, attr, a) { var t = decode(attr, a[attr]); if (t !== null) row(rows, label, t + (isKnownCode(attr, a[attr]) ? '' : ' [raw ' + a[attr] + ']')); }
@@ -252,6 +270,7 @@
 		if (!blank(a.VERDAT)) coded(rows, 'Vertical datum', 'VERDAT', a);
 		if (!blank(a.INFORM)) row(rows, 'Note', a.INFORM);
 		if (!blank(a.NINFOM) && a.NINFOM !== a.INFORM) row(rows, 'Note (local)', a.NINFOM);
+		regLinks([a.INFORM, a.NINFOM].filter(function (x) { return !blank(x); }).join(' '), tap && tap.lat).forEach(function (l) { rows.push(['Read', l[0], l[1]]); });
 		if (!blank(a.TXTDSC)) row(rows, 'Chart note file', a.TXTDSC + ' (NOAA text not available here: see the chart\u2019s notes)');
 		if (!blank(a.NTXTDS) && a.NTXTDS !== a.TXTDSC) row(rows, 'Chart note file', a.NTXTDS);
 		var src = sorInd(a.SORIND), sd = sorDate(a.SORDAT);
@@ -384,7 +403,7 @@
 	}
 
 	return {
-		DEC: DEC, CLS: CLS, KINDS: KINDS, M_FT: M_FT, UNKNOWN: UNKNOWN, EMPTY: EMPTY,
+		DEC: DEC, CLS: CLS, KINDS: KINDS, regLinks: regLinks, M_FT: M_FT, UNKNOWN: UNKNOWN, EMPTY: EMPTY,
 		num: num, decode: decode, depthInfo: depthInfo, depthRange: depthRange,
 		sorDate: sorDate, sorInd: sorInd, distM: distM, distToGeom: distToGeom,
 		fmtDist: fmtDist, fmtLatLon: fmtLatLon, toleranceDeg: toleranceDeg,

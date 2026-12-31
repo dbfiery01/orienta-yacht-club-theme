@@ -263,3 +263,16 @@ test('charted areas: caution note, restricted area codes, unknown class', () => 
 	assert.equal(u.title, 'odd thing [OBJL 999]');
 	assert.match(u.rows.find((x) => x[0] === 'Restriction')[1], /raw 77/);
 });
+
+test('chart notes: links for the regulations they cite', () => {
+	const note = 'Security Zone, 33 CFR 165.169: Navigation regulations are published in Chapter 2 of the U.S. Coast Pilot for this geographic area. Refer to regulation section numbers.';
+	assert.deepEqual(E.regLinks(note, 40.9), [
+		['33 CFR 165.169 (eCFR)', 'https://www.ecfr.gov/current/title-33/section-165.169'],
+		['Coast Pilot 2, chapter 2: navigation regulations (NOAA PDF)', 'https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp2/CPB2_C02_WEB.pdf'],
+	]);
+	assert.equal(E.regLinks('see 33 CFR Part 110', 39.5)[0][1], 'https://www.ecfr.gov/current/title-33/part-110');
+	assert.equal(E.regLinks('Chapter 2 of the Coast Pilot', 39.5)[0][1], 'https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp3/CPB3_C02_WEB.pdf');
+	assert.deepEqual(E.regLinks('1.5 meters/5 feet in 1994', 40.9), []);
+	const it = E.describe({ kind: 'area', layer_name: 'restricted_area', attrs: { OBJL: 112, INFORM: note }, geom: null }, { lat: 40.9, lon: -73.69 }, O);
+	assert.equal(it.rows.filter((r) => r[0] === 'Read').length, 2);
+});

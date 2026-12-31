@@ -777,6 +777,7 @@ function oyc_wind_map_html( $embed = false ) {
 #oycwm .id-det{padding:4px 6px 6px 34px}
 #oycwm .id-det dl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:0}
 #oycwm .id-det dt{color:#87a9c0}
+#oycwm .id-det dd a{color:#9fd0ff;text-decoration:underline;word-break:break-word}
 #oycwm .id-det dd{margin:0;color:#eaf4fb;word-break:break-word}
 #oycwm .id-raw{margin-top:6px}
 #oycwm .id-raw summary{cursor:pointer;color:#d4a851;font-size:.68rem}
@@ -2981,7 +2982,7 @@ var IDN=(function(){
 		if(d)h+='<span class="id-dep'+(d.known?'':' unk')+'">'+esc(d.text)+'</span>';
 		if(it.flag&&d&&d.flagText)h+='<span class="id-fl">&#9888; '+esc(d.flagText)+'</span>';
 		h+='</span><span class="id-ds">'+(it.dist===null?'':it.dist<1?'here':it.dist<1000?Math.round(it.dist)+'&nbsp;m':(it.dist/1852).toFixed(2)+'&nbsp;nm')+'</span></button>';
-		if(sel){h+='<div class="id-det"><dl>';it.rows.forEach(function(r){h+='<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>';});
+		if(sel){h+='<div class="id-det"><dl>';it.rows.forEach(function(r){h+='<dt>'+esc(r[0])+'</dt><dd>'+(r[2]&&/^https:\/\/(www\.ecfr\.gov|nauticalcharts\.noaa\.gov)\//.test(r[2])?'<a href="'+esc(r[2])+'" target="_blank" rel="noopener">'+esc(r[1])+' &#8599;</a>':esc(r[1]))+'</dd>';});
 			h+='</dl><details class="id-raw"><summary>Raw NOAA attributes ('+esc(it.svc||'')+' layer '+esc(it.layerId)+' '+esc(it.layer||'')+')</summary><pre>'+esc(JSON.stringify(it.raw,null,1))+'</pre></details></div>';}
 		return h;}
 	function render(){
