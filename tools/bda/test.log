@@ -1,0 +1,20 @@
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/io/_netcdf.py", line 277, in __init__
+    self._read()
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/scipy/io/_netcdf.py", line 602, in _read
+    raise TypeError(f"Error: {self.filename} is not a valid NetCDF 3 file")
+TypeError: Error: /tmp/bda.nc is not a valid NetCDF 3 file
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/home/runner/work/orienta-yacht-club-theme/orienta-yacht-club-theme/tools/build-soundings.py", line 214, in <module>
+    main(sys.argv[1] if len(sys.argv) > 1 else '.', sys.argv[2] if len(sys.argv) > 2 else None,
+  File "/home/runner/work/orienta-yacht-club-theme/orienta-yacht-club-theme/tools/build-soundings.py", line 122, in main
+    lat, lon, dd = BD.load(dem)
+                   ^^^^^^^^^^^^
+  File "/home/runner/work/orienta-yacht-club-theme/orienta-yacht-club-theme/tools/bda_dem.py", line 25, in load
+    f = netCDF4.Dataset(path)
+        ^^^^^^^^^^^^^^^^^^^^^
+  File "src/netCDF4/_netCDF4.pyx", line 2603, in netCDF4._netCDF4.Dataset.__init__
+  File "src/netCDF4/_netCDF4.pyx", line 2240, in netCDF4._netCDF4._ensure_nc_success
+OSError: [Errno -51] NetCDF: Unknown file format: '/tmp/bda.nc'
