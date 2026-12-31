@@ -19,19 +19,21 @@ META_MIN = 0.5
 MAXW = 400  # metres to salt water (~5 min walk)
 BOXES = [(-73.82, 40.77, -72.25, 41.16),   # Long Island Sound
          (-71.65, 41.15, -70.00, 41.50),   # Block Island, Martha's Vineyard, Nantucket
-         (-72.02, 41.32, -71.26, 41.52)]   # Mystic, Newport
+         (-72.02, 41.32, -71.26, 41.52),   # Mystic, Newport
+         (-72.00, 41.00, -71.85, 41.10),   # Montauk
+         (-72.30, 41.10, -72.20, 41.20)]   # Orient Point
 TOWNS = [('Mamaroneck, NY', 40.945, -73.728, 2.2), ('Manhasset Bay (Port Washington), NY', 40.832, -73.700, 2.6), ('Glen Cove, NY', 40.860, -73.640, 2.0),
          ('Great Neck, NY', 40.800, -73.740, 3.2),
          ('Oyster Bay, NY', 40.873, -73.530, 2.0), ('City Island, Bronx', 40.849, -73.786, 1.5),
          ('Greenwich, CT', 41.020, -73.605, 4.0), ('Sag Harbor, NY', 40.998, -72.293, 1.8),
          ('Greenport, NY', 41.102, -72.362, 1.8), ('Port Jefferson, NY', 40.945, -73.068, 1.8),
-         ('Mount Sinai, NY', 40.957, -73.030, 2.0), ('Northport, NY', 40.901, -73.345, 1.8), ('Cold Spring Harbor, NY', 40.871, -73.458, 1.6), ('Stamford, CT', 41.040, -73.535, 2.3),
+         ('Mount Sinai, NY', 40.957, -73.030, 2.0), ('Northport, NY', 40.901, -73.345, 1.8), ('Cold Spring Harbor, NY', 40.871, -73.458, 1.6), ('Montauk, NY', 41.071, -71.936, 2.0), ('Montauk, NY', 41.035, -71.952, 1.4), ('Shelter Island, NY', 41.065, -72.330, 4.5), ('Orient, NY', 41.140, -72.295, 3.0), ('Orient, NY', 41.158, -72.245, 1.2), ('Stamford, CT', 41.040, -73.535, 2.3),
          ('Westport, CT', 41.128, -73.362, 2.6),
          ('Block Island, RI', 41.175, -71.567, 2.6), ('Vineyard Haven, MA', 41.455, -70.600, 1.8),
          ('Oak Bluffs, MA', 41.457, -70.557, 1.5), ('Edgartown, MA', 41.389, -70.513, 1.8),
          ('Menemsha, MA', 41.354, -70.767, 1.0), ('Nantucket, MA', 41.284, -70.099, 1.8),
          ('Mystic, CT', 41.355, -71.966, 1.6), ('Newport, RI', 41.487, -71.316, 2.2)]
-ORDER = ['City Island, Bronx', 'Mamaroneck, NY', 'Greenwich, CT', 'Stamford, CT', 'Westport, CT', 'Manhasset Bay (Port Washington), NY', 'Glen Cove, NY', 'Oyster Bay, NY', 'Cold Spring Harbor, NY', 'Northport, NY', 'Sag Harbor, NY', 'Greenport, NY', 'Port Jefferson, NY', 'Mount Sinai, NY', 'Mystic, CT', 'Newport, RI', 'Block Island, RI', 'Vineyard Haven, MA', 'Oak Bluffs, MA', 'Edgartown, MA', 'Menemsha, MA', 'Nantucket, MA', 'Great Neck, NY']
+ORDER = ['City Island, Bronx', 'Mamaroneck, NY', 'Greenwich, CT', 'Stamford, CT', 'Westport, CT', 'Manhasset Bay (Port Washington), NY', 'Glen Cove, NY', 'Oyster Bay, NY', 'Cold Spring Harbor, NY', 'Northport, NY', 'Sag Harbor, NY', 'Greenport, NY', 'Shelter Island, NY', 'Orient, NY', 'Montauk, NY', 'Port Jefferson, NY', 'Mount Sinai, NY', 'Mystic, CT', 'Newport, RI', 'Block Island, RI', 'Vineyard Haven, MA', 'Oak Bluffs, MA', 'Edgartown, MA', 'Menemsha, MA', 'Nantucket, MA', 'Great Neck, NY']
 CATS = {'restaurant', 'casual_eatery', 'bar', 'brewery', 'pub', 'cafe', 'coffee_shop', 'deli', 'sandwich_shop'}  # Brad 2026-12-31: keep cafes and delis
 PASTRY = {'bakery', 'patisserie_cake_shop', 'donut_shop', 'coffee_roastery', 'coffee_shop'}  # Brad 2026-12-31: add pastry and coffee shops
 TREATS = {'ice_cream_shop', 'dessert_shop', 'frozen_yogurt_shop', 'gelato', 'shaved_ice_shop', 'juice_bar',
