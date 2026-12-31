@@ -35,7 +35,7 @@ define( 'OYC_ENC_MAX_AGE', 30 * DAY_IN_SECONDS );
 define( 'OYC_ENC_REFRESH', 7 * DAY_IN_SECONDS );
 define( 'OYC_ENC_MAX_BYTES', 1100 * 1024 * 1024 );    // 1.1 GB ceiling (600 MB until 2026-12-31; zoom 13 now pre-loaded LIS to Cape Cod)
 /* Area we cache at all (Chesapeake to Cape Cod), and home waters we pre-load. */
-define( 'OYC_ENC_AREA', '31.0,-77.0,42.5,-63.0' );     // south,west,north,east (east to Nantucket Shoals + Bermuda, 2026-12-31)
+define( 'OYC_ENC_AREA', '24.0,-82.5,42.5,-63.0' );     // south,west,north,east (Key West to Nantucket Shoals + Bermuda, 2026-12-31)
 define( 'OYC_ENC_HOME', '40.78,-73.84,41.08,-73.38' );
 define( 'OYC_ENC_HOME_ZOOMS', '9,10,11,12,13,14,15,16' );   // every zoom the chart caches (~8,600 tiles, ~250 MB)
 /* Tiles at this zoom and below are drawn at 2x pixels (more chart detail when

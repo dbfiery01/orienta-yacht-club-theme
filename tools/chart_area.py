@@ -4,7 +4,9 @@ build-enc-objects.py and select-enc-cells.py; inc/wind-map.php has the same
 rectangles as SND_RECTS.
 
 Brad, 2026-12-31: extend the chart east over Nantucket Shoals and the shipping
-lanes, and south to just past Bermuda.
+lanes, and south to just past Bermuda. Later the same day: fill in the
+Delaware River and Chesapeake Bay at every zoom, then the whole East Coast
+down around Florida to Key West (Bahamas banks left out: NOAA has no charts).
 """
 import math
 
@@ -13,6 +15,12 @@ RECTS = [
     (40.50, -74.10, 42.10, -69.90),   # Long Island Sound to Cape Cod and the islands
     (39.50, -73.90, 42.10, -68.00),   # Nantucket Shoals, the New York - Nantucket lanes, Great South Channel
     (31.50, -72.50, 39.50, -63.50),   # offshore, to just past Bermuda
+    (36.70, -77.60, 40.50, -72.50),   # Delaware Bay and River to Trenton, Chesapeake Bay and its rivers, New Jersey coast
+    (34.40, -77.80, 36.70, -72.50),   # North Carolina: Outer Banks, Pamlico and Albemarle Sounds
+    (31.90, -81.30, 34.40, -72.50),   # Cape Fear, South Carolina, Savannah
+    (29.50, -81.90, 31.90, -77.00),   # Georgia, Jacksonville, St. Augustine
+    (26.90, -81.00, 29.50, -79.10),   # Florida: Daytona, Cape Canaveral, Indian River, Palm Beach
+    (24.35, -82.05, 26.90, -79.35),   # Fort Lauderdale, Miami, Biscayne Bay, Florida Bay, the Keys to Key West
 ]
 S = min(r[0] for r in RECTS)
 W = min(r[1] for r in RECTS)

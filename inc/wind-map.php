@@ -1793,12 +1793,12 @@ var ENC_DETAIL=<?php echo wp_json_encode( defined( 'OYC_ENC_DETAIL' ) ? OYC_ENC_
 /* chart shading contour variants (5 ft): same display_params the server uses */
 var ENC_CV=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? 'c' . OYC_ENC_CHART_FT : '' ); ?>,ENC_CP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'c' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CDP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'cd' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CHP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'ch' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CXP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'cx' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CEP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'ce' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CSP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'cs' . OYC_ENC_CHART_FT ) : '' ); ?>;
 /* our own soundings (assets/soundings, built from NOAA's ENC files by tools/build-soundings.py) */
-var SND_URL=<?php echo wp_json_encode( get_template_directory_uri() . '/assets/soundings' ); ?>,SND_V=<?php echo wp_json_encode( OYC_VERSION ); ?>,SND_BOX=L.latLngBounds([31.5,-74.1],[42.1,-63.5]);
+var SND_URL=<?php echo wp_json_encode( get_template_directory_uri() . '/assets/soundings' ); ?>,SND_V=<?php echo wp_json_encode( OYC_VERSION ); ?>,SND_BOX=L.latLngBounds([24.35,-82.05],[42.1,-63.5]);
 /* the own-chart area: same rectangles as tools/chart_area.py (s,w,n,e). Brad
    2026-12-31: Long Island Sound to Cape Cod, then east over Nantucket Shoals
    and the shipping lanes, and offshore to just past Bermuda. SND_BOX is their
    outline; sndIn / sndTileIn / sndTileTouch test the rectangles themselves. */
-var SND_RECTS=[[40.5,-74.1,42.1,-69.9],[39.5,-73.9,42.1,-68.0],[31.5,-72.5,39.5,-63.5]];
+var SND_RECTS=[[40.5,-74.1,42.1,-69.9],[39.5,-73.9,42.1,-68.0],[31.5,-72.5,39.5,-63.5],[36.7,-77.6,40.5,-72.5],[34.4,-77.8,36.7,-72.5],[31.9,-81.3,34.4,-72.5],[29.5,-81.9,31.9,-77.0],[26.9,-81.0,29.5,-79.1],[24.35,-82.05,26.9,-79.35]];
 function sndIn(lat,lon){return SND_RECTS.some(function(r){return lat>=r[0]&&lat<=r[2]&&lon>=r[1]&&lon<=r[3];});}
 function sndTileBox(c){var n=Math.pow(2,c.z),lat=function(y){var t=Math.PI-2*Math.PI*y/n;return 180/Math.PI*Math.atan(0.5*(Math.exp(t)-Math.exp(-t)));};
 	return [lat(c.y+1),c.x/n*360-180,lat(c.y),(c.x+1)/n*360-180];}
@@ -2451,7 +2451,7 @@ function updatePins(ti){for(var i=0;i<pins.length;i++)pins[i].popup.setContent(p
    waypoints and offers them to approve or reject; when it can't find a way, it
    asks Claude, and checks Claude's waypoints the same way. Not for navigation:
    rocks, wrecks and buoys are not checked. */
-var SAFE_FT=[6,10,12,18,30,60],SAFE_MARGIN=4,SAFE_AREA=[31,-77,42.5,-63],DRAFT_KEY='oyc_wm_draft';/* SAFE_FT, SAFE_AREA must match OYC_ENC_SAFE_FT, OYC_ENC_AREA */
+var SAFE_FT=[6,10,12,18,30,60],SAFE_MARGIN=4,SAFE_AREA=[24,-82.5,42.5,-63],DRAFT_KEY='oyc_wm_draft';/* SAFE_FT, SAFE_AREA must match OYC_ENC_SAFE_FT, OYC_ENC_AREA */
 /* draft typed as 4'10", 4' 10, 4 10, 4ft 10in or 4.8 → feet; NaN if unreadable */
 function parseDraft(t){t=String(t||'').trim().replace(/[\u2019\u2032]/g,"'").replace(/[\u201d\u2033]/g,'"');
 	var m=t.match(/^(\d+(?:\.\d+)?)\s*(?:'|ft|feet)?\s*(?:(\d+(?:\.\d+)?)\s*(?:"|''|in|inches)?)?$/i);

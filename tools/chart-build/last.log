@@ -1,32 +1,34 @@
 All-ENCs package: https://charts.noaa.gov/ENCs/All_ENCs.zip
-570 of 7215 cells touch the area
-trying https://coastwatch.pfeg.noaa.gov/erddap/griddap/ETOPO_2022_v1_15s.nc?z%5B(31.0):2:(42.6)%5D%5B(-74.6):2:(-63.0)%5D
-  HTTP 200 7787572 bytes
-etopo (1392, 1392) 31.00208333333333 42.59375 -74.59791666666666 -63.00625 -5586.0 1198.7771
-289634 soundings from 539 cells
-288962 ETOPO depths outside NOAA chart cover
-{'z9': 2696, 'z10': 6555, 'z11': 16112, 'z12': 50752, 'z13': 140840, 'pt': 289634, 'etopo': 288962}
+2112 of 7215 cells touch the area
+trying https://coastwatch.pfeg.noaa.gov/erddap/griddap/ETOPO_2022_v1_15s.nc?z%5B(24.2):2:(42.6)%5D%5B(-82.2):2:(-63.0)%5D
+  HTTP 200 20406580 bytes
+etopo (1104, 1152) 24.202083333333334 42.58541666666667 -82.19791666666667 -63.014583333333334 -6021.0 1849.6118
+811699 soundings from 2003 cells
+72236 ETOPO depths outside NOAA chart cover
+{'z9': 6968, 'z10': 18724, 'z11': 48527, 'z12': 131715, 'z13': 302939, 'pt': 811699, 'etopo': 72236}
 /opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pyogrio/raw.py:200: RuntimeWarning: organizePolygons() received a polygon with more than 100 parts. The processing may be really slow.  You can skip the processing by setting METHOD=SKIP, or only make it analyze counter-clock wise parts by setting METHOD=ONLY_CCW if you can assume that the outline of holes is counter-clock wise defined
   return ogr_read(
-563 cells with depth areas / contours / hazards
-ETOPO (1392, 1392) 394 contour lines; 570 cover polygons
-zoom 9 125 tiles
-zoom 10 330 tiles
-zoom 11 980 tiles
-zoom 12 3130 tiles
-identify 15519 tiles 559 cells 299681052 bytes
--rw-r--r-- 1 runner runner 52115183 Dec 31 18:06 /tmp/enc-objects.zip
-identify bytes depth/b5 77857488 40991
-identify bytes sounding/b5 57202708 234425
-identify bytes area/b5 41336222 15316
-identify bytes depth/b4 36401418 17260
-identify bytes area/b4 25780670 15046
-identify bytes depth/b3 14300357 22618
-identify bytes area/b3 12644331 20578
-identify bytes sounding/b4 10173044 41381
-identify bytes rock/b5 5602245 19788
-identify bytes cov 4851787 
-identify bytes obstr/b5 3274462 4963
-identify bytes sounding/b3 2301133 9385
-identify bytes rock/b4 1441783 5090
-identify bytes buoy/b5 1394401 3784
+2092 cells with depth areas / contours / hazards
+ETOPO (1104, 1152) 766 contour lines; 2119 cover polygons
+zoom 9 312 tiles
+zoom 10 945 tiles
+zoom 11 3034 tiles
+zoom 12 10280 tiles
+identify 55590 tiles 2094 cells 1071642986 bytes
+enc-objects.zip 91680305
+enc-objects-2.zip 92153945
+enc-objects-3.zip 3377814
+identify bytes depth/b5 270225347 127794
+identify bytes depth/b4 218283661 95231
+identify bytes sounding/b5 120060294 490416
+identify bytes area/b4 93418556 52582
+identify bytes area/b5 90949931 40939
+identify bytes area/b3 74347888 69831
+identify bytes depth/b3 67567778 81298
+identify bytes sounding/b4 66647456 271003
+identify bytes cov 17950362 
+identify bytes sounding/b3 9911913 40320
+identify bytes obstr/b5 7006928 15733
+identify bytes rock/b5 6069576 21444
+identify bytes beacon/b5 4363762 12605
+identify bytes obstr/b4 3753838 9125

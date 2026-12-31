@@ -7,7 +7,7 @@ world relief model, not a chart: shoals and reefs smaller than ~1 km are missing
 import numpy as np
 
 
-def load(path, box=(31.0, -74.6, 42.6, -63.0)):
+def load(path, box=(24.2, -82.2, 42.6, -63.0)):
     try:
         from scipy.io import netcdf_file
         f = netcdf_file(path, 'r', mmap=False)
