@@ -315,6 +315,11 @@ require_once get_template_directory() . '/inc/harbor-mini.php';
 require_once get_template_directory() . '/inc/enc-cache.php';
 
 /**
+ * Tap-to-identify charted objects (NOAA ENC Direct, admin-ajax oyc_enc_id).
+ */
+require_once get_template_directory() . '/inc/enc-identify.php';
+
+/**
  * Coast Guard Local Notice to Mariners (District 1) for the map's Notices layer.
  */
 require_once get_template_directory() . '/inc/nav-notices.php';

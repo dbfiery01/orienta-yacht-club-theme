@@ -1,0 +1,37 @@
+{
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 210145,
+    "OBJL": 75,
+    "CATLIT": " ",
+    "COLOUR": "4",
+    "EXCLIT": 4,
+    "HEIGHT": null,
+    "LITCHR": 2,
+    "LITVIS": null,
+    "MARSYS": null,
+    "MLTYLT": null,
+    "OBJNAM": null,
+    "ORIENT": null,
+    "SECTR1": null,
+    "SECTR2": null,
+    "SIGGRP": "(1)",
+    "SIGPER": 4.0,
+    "SIGSEQ": "00.4+(03.6)",
+    "VERACC": null,
+    "VALNMR": null,
+    "VERDAT": null,
+    "INFORM": "Removed when endangered by ice",
+    "SCAMIN": 59999,
+    "SORDAT": "201302",
+    "SORIND": "US,US,graph,Chart 12367",
+    "DSNM": "US5HEPCB.000"
+   },
+   "geometry": {
+    "x": -73.7170509,
+    "y": 40.93726120000002
+   }
+  }
+ ]
+}
