@@ -109,7 +109,7 @@ function oyc_enc_id_multi( $urls, $timeout ) {
 
 /* The layer ids of one service, looked up by name. array(ids => key=>id, src => name|fallback) or WP_Error. */
 function oyc_enc_id_layer_ids( $svc, $timeout ) {
-	$tk  = 'oyc_enc_id_ly_' . $svc;
+	$tk  = 'oyc_enc_id_ly2_' . $svc;   // ly2: depth-area name fix (v1.7.507)
 	$got = get_transient( $tk );
 	if ( is_array( $got ) ) {
 		return $got;
@@ -121,10 +121,12 @@ function oyc_enc_id_layer_ids( $svc, $timeout ) {
 	if ( ! is_wp_error( $r ) && 200 === $r[0] ) {
 		$j = json_decode( $r[1], true );
 		$byname = array();
+		$geomof = array();
 		foreach ( ( isset( $j['layers'] ) && is_array( $j['layers'] ) ? $j['layers'] : array() ) as $l ) {
 			if ( isset( $l['id'], $l['name'] ) && empty( $l['subLayerIds'] ) ) {
 				$n = strtolower( preg_replace( '/^[^.]*\./', '', (string) $l['name'] ) );   // "Harbor.Wreck_point" -> "wreck_point"
 				$byname[ $n ] = (int) $l['id'];
+				$geomof[ $n ] = isset( $l['geometryType'] ) ? (string) $l['geometryType'] : '';
 			}
 		}
 		foreach ( oyc_enc_id_layers_wanted() as $k => $w ) {
@@ -132,8 +134,10 @@ function oyc_enc_id_layer_ids( $svc, $timeout ) {
 			if ( isset( $byname[ $n ] ) ) {
 				$ids[ $k ] = $byname[ $n ];
 			} elseif ( 'depth_a' === $k ) {
-				foreach ( $byname as $bn => $id ) {   /* the polygon layer may be named _area or _polygon */
-					if ( preg_match( '/^depth_area_(area|polygon|poly)$/', $bn ) ) {
+				/* the depth-area polygon layer's exact name varies: any "depth area" layer
+				   that isn't the line/point one (and is a polygon layer, where NOAA says) */
+				foreach ( $byname as $bn => $id ) {
+					if ( preg_match( '/depth_?area/', $bn ) && ! preg_match( '/(line|point|contour)/', $bn ) && ( '' === $geomof[ $bn ] || 'esriGeometryPolygon' === $geomof[ $bn ] ) ) {
 						$ids[ $k ] = $id;
 					}
 				}
@@ -141,7 +145,20 @@ function oyc_enc_id_layer_ids( $svc, $timeout ) {
 		}
 	}
 	if ( $ids ) {
-		$got = array( 'ids' => $ids, 'src' => 'name' );
+		$src = 'name';
+		$fb  = array();
+		if ( 'enc_harbour' === $svc ) {   /* a harbour layer not found by name: Brad's id for it */
+			foreach ( oyc_enc_id_layers_wanted() as $k => $w ) {
+				if ( ! isset( $ids[ $k ] ) ) {
+					$ids[ $k ] = $w['fb'];
+					$fb[]      = $k;
+				}
+			}
+		}
+		if ( $fb ) {
+			$src = 'name+fallback:' . implode( ',', $fb );
+		}
+		$got = array( 'ids' => $ids, 'src' => $src );
 		set_transient( $tk, $got, DAY_IN_SECONDS );
 		return $got;
 	}
@@ -189,13 +206,14 @@ function oyc_enc_id_geom( $g ) {
 
 /* Query one service. Returns array(features, errors, more, depth_ok, depth_n) */
 function oyc_enc_id_service( $svc, $lat, $lon, $dlat, $dlon, $timeout ) {
-	$out = array( 'features' => array(), 'errors' => array(), 'more' => false, 'depth_ok' => false, 'depth_n' => 0, 'src' => '', 'ok_n' => 0 );
+	$out = array( 'features' => array(), 'errors' => array(), 'more' => false, 'depth_ok' => false, 'depth_n' => 0, 'src' => '', 'ok_n' => 0, 'layers' => array() );
 	$ly  = oyc_enc_id_layer_ids( $svc, min( 4, $timeout ) );
 	if ( is_wp_error( $ly ) ) {
 		$out['errors'][] = array( 'svc' => $svc, 'kind' => 'layer list', 'msg' => $ly->get_error_message() );
 		return $out;
 	}
-	$out['src'] = $ly['src'];
+	$out['src']    = $ly['src'];
+	$out['layers'] = $ly['ids'];
 	$env        = implode( ',', array( round( $lon - $dlon, 7 ), round( $lat - $dlat, 7 ), round( $lon + $dlon, 7 ), round( $lat + $dlat, 7 ) ) );   // xmin,ymin,xmax,ymax = lon,lat
 	$wanted     = oyc_enc_id_layers_wanted();
 	$urls       = array();
@@ -311,7 +329,7 @@ function oyc_enc_id() {
 			break;
 		}
 		$r              = oyc_enc_id_service( $svc, $lat, $lon, $dlat, $dlon, $left );
-		$out['tried'][] = array( 'svc' => $svc, 'ids' => $r['src'], 'features' => count( $r['features'] ), 'depth_areas' => $r['depth_n'], 'errors' => count( $r['errors'] ) );
+		$out['tried'][] = array( 'svc' => $svc, 'ids' => $r['src'], 'layers' => $r['layers'], 'features' => count( $r['features'] ), 'depth_areas' => $r['depth_n'], 'errors' => count( $r['errors'] ) );
 		$out['errors']  = array_merge( $out['errors'], $r['errors'] );
 		if ( $r['ok_n'] > 0 ) {
 			$alldn = false;
