@@ -17,11 +17,13 @@ OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'restaurants.json'
 POIS = os.path.join(os.path.dirname(__file__), '..', 'assets', 'map-pois.json')
 META_MIN = 0.5
 MAXW = 400  # metres to salt water (~5 min walk)
-BOXES = [(-73.82, 40.77, -72.25, 41.16),   # Long Island Sound
+BOXES = [(-73.82, 40.77, -72.25, 41.32),   # Long Island Sound (ymax 41.32 for Milford to Westbrook)
          (-71.65, 41.15, -70.00, 41.50),   # Block Island, Martha's Vineyard, Nantucket
          (-72.02, 41.32, -71.26, 41.52),   # Mystic, Newport
          (-72.00, 41.00, -71.85, 41.10),   # Montauk
-         (-72.30, 41.10, -72.20, 41.20)]   # Orient Point
+         (-72.30, 41.10, -72.20, 41.20),   # Orient Point
+         (-72.45, 41.20, -71.80, 41.40),   # Connecticut River to Watch Hill, Fishers Island
+         (-72.25, 40.98, -72.10, 41.10)]   # Three Mile Harbor
 TOWNS = [('Mamaroneck, NY', 40.945, -73.728, 2.2), ('Manhasset Bay (Port Washington), NY', 40.832, -73.700, 2.6), ('Glen Cove, NY', 40.860, -73.640, 2.0),
          ('Great Neck, NY', 40.800, -73.740, 3.2),
          ('Oyster Bay, NY', 40.873, -73.530, 2.0), ('City Island, Bronx', 40.849, -73.786, 1.5),
@@ -32,8 +34,19 @@ TOWNS = [('Mamaroneck, NY', 40.945, -73.728, 2.2), ('Manhasset Bay (Port Washing
          ('Block Island, RI', 41.175, -71.567, 2.6), ('Vineyard Haven, MA', 41.455, -70.600, 1.8),
          ('Oak Bluffs, MA', 41.457, -70.557, 1.5), ('Edgartown, MA', 41.389, -70.513, 1.8),
          ('Menemsha, MA', 41.354, -70.767, 1.0), ('Nantucket, MA', 41.284, -70.099, 1.8),
-         ('Mystic, CT', 41.355, -71.966, 1.6), ('Newport, RI', 41.487, -71.316, 2.2)]
-ORDER = ['City Island, Bronx', 'Mamaroneck, NY', 'Greenwich, CT', 'Stamford, CT', 'Westport, CT', 'Manhasset Bay (Port Washington), NY', 'Glen Cove, NY', 'Oyster Bay, NY', 'Cold Spring Harbor, NY', 'Northport, NY', 'Sag Harbor, NY', 'Greenport, NY', 'Shelter Island, NY', 'Orient, NY', 'Montauk, NY', 'Port Jefferson, NY', 'Mount Sinai, NY', 'Mystic, CT', 'Newport, RI', 'Block Island, RI', 'Vineyard Haven, MA', 'Oak Bluffs, MA', 'Edgartown, MA', 'Menemsha, MA', 'Nantucket, MA', 'Great Neck, NY']
+         ('Mystic, CT', 41.355, -71.966, 1.6), ('Newport, RI', 41.487, -71.316, 2.2),
+         # Brad 2026-12-31: "add them all" (more stops around the Sound)
+         ('Old Saybrook, CT', 41.283, -72.350, 2.0), ('Essex, CT', 41.352, -72.389, 1.8), ('Old Lyme, CT', 41.300, -72.325, 1.6),
+         ('Norwalk, CT', 41.098, -73.415, 2.5), ('Southport, CT', 41.128, -73.285, 1.5), ('Milford, CT', 41.215, -73.055, 2.0),
+         ('New Haven, CT', 41.290, -72.915, 2.0), ('Branford & Stony Creek, CT', 41.262, -72.815, 1.5), ('Branford & Stony Creek, CT', 41.266, -72.756, 1.2),
+         ('Guilford, CT', 41.270, -72.680, 1.8), ('Clinton & Westbrook, CT', 41.270, -72.525, 1.5), ('Clinton & Westbrook, CT', 41.272, -72.445, 2.0),
+         ('Niantic, CT', 41.318, -72.193, 1.8), ('New London & Groton, CT', 41.352, -72.090, 2.0), ('Noank, CT', 41.326, -71.988, 1.2),
+         ('Stonington, CT', 41.336, -71.906, 1.5), ('Watch Hill, RI', 41.310, -71.857, 1.5), ('Fishers Island, NY', 41.255, -72.030, 2.0),
+         ('Huntington & Centerport, NY', 40.893, -73.418, 1.8), ('Huntington & Centerport, NY', 40.892, -73.375, 1.4), ('Sea Cliff, NY', 40.845, -73.655, 1.2),
+         ('Bayville, NY', 40.910, -73.562, 2.0), ('Stony Brook & Setauket, NY', 40.915, -73.145, 1.5), ('Stony Brook & Setauket, NY', 40.945, -73.110, 1.3),
+         ('Mattituck, NY', 41.010, -72.560, 1.5), ('Southold, NY', 41.060, -72.422, 2.0), ('Three Mile Harbor, NY', 41.030, -72.185, 2.0),
+         ('Larchmont, NY', 40.920, -73.752, 1.8), ('New Rochelle, NY', 40.895, -73.780, 2.0), ('Rye, NY', 40.965, -73.680, 2.0), ('Port Chester, NY', 41.000, -73.665, 1.5)]
+ORDER = ['City Island, Bronx', 'New Rochelle, NY', 'Larchmont, NY', 'Mamaroneck, NY', 'Rye, NY', 'Port Chester, NY', 'Greenwich, CT', 'Stamford, CT', 'Norwalk, CT', 'Westport, CT', 'Southport, CT', 'Milford, CT', 'New Haven, CT', 'Branford & Stony Creek, CT', 'Guilford, CT', 'Clinton & Westbrook, CT', 'Old Saybrook, CT', 'Essex, CT', 'Old Lyme, CT', 'Niantic, CT', 'New London & Groton, CT', 'Noank, CT', 'Manhasset Bay (Port Washington), NY', 'Sea Cliff, NY', 'Glen Cove, NY', 'Bayville, NY', 'Oyster Bay, NY', 'Cold Spring Harbor, NY', 'Huntington & Centerport, NY', 'Northport, NY', 'Stony Brook & Setauket, NY', 'Port Jefferson, NY', 'Mount Sinai, NY', 'Mattituck, NY', 'Southold, NY', 'Greenport, NY', 'Shelter Island, NY', 'Orient, NY', 'Sag Harbor, NY', 'Three Mile Harbor, NY', 'Montauk, NY', 'Fishers Island, NY', 'Mystic, CT', 'Stonington, CT', 'Watch Hill, RI', 'Newport, RI', 'Block Island, RI', 'Vineyard Haven, MA', 'Oak Bluffs, MA', 'Edgartown, MA', 'Menemsha, MA', 'Nantucket, MA', 'Great Neck, NY']
 CATS = {'restaurant', 'casual_eatery', 'bar', 'brewery', 'pub', 'cafe', 'coffee_shop', 'deli', 'sandwich_shop'}  # Brad 2026-12-31: keep cafes and delis
 PASTRY = {'bakery', 'patisserie_cake_shop', 'donut_shop', 'coffee_roastery', 'coffee_shop'}  # Brad 2026-12-31: add pastry and coffee shops
 TREATS = {'ice_cream_shop', 'dessert_shop', 'frozen_yogurt_shop', 'gelato', 'shaved_ice_shop', 'juice_bar',
