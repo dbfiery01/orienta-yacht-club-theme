@@ -12,6 +12,9 @@ shows depths below low water, so MSL_ABOVE_LOW is taken off (NOAA tide station
 import numpy as np
 
 BOX = (32.15, -65.06, 32.55, -64.51)      # the DEM's extent (S, W, N, E)
+# Harrington Sound (~20 m deep) has no survey in the DEM: land heights inside
+# with a false shallow ramp at its edges, so it's left as plain water
+NO_SURVEY = [(32.317, -64.745, 32.344, -64.702)]
 MSL_ABOVE_LOW = 0.407                     # m, MSL 1.446 - MLLW 1.039 at NOAA station 2695540 (datums accepted 2021)
 
 
@@ -36,6 +39,8 @@ def load(path):
     z[(z < -9e4) | ~np.isfinite(z) | (np.abs(z) < 0.02)] = np.nan
     if lat[0] > lat[-1]:
         lat, z = lat[::-1], z[::-1]
+    for s_, w_, n_, e_ in NO_SURVEY:
+        z[np.ix_((lat >= s_) & (lat <= n_), (lon >= w_) & (lon <= e_))] = np.nan
     return lat, lon, (-z - MSL_ABOVE_LOW).astype(np.float32)
 
 

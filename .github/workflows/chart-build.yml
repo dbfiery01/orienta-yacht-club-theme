@@ -66,6 +66,7 @@ jobs:
       - name: Bermuda 1 arc-second coastal DEM (NOAA NCEI, tools/bda_dem.py)
         run: |
           for u in https://www.ngdc.noaa.gov/thredds/fileServer/regional/bermuda_1_msl_2013.nc \
+                   https://www.ngdc.noaa.gov/thredds/fileServer/regional/bermuda_1_msl_2013.nc \
                    'https://upwell.pfeg.noaa.gov/erddap/griddap/noaa_ngdc_9cfa_244d_0065.nc?Band1%5B(32.17):1:(32.55)%5D%5B(-65.06):1:(-64.51)%5D'; do
             code=$(curl -sSL --retry 2 -m 900 -o /tmp/bda.nc -w '%{http_code}' "$u" || true)
             echo "Bermuda DEM $u HTTP $code $(stat -c %s /tmp/bda.nc 2>/dev/null) bytes" | tee -a /tmp/build.log
