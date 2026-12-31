@@ -788,6 +788,11 @@ function oyc_wind_map_html( $embed = false ) {
 	#oycwm .idsheet{top:auto;bottom:0;left:0;right:0;width:auto;max-height:62%;border-radius:14px 14px 0 0}
 	#oycwm .card:not(.hasburger) .mapgrid.lyr-open .idsheet{right:0}
 	#oycwm .id-body{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+	/* before the first tap: a slim note at the top, so the chart stays free to tap */
+	#oycwm .idsheet.hint{top:8px;bottom:auto;left:56px;right:8px;border-radius:10px;max-height:none}
+	#oycwm .idsheet.hint .id-set,#oycwm .idsheet.hint .id-foot,#oycwm .idsheet.hint .id-hd{display:none}
+	#oycwm .idsheet.hint .id-body{padding:6px 8px}
+	#oycwm .idsheet.hint .id-msg{padding:4px 6px;font-size:.7rem;background:none}
 }
 #oycwm .pc-route{font-weight:700;color:#fff;font-size:.8rem}
 #oycwm .pc-route small{display:block;font-weight:500;color:#9fc3da;font-size:.68rem;margin-top:1px}
@@ -2985,7 +2990,7 @@ var IDN=(function(){
 			h+='<div class="id-list">';items.forEach(function(it,i){h+=item(it,i);});h+='</div>';}
 		if(st!=='hint'&&S.tap)h+='<div class="id-tap">Tap: '+esc(E.fmtLatLon(S.tap.lat,S.tap.lon))+'</div>';
 		h+=settings()+foot()+'</div>';
-		sh.innerHTML=h;sh.classList.add('on');}
+		sh.innerHTML=h;sh.classList.add('on');sh.classList.toggle('hint',st==='hint');}
 	function drawTap(){S.layer.clearLayers();if(!S.tap)return;var t=S.tap,tol=E.toleranceDeg(t.lat,t.z,20);
 		L.rectangle([[t.lat-tol.dLat,t.lon-tol.dLon],[t.lat+tol.dLat,t.lon+tol.dLon]],{color:'#d4a851',weight:1,dashArray:'3 3',fill:false,interactive:false}).addTo(S.layer);
 		L.circleMarker([t.lat,t.lon],{radius:3,color:'#0b2a4a',weight:2,fillColor:'#d4a851',fillOpacity:1,interactive:false}).addTo(S.layer);}
@@ -2996,6 +3001,8 @@ var IDN=(function(){
 	function tap(ll){
 		var lat=ll.lat,lon=((ll.lng+540)%360)-180,z=map.getZoom(),my=++S.seq;
 		S.tap={lat:lat,lon:lon,z:z};S.sum=null;S.resp=null;S.sel=0;S.busy=true;drawTap();render();
+		if(window.innerWidth<=760){var cp=map.latLngToContainerPoint([lat,ll.lng]),h=map.getSize().y;   /* phone: keep the spot above the bottom sheet */
+			if(cp.y>h*0.32)map.panBy([0,cp.y-h*0.25],{animate:true});}
 		idr.identify(lat,lon,z,20).then(function(r){if(my!==S.seq)return;S.busy=false;S.resp=r;S.sum=E.summarize(r,S.tap,opt());render();hl();},
 			function(e){if(my!==S.seq||(e&&e.kind==='aborted'))return;S.busy=false;S.resp=null;
 				S.sum={state:'error',items:[],message:(e&&e.kind==='timeout'?'NOAA\u2019s chart data took longer than 8 s to answer':'Could not get chart objects ('+((e&&e.message)||'error')+')')+'. Nothing is known about hazards here.'};render();});}
@@ -3012,6 +3019,19 @@ var IDN=(function(){
 	/* the Layers draft changed: re-flag */
 	var di=document.getElementById('boatDraft');if(di)di.addEventListener('change',function(){if(S.on)setTimeout(resum,0);});
 	sh.addEventListener('keydown',function(e){if(e.key==='Escape')setOn(false);});
+	/* While Identify is on, a tap on a marker or shape on the chart (a waypoint, a
+	   Notices ⚠, a POI) identifies too, instead of opening that item: Brad's
+	   staging test found G "5" under a Notices marker. Popups and the map's own
+	   buttons still work. A drag (moved > 6 px) is not a tap. */
+	var mc=map.getContainer(),down=null;
+	mc.addEventListener('pointerdown',function(e){down=[e.clientX,e.clientY];},true);
+	mc.addEventListener('click',function(e){
+		if(!S.on||e.target===mc)return;   /* bare map: map.on('click') below handles it */
+		if(e.target.closest&&e.target.closest('.leaflet-popup-pane,.leaflet-control-container,.leaflet-popup'))return;
+		if(down&&Math.abs(e.clientX-down[0])+Math.abs(e.clientY-down[1])>6)return;
+		e.preventDefault();e.stopPropagation();
+		tap(map.mouseEventToLatLng(e));
+	},true);
 	L.DomEvent.disableClickPropagation(sh);L.DomEvent.disableScrollPropagation(sh);
 	return {on:function(){return S.on;},tap:tap,mode:function(m){var ok=(m==='wind'||m==='radar');fab.classList.toggle('offmode',!ok);if(!ok&&S.on)setOn(false);}};
 })();
