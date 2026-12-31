@@ -26,8 +26,12 @@ tile wholly inside the area as plain white.
 
 Beyond NOAA's charts (towards and around Bermuda) the water, shallows and a
 few contours come from the ETOPO 2022 world relief grid (tools/etopo.py).
+Around Bermuda they come instead from NOAA NCEI's Bermuda 1 arc-second coastal
+DEM (~30 m points, tools/bda_dem.py), reduced to MLLW: white / light blue under
+5 ft / green-grey above low water, and contours at 6, 12, 18, 30, 60 ft and
+100 fathoms (Brad 2026-12-31).
 
-Usage:  python3 tools/build-chartbg.py <folder of ENC cells> [etopo.nc]
+Usage:  python3 tools/build-chartbg.py <folder of ENC cells> [etopo.nc] [bermuda_1_msl_2013.nc]
 Needs:  pip install pyogrio shapely pillow numpy scipy contourpy
 """
 import glob
@@ -47,6 +51,7 @@ from etopo import sample as ET_sample  # noqa: E402
 
 S, W, N, E = OUTER                                  # chart_area.py; SND_RECTS in inc/wind-map.php
 ETOPO_CONTOURS = (18.3, 183, 914, 1829, 3658)       # m: 10, 100, 500, 1000, 2000 fathoms
+DEM_CONTOURS_FT = (6, 12, 18, 30, 60, 600)          # Bermuda DEM contours (600 ft = 100 fathoms)
 ZOOMS = (9, 10, 11, 12)
 TS = 512
 SHALLOW_M = 1.524                                   # 5 ft, OYC_ENC_CHART_FT
@@ -160,6 +165,22 @@ def etopo_layers(path):
     return grid, cont
 
 
+def dem_layers(path):
+    """Bermuda DEM grid + contour lines (lon/lat), depth below MLLW in m"""
+    import bda_dem as BD
+    import contourpy
+    from scipy.ndimage import median_filter
+    grid = BD.load(path)
+    lat, lon, d = grid
+    dz = np.where(np.isfinite(d), d, -50.0)                 # no data: land, for the lines
+    dz = median_filter(dz, size=3)                          # fewer one-cell wiggles in the lines
+    gen = contourpy.contour_generator(lon, lat, dz, line_type='Separate')
+    cont = []
+    for ft in DEM_CONTOURS_FT:
+        cont += [ln for ln in gen.lines(ft * 0.3048) if len(ln) >= 4]
+    return grid, cont
+
+
 def tile_home(z, x, y):
     """tile touches Long Island Sound to Cape Cod (RECTS[0]): its all-white tiles
     are kept, since the server warms NOAA's zoom-13 tiles under every file there
@@ -214,7 +235,17 @@ def block_px(z, bx, by, B):
     return ys, xs
 
 
-def render(cells, z, cover=None, etopo=None):
+TEST_BOX = [float(v) for v in os.environ.get('CHARTBG_BOX', '').split(',') if v]   # S,W,N,E: test runs only
+
+
+def in_test_box(z, x, y):
+    if not TEST_BOX:
+        return True
+    s, w, n, e = tile_bounds(z, x, y)
+    return s <= TEST_BOX[2] and n >= TEST_BOX[0] and w <= TEST_BOX[3] and e >= TEST_BOX[1]
+
+
+def render(cells, z, cover=None, etopo=None, dem=None):
     """Draw zoom z in blocks of tiles (the whole area at zoom 12 is billions of px)."""
     x0, y0 = gpx(W, N, z)
     x1, y1 = gpx(E, S, z)
@@ -225,7 +256,7 @@ def render(cells, z, cover=None, etopo=None):
     for bx in range(tx0, tx1 + 1, B):
         for by in range(ty0, ty1 + 1, B):
             tiles = [(tx, ty) for tx in range(bx, min(bx + B, tx1 + 1)) for ty in range(by, min(by + B, ty1 + 1))
-                     if tile_touches(z, tx, ty)]
+                     if tile_touches(z, tx, ty) and in_test_box(z, tx, ty)]
             if not tiles:
                 continue
             bs, bw, _, _ = tile_bounds(z, bx, by + B - 1)
@@ -281,7 +312,44 @@ def render(cells, z, cover=None, etopo=None):
                 img = Image.fromarray(arr, 'P')
                 img.putpalette(PAL + [0] * (768 - len(PAL)))
                 d = ImageDraw.Draw(img)
-            if etopo is not None and BDA[0]:
+            if dem is not None:               # Bermuda: NOAA's 30 m DEM in place of ETOPO
+                import bda_dem as BD
+                dd = BD.sample(dem[0], lats, lons)
+                m = np.isfinite(dd)
+                if m.any():
+                    arr = np.array(img)
+                    arr[m] = np.where(dd[m] < 0, DRY, np.where(dd[m] < SHALLOW_M, SHAL, DEEP))
+                    img = Image.fromarray(arr, 'P')
+                    img.putpalette(PAL + [0] * (768 - len(PAL)))
+                    d = ImageDraw.Draw(img)
+                    for ln in dem[1]:
+                        bb = (ln[:, 0].min(), ln[:, 1].min(), ln[:, 0].max(), ln[:, 1].max())
+                        if near(bb):
+                            d.line(pts(ln), fill=CONT, width=1)
+            if dem is not None and BDA[0]:        # land cut out; sounds inside it keep the DEM's depths
+                mk = Image.new('1', img.size, 0)
+                md = ImageDraw.Draw(mk)
+                hit = False
+                for p in BDA[0]:
+                    if near(p.bounds):
+                        ep = pts(p.exterior.coords)
+                        if len(ep) >= 3:
+                            md.polygon(ep, fill=1)
+                            hit = True
+                        for h in p.interiors:
+                            hp = pts(h.coords)
+                            if len(hp) >= 3:
+                                md.polygon(hp, fill=0)
+                if hit:
+                    arr = np.array(img)
+                    arr[np.array(mk, bool)] = T
+                    img = Image.fromarray(arr, 'P')
+                    img.putpalette(PAL + [0] * (768 - len(PAL)))
+                    d = ImageDraw.Draw(img)
+                for p in BDA[1]:                       # outer reef line: dotted dark line
+                    if near(p.bounds):
+                        dashed(d, pts(p.exterior.coords), 5, 4, HAZ, 2 if z >= 11 else 1)
+            elif etopo is not None and BDA[0]:
                 for p in BDA[0]:
                     if near(p.bounds):
                         ep = pts(p.exterior.coords)
@@ -367,7 +435,7 @@ def read_cover(src):
 BDA = [[], []]
 
 
-def main(src, etopo_path=None):
+def main(src, etopo_path=None, dem_path=None):
     cells = read(src)
     print(len(cells), 'cells with depth areas / contours / hazards')
     cover, et = None, None
@@ -376,14 +444,18 @@ def main(src, etopo_path=None):
         et = etopo_layers(etopo_path)
         cover = read_cover(src)
         print('ETOPO', et[0][2].shape, len(et[1]), 'contour lines;', len(cover), 'cover polygons')
+    dem = None
+    if dem_path:
+        dem = dem_layers(dem_path)
+        print('Bermuda DEM', dem[0][2].shape, len(dem[1]), 'contour lines')
     if os.path.isdir(OUT):
         shutil.rmtree(OUT)
     zs = [int(v) for v in os.environ.get('CHARTBG_ZOOMS', '').split(',') if v] or ZOOMS   # for test runs
     for z in zs:
-        print('zoom', z, render(cells, z, cover, et), 'tiles', flush=True)
+        print('zoom', z, render(cells, z, cover, et, dem), 'tiles', flush=True)
 
 
 if __name__ == '__main__':
-    if len(sys.argv) not in (2, 3):
+    if len(sys.argv) not in (2, 3, 4):
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2] if len(sys.argv) == 3 else None)
+    main(sys.argv[1], sys.argv[2] if len(sys.argv) >= 3 else None, sys.argv[3] if len(sys.argv) == 4 else None)

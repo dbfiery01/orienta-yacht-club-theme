@@ -1,6 +1,7 @@
-# One-off probe: where NOAA's Bermuda coastal DEM can be fetched, its datum,
-# and how many OpenSeaMap seamarks Bermuda has (hosts blocked from sandboxes).
-name: Bermuda data probe
+# Test run for the Bermuda part of the chart build only (NOAA's Bermuda DEM +
+# ETOPO, no ENC cells): writes the Bermuda tiles and soundings to tools/bda/test
+# for a preview. Hosts are blocked from sandboxes, so it runs here.
+name: Bermuda chart test
 on:
   push:
     branches: ['claude/**']
@@ -8,35 +9,45 @@ on:
 permissions:
   contents: write
 jobs:
-  probe:
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - name: Probe
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pyogrio geopandas shapely pillow numpy scipy contourpy netCDF4
+      - name: Bermuda test build
         run: |
+          set -o pipefail
+          L=tools/bda/test.log; : > $L
           UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
-          L=tools/bda/probe.log; : > $L
-          g() { echo "=== $1" >> $L; curl -sSL -A "$UA" -m 120 "$1" -o /tmp/p.out -w 'HTTP %{http_code} %{size_download} bytes %{content_type}\n' >> $L 2>&1 || echo "curl failed" >> $L; head -c ${2:-3000} /tmp/p.out | tr -cd '[:print:]\n\t' >> $L; echo >> $L; }
-          g 'https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/2695540/datums.json?units=metric' 4000
-          g 'https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/2695540.json' 800
-          echo "=== overpass POST" >> $L
-          curl -sS -m 120 -H 'User-Agent: oyc-chart-build/1.0' --data-urlencode 'data=[out:csv("seamark:type",name;false)][timeout:60];(node["seamark:type"](32.15,-65.0,32.55,-64.55);way["seamark:type"](32.15,-65.0,32.55,-64.55););out;' https://overpass-api.de/api/interpreter -o /tmp/sm.csv -w 'HTTP %{http_code}\n' >> $L 2>&1
-          echo "seamark types:" >> $L; cut -f1 /tmp/sm.csv | sort | uniq -c | sort -rn >> $L
-          echo "sample names:" >> $L; grep -iE 'buoy|beacon|light' /tmp/sm.csv | head -40 >> $L
-          echo "=== bermuda_1_msl_2013.nc" >> $L
-          curl -sSL -m 600 https://www.ngdc.noaa.gov/thredds/fileServer/regional/bermuda_1_msl_2013.nc -o /tmp/b1.nc -w 'HTTP %{http_code} %{size_download}\n' >> $L 2>&1
-          pip -q install scipy numpy netCDF4
-          python3 - >> $L 2>&1 <<'PY'
-          import numpy as np
-          try:
-              from scipy.io import netcdf_file; f = netcdf_file('/tmp/b1.nc', 'r', mmap=False)
-          except Exception as e:
-              print('scipy', e); import netCDF4; f = netCDF4.Dataset('/tmp/b1.nc')
-          print({k: getattr(v, 'shape', None) for k, v in f.variables.items()})
-          v = f.variables; zk = [k for k in v if k not in ('lat', 'lon', 'latitude', 'longitude', 'x', 'y', 'crs')][0]
-          z = np.array(v[zk][:], dtype=float); z[z < -9e4] = np.nan
-          print('var', zk, z.shape, np.nanmin(z), np.nanmax(z), 'water<-0.5m', int((z < -0.5).sum()), 'under 2m', int(((z < 0) & (z > -2)).sum()))
+          curl -sSL -A "$UA" -m 600 -o /tmp/bda.nc https://www.ngdc.noaa.gov/thredds/fileServer/regional/bermuda_1_msl_2013.nc
+          curl -sSL -A "$UA" -m 600 -o /tmp/etopo.nc 'https://coastwatch.pfeg.noaa.gov/erddap/griddap/ETOPO_2022_v1_15s.nc?z%5B(31.4):2:(33.2)%5D%5B(-66.0):2:(-63.6)%5D'
+          mkdir -p /tmp/enc
+          python3 tools/build-soundings.py /tmp/enc /tmp/etopo.nc /tmp/bda.nc 2>&1 | tail -20 | tee -a $L
+          CHARTBG_BOX=32.1,-65.1,32.6,-64.45 python3 tools/build-chartbg.py /tmp/enc /tmp/etopo.nc /tmp/bda.nc 2>&1 | tail -20 | tee -a $L
+          rm -rf tools/bda/test; mkdir -p tools/bda/test
+          cp -r assets/chartbg tools/bda/test/chartbg
+          python3 - <<'PY' | tee -a $L
+          import json, glob, os, shutil, math
+          def tile(lat, lon, z):
+              n = 2 ** z; s = math.sin(math.radians(lat))
+              return int((lon + 180) / 360 * n), int((0.5 - math.log((1 + s) / (1 - s)) / (4 * math.pi)) * n)
+          os.makedirs('tools/bda/test/snd', exist_ok=True)
+          for z in (11, 12, 13):
+              x0, y0 = tile(32.6, -65.1, z - 2); x1, y1 = tile(32.1, -64.45, z - 2)
+              for x in range(x0, x1 + 1):
+                  for y in range(y0, y1 + 1):
+                      f = 'assets/soundings/z%d/%d_%d.json' % (z, x, y)
+                      if os.path.exists(f): shutil.copy(f, 'tools/bda/test/snd/z%d_%d_%d.json' % (z, x, y))
+          print(json.load(open('assets/soundings/meta.json'))['counts'])
           PY
+          git checkout -- assets 2>/dev/null; git clean -fdq assets
+      - name: Commit
+        if: always()
+        run: |
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add $L; git commit -qm 'Bermuda data probe log'; git pull -q --rebase origin "$GITHUB_REF_NAME"; git push -q origin "HEAD:$GITHUB_REF_NAME"
+          git add tools/bda; git commit -qm 'Bermuda chart test output' || exit 0
+          git pull -q --rebase origin "$GITHUB_REF_NAME"; git push -q origin "HEAD:$GITHUB_REF_NAME"
