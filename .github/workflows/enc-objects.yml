@@ -19,7 +19,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,22 +32,8 @@ jobs:
       - name: Install GDAL reader
         run: pip install pyogrio geopandas shapely
 
-      - name: Download NOAA ENC files (CT, NY, RI, MA)
-        run: |
-          mkdir -p /tmp/enc && cd /tmp/enc
-          for st in CT NY RI MA; do
-            ok=0
-            for i in 1 2 3; do
-              if curl -fsSL --retry 2 -o ${st}.zip "https://charts.noaa.gov/ENCs/${st}_ENCs.zip"; then ok=1; break; fi
-              sleep 20
-            done
-            if [ $ok = 0 ]; then
-              echo "charts.noaa.gov failed for $st; using the website's copy"
-              curl -fsSL -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' \
-                -o ${st}.zip "https://www.orientayachtclub.com/wp-content/uploads/oyc-enc-src/${st}_ENCs.zip"
-            fi
-            unzip -qo ${st}.zip -d src
-          done
+      - name: Download NOAA ENC cells for the own-chart area (tools/chart_area.py)
+        run: tools/fetch-enc.sh /tmp/enc
 
       - name: Build
         run: python3 tools/build-enc-objects.py /tmp/enc/src /tmp/out
