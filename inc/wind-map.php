@@ -1840,9 +1840,11 @@ if(ENC_CV&&ENC_CEP){
 			Promise.all(keys.map(function(k){return encImg(encCached(k,c));})).then(function(r){
 				var g=cv.getContext('2d');
 				keys.forEach(function(k,i){if(!r[i]&&ENC_CACHE)encWarm(encAjax(k,c));});
-				if(!r[0]){   /* main chart not cached yet: show it from NOAA as it is */
+				if(!r[0]||r.slice(1).some(function(im){return !im;})){   /* main or fill chart not cached yet: show it from NOAA, with the fill charts (harbour, cx) drawn over it,
+				                so detail shows on a first view too instead of NOAA's flat blue (Fishers Island Sound, 2026-12-31) */
 					if(!sp.main){done(null,cv);return;}
-					return encImg(encWmsUrl(sp.main,c)).then(function(im){if(im)g.drawImage(im,0,0,px,px);done(null,cv);});
+					return Promise.all([sp.main].concat(sp.fills).map(function(k){return encImg(encWmsUrl(k,c));})).then(function(ims){
+						ims.forEach(function(im){if(im)g.drawImage(im,0,0,px,px);});done(null,cv);});
 				}
 				var rd=function(im){var t=document.createElement('canvas');t.width=t.height=px;var tg=t.getContext('2d');tg.drawImage(im,0,0,px,px);return tg.getImageData(0,0,px,px).data;};
 				var T=rd(r[0]),F=r.slice(1).map(function(im){return im?rd(im):null;});
