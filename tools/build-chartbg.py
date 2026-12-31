@@ -28,7 +28,7 @@ Beyond NOAA's charts (towards and around Bermuda) the water, shallows and a
 few contours come from the ETOPO 2022 world relief grid (tools/etopo.py).
 Around Bermuda they come instead from NOAA NCEI's Bermuda 1 arc-second coastal
 DEM (~30 m points, tools/bda_dem.py), reduced to MLLW: white / light blue under
-5 ft / green-grey above low water, and contours at 6, 12, 18, 30, 60 ft and
+5 ft (above low water in the DEM = not surveyed, left white), and contours at 6, 12, 18, 30, 60 ft and
 100 fathoms (Brad 2026-12-31).
 
 Usage:  python3 tools/build-chartbg.py <folder of ENC cells> [etopo.nc] [bermuda_1_msl_2013.nc]
@@ -172,7 +172,7 @@ def dem_layers(path):
     from scipy.ndimage import median_filter
     grid = BD.load(path)
     lat, lon, d = grid
-    bad = ~np.isfinite(d)                                   # no data: no lines there
+    bad = ~np.isfinite(d) | (d < 0)                         # no data / above low water: no lines there
     dz = median_filter(np.where(bad, -1.0, d), size=3)      # fewer one-cell wiggles in the lines
     gen = contourpy.contour_generator(lon, lat, np.ma.array(dz, mask=bad), line_type='Separate')
     cont = []
@@ -329,7 +329,9 @@ def render(cells, z, cover=None, etopo=None, dem=None):
                 m = np.isfinite(dd)
                 if m.any():
                     arr = np.array(img)
-                    arr[m] = np.where(dd[m] < 0, DRY, np.where(dd[m] < SHALLOW_M, SHAL, DEEP))
+                    # above low water in the DEM = no survey there (Harrington Sound, ~20 m
+                    # deep, is land-height in it): white like open water, land cut out below
+                    arr[m] = np.where((dd[m] >= 0) & (dd[m] < SHALLOW_M), SHAL, DEEP)
                     img = Image.fromarray(arr, 'P')
                     img.putpalette(PAL + [0] * (768 - len(PAL)))
                     d = ImageDraw.Draw(img)

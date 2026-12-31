@@ -132,7 +132,7 @@ def main(src, etopo=None, dem=None):
             LA, LO = np.meshgrid(lat[::step], lon[::step], indexing='ij')
             D = dd[::step, ::step]
             LA, LO, D = LA.ravel(), LO.ravel(), D.ravel()
-            ok = np.isfinite(D) & (D >= 0.3048)        # 1 ft and deeper: the DEM's shore ramp gave a row of 0s
+            ok = np.isfinite(D) & (D >= 0.35)          # 1 ft and deeper: the DEM's shore ramp gave a row of 0s
             if step == 3:
                 ok &= D < 60
             if land is not None:
