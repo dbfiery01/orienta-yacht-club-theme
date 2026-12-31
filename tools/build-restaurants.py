@@ -18,7 +18,8 @@ POIS = os.path.join(os.path.dirname(__file__), '..', 'assets', 'map-pois.json')
 META_MIN = 0.5
 MAXW = 400  # metres to salt water (~5 min walk)
 BOXES = [(-73.82, 40.77, -72.25, 41.16),   # Long Island Sound
-         (-71.65, 41.15, -70.00, 41.50)]   # Block Island, Martha's Vineyard, Nantucket
+         (-71.65, 41.15, -70.00, 41.50),   # Block Island, Martha's Vineyard, Nantucket
+         (-72.02, 41.32, -71.26, 41.52)]   # Mystic, Newport
 TOWNS = [('Mamaroneck, NY', 40.945, -73.728, 2.2), ('Manhasset Bay (Port Washington), NY', 40.832, -73.700, 2.6), ('Glen Cove, NY', 40.860, -73.640, 2.0),
          ('Great Neck, NY', 40.800, -73.740, 3.2),
          ('Oyster Bay, NY', 40.873, -73.530, 2.0), ('City Island, Bronx', 40.849, -73.786, 1.5),
@@ -28,8 +29,9 @@ TOWNS = [('Mamaroneck, NY', 40.945, -73.728, 2.2), ('Manhasset Bay (Port Washing
          ('Westport, CT', 41.128, -73.362, 2.6),
          ('Block Island, RI', 41.175, -71.567, 2.6), ('Vineyard Haven, MA', 41.455, -70.600, 1.8),
          ('Oak Bluffs, MA', 41.457, -70.557, 1.5), ('Edgartown, MA', 41.389, -70.513, 1.8),
-         ('Menemsha, MA', 41.354, -70.767, 1.0), ('Nantucket, MA', 41.284, -70.099, 1.8)]
-ORDER = ['City Island, Bronx', 'Mamaroneck, NY', 'Greenwich, CT', 'Stamford, CT', 'Westport, CT', 'Manhasset Bay (Port Washington), NY', 'Glen Cove, NY', 'Oyster Bay, NY', 'Sag Harbor, NY', 'Greenport, NY', 'Port Jefferson, NY', 'Mount Sinai, NY', 'Block Island, RI', 'Vineyard Haven, MA', 'Oak Bluffs, MA', 'Edgartown, MA', 'Menemsha, MA', 'Nantucket, MA', 'Great Neck, NY']
+         ('Menemsha, MA', 41.354, -70.767, 1.0), ('Nantucket, MA', 41.284, -70.099, 1.8),
+         ('Mystic, CT', 41.355, -71.966, 1.6), ('Newport, RI', 41.487, -71.316, 2.2)]
+ORDER = ['City Island, Bronx', 'Mamaroneck, NY', 'Greenwich, CT', 'Stamford, CT', 'Westport, CT', 'Manhasset Bay (Port Washington), NY', 'Glen Cove, NY', 'Oyster Bay, NY', 'Sag Harbor, NY', 'Greenport, NY', 'Port Jefferson, NY', 'Mount Sinai, NY', 'Mystic, CT', 'Newport, RI', 'Block Island, RI', 'Vineyard Haven, MA', 'Oak Bluffs, MA', 'Edgartown, MA', 'Menemsha, MA', 'Nantucket, MA', 'Great Neck, NY']
 CATS = {'restaurant', 'casual_eatery', 'bar', 'brewery', 'pub', 'cafe', 'coffee_shop', 'deli', 'sandwich_shop'}  # Brad 2026-12-31: keep cafes and delis
 PASTRY = {'bakery', 'patisserie_cake_shop', 'donut_shop', 'coffee_roastery', 'coffee_shop'}  # Brad 2026-12-31: add pastry and coffee shops
 TREATS = {'ice_cream_shop', 'dessert_shop', 'frozen_yogurt_shop', 'gelato', 'shaved_ice_shop', 'juice_bar',
@@ -39,7 +41,7 @@ DROPH = {'food_truck', 'grocery_store'}
 CHAINS = set()  # Brad 2026-12-31 wants chains like Dunkin' too
 BAD = re.compile(r'\b(llc|inc|corp|corporation|hospitality|management|catering|caterers|events?|holdings|group|quickserve|express)\b', re.I)
 # hand-checked bad rows (misplaced geocodes, duplicates of a sister listing)
-DROP = {'Bemelmans Bar, The Carlyle', 'Ferry Boat Island', 'Martha S Vineyard', 'Fish Port, General Santos City,Philippines', 'Edgartown Yacht Club', 'Edgartown Reading Room', 'Kaitlin Miller', 'The Black Dog Water St. Bakery', 'The Cove Restaurant & Oyster Bar', 'Sea Cliff Boardwalk', 'Bimbo Bakeries', 'Prime', 'The Marinas at Harbor Point', 'Food By Flik', 'Harbor H Dr Restaurant', 'Rascal Flatts', 'Smithtown Bistro & Pub', "Sammy's Fish Box", 'Seafood Kingz 2'}
+DROP = {'Bemelmans Bar, The Carlyle', 'John Philippides, Real Estate Agent', "Santa's Sleigh Station", 'Irish American Club', 'Ferry Boat Island', 'Martha S Vineyard', 'Fish Port, General Santos City,Philippines', 'Edgartown Yacht Club', 'Edgartown Reading Room', 'Kaitlin Miller', 'The Black Dog Water St. Bakery', 'The Cove Restaurant & Oyster Bar', 'Sea Cliff Boardwalk', 'Bimbo Bakeries', 'Prime', 'The Marinas at Harbor Point', 'Food By Flik', 'Harbor H Dr Restaurant', 'Rascal Flatts', 'Smithtown Bistro & Pub', "Sammy's Fish Box", 'Seafood Kingz 2'}
 
 # Sub-types for the layer's switches (key -> cuisines from the Overture taxonomy leaf)
 TYPES = [('seafood', ['seafood', 'fish and chips']),
@@ -80,7 +82,7 @@ def main():
     water = fetch('theme=base/type=water', ['subtype', 'class', 'geometry', 'is_salt'])
     salt = []
     for r in water:
-        if r['subtype'] == 'ocean' or r['is_salt'] or r['class'] in ('tidal_channel', 'lagoon'):
+        if r['subtype'] == 'ocean' or r['is_salt'] or r['class'] in ('tidal_channel', 'lagoon') or r['subtype'] == 'river':  # tidal rivers: Mystic, Saugatuck
             g = shapely.wkb.loads(r['geometry'])
             if g.geom_type in ('Polygon', 'MultiPolygon'): salt.append(proj(g))
     tree = STRtree(salt)
