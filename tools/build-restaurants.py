@@ -15,6 +15,7 @@ from shapely.strtree import STRtree
 RELEASE = sys.argv[1] if len(sys.argv) > 1 else '2026-12-16.0'
 OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'restaurants.json')
 POIS = os.path.join(os.path.dirname(__file__), '..', 'assets', 'map-pois.json')
+META_MIN = 0.5
 MAXW = 400  # metres to salt water (~5 min walk)
 BOX = (-73.82, 40.77, -72.25, 41.12)
 TOWNS = [('Mamaroneck, NY', 40.945, -73.728, 2.2), ('Great Neck, NY', 40.800, -73.740, 3.2),
@@ -79,7 +80,10 @@ def main():
         if (p['basic_category'] not in CATS and not (set(hier) & PASTRY)) or (p['operating_status'] or 'open') != 'open': continue
         if (p['confidence'] or 0) < 0.9: continue
         src = {s['dataset'] for s in p['sources'] or []}
-        if not ({'meta', 'Overture-signals'} & src): continue
+        # Brad 2026-12-31: no permanently closed places. Foursquare/BrightQuery-only rows and rows whose
+        # Meta page is weak are often closed (e.g. Costa De Espana, Port Jefferson), so require a Meta
+        # source that Meta itself rates >= 0.5.
+        if max([s.get('confidence') or 0 for s in p['sources'] or [] if s['dataset'] == 'meta'] or [0]) < META_MIN: continue
         name = (p['names'] or {}).get('primary')
         brand = ((p['brand'] or {}).get('names') or {}).get('primary') if p['brand'] else None
         if not name or BAD.search(name) or name in DROP or name in CHAINS or brand in CHAINS: continue
