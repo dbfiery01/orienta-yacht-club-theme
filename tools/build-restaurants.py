@@ -24,13 +24,14 @@ TOWNS = [('Mamaroneck, NY', 40.945, -73.728, 2.2), ('Great Neck, NY', 40.800, -7
          ('Mount Sinai, NY', 40.957, -73.030, 2.0), ('Stamford, CT', 41.040, -73.535, 2.3)]
 ORDER = ['City Island, Bronx', 'Mamaroneck, NY', 'Greenwich, CT', 'Stamford, CT', 'Oyster Bay, NY', 'Sag Harbor, NY', 'Greenport, NY', 'Port Jefferson, NY', 'Mount Sinai, NY', 'Great Neck, NY']
 CATS = {'restaurant', 'casual_eatery', 'bar', 'brewery', 'pub', 'cafe', 'coffee_shop', 'deli', 'sandwich_shop'}  # Brad 2026-12-31: keep cafes and delis
-DROPH = {'ice_cream_shop', 'dessert_shop', 'candy_store', 'bakery', 'juice_bar', 'smoothie_juice_bar',
-         'donut_shop', 'frozen_yogurt_shop', 'food_truck', 'coffee_roastery',
+PASTRY = {'bakery', 'patisserie_cake_shop', 'donut_shop', 'coffee_roastery', 'coffee_shop'}  # Brad 2026-12-31: add pastry and coffee shops
+DROPH = {'ice_cream_shop', 'dessert_shop', 'candy_store', 'juice_bar', 'smoothie_juice_bar',
+         'frozen_yogurt_shop', 'food_truck',
          'chocolatier', 'gelato', 'shaved_ice_shop', 'grocery_store', 'bubble_tea_shop'}
 CHAINS = {"Dunkin'", 'Subway', 'Baskin-Robbins', 'Carvel Ice Cream', 'IHOP', 'Starbucks', "McDonald's"}
 BAD = re.compile(r'\b(llc|inc|corp|corporation|hospitality|management|catering|caterers|events?|holdings|group|quickserve|express)\b', re.I)
 # hand-checked bad rows (misplaced geocodes, duplicates of a sister listing)
-DROP = {'Bemelmans Bar, The Carlyle', 'Prime', 'The Marinas at Harbor Point', 'Food By Flik', 'Harbor H Dr Restaurant', 'Rascal Flatts', 'Smithtown Bistro & Pub', "Sammy's Fish Box", 'Seafood Kingz 2'}
+DROP = {'Bemelmans Bar, The Carlyle', 'Bimbo Bakeries', 'Prime', 'The Marinas at Harbor Point', 'Food By Flik', 'Harbor H Dr Restaurant', 'Rascal Flatts', 'Smithtown Bistro & Pub', "Sammy's Fish Box", 'Seafood Kingz 2'}
 
 LAT0 = 40.95; KX = 111320 * math.cos(math.radians(LAT0)); KY = 110540
 def xy(lng, lat): return ((lng + 73.0) * KX, (lat - LAT0) * KY)
@@ -57,15 +58,15 @@ def main():
                                                'phones', 'addresses', 'operating_status', 'sources', 'bbox', 'brand'])
     keep = []
     for p in places:
-        if p['basic_category'] not in CATS or (p['operating_status'] or 'open') != 'open': continue
+        hier = (p['taxonomy'] or {}).get('hierarchy') or []
+        if (p['basic_category'] not in CATS and not (set(hier) & PASTRY)) or (p['operating_status'] or 'open') != 'open': continue
         if (p['confidence'] or 0) < 0.9: continue
         src = {s['dataset'] for s in p['sources'] or []}
         if not ({'meta', 'Overture-signals'} & src): continue
         name = (p['names'] or {}).get('primary')
         brand = ((p['brand'] or {}).get('names') or {}).get('primary') if p['brand'] else None
         if not name or BAD.search(name) or name in DROP or name in CHAINS or brand in CHAINS: continue
-        hier = (p['taxonomy'] or {}).get('hierarchy') or []
-        if set(hier) & DROPH: continue
+        if set(hier) & DROPH and not set(hier) & PASTRY: continue
         b = p['bbox']; lat = (b['ymin'] + b['ymax']) / 2; lng = (b['xmin'] + b['xmax']) / 2
         town = next((n for n, tl, tg, rk in TOWNS if math.hypot((lng - tg) * KX, (lat - tl) * KY) < rk * 1000), None)
         if not town: continue
