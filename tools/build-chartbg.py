@@ -34,7 +34,7 @@ os.environ.setdefault('OGR_S57_OPTIONS', 'SPLIT_MULTIPOINT=ON,ADD_SOUNDG_DEPTH=O
 import pyogrio  # noqa: E402
 from PIL import Image, ImageDraw  # noqa: E402
 
-S, W, N, E = 40.50, -74.10, 41.45, -71.40          # must match SND_BOX in inc/wind-map.php
+S, W, N, E = 40.50, -74.10, 42.10, -69.90          # must match SND_BOX in inc/wind-map.php (LIS to Cape Cod, 2026-12-31)
 ZOOMS = (9, 10, 11, 12)
 TS = 512
 SHALLOW_M = 1.524                                   # 5 ft, OYC_ENC_CHART_FT

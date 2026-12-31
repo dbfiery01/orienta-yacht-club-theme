@@ -26,7 +26,7 @@ import warnings
 warnings.filterwarnings('ignore')
 import pyogrio
 
-S, W, N, E = 40.50, -74.10, 41.45, -71.40          # Long Island Sound and approaches
+S, W, N, E = 40.50, -74.10, 42.10, -69.90          # Long Island Sound to Cape Cod and the islands (2026-12-31)
 GRID = {9: 24, 10: 28, 11: 32, 12: 36}             # px between soundings at each zoom
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'soundings')
 
@@ -117,7 +117,7 @@ def main(src):
     dump(os.path.join(OUT, 'meta.json'), {
         'built': time.strftime('%Y-%m-%d'), 'bbox': [S, W, N, E], 'grid_px': GRID,
         'counts': counts, 'cells': cells,
-        'source': 'NOAA ENC (charts.noaa.gov/ENCs) CT, NY, RI state files. Not for navigation.'})
+        'source': 'NOAA ENC (charts.noaa.gov/ENCs) CT, NY, RI, MA state files. Not for navigation.'})
     print(counts)
 
 
