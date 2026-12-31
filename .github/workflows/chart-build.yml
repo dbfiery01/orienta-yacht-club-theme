@@ -74,6 +74,18 @@ jobs:
           python3 tools/build-enc-objects.py /tmp/enc/src /tmp/out 2>/dev/null
           python3 -c "import json; m=json.load(open('/tmp/out/meta.json')); print('identify', m['tiles'], 'tiles', len(m['cells']), 'cells', m['bytes'], 'bytes')" | tee -a /tmp/build.log
           ls /tmp/enc/src | tr '\n' ' ' > /tmp/cells.txt
+          (cd /tmp/out && zip -qr9 /tmp/enc-objects.zip t meta.json) && ls -l /tmp/enc-objects.zip | tee -a /tmp/build.log
+          python3 - <<'PY' | tee -a /tmp/build.log
+          import glob, json, collections
+          by = collections.Counter(); n = collections.Counter()
+          for f in glob.glob('/tmp/out/t/*.json'):
+              t = json.load(open(f))
+              by['cov'] += len(json.dumps(t['cov'], separators=(',', ':')))
+              for x in t['f']:
+                  k = x['k'] + '/b' + str(x['b']); by[k] += len(json.dumps(x, separators=(',', ':'))); n[k] += 1
+          for k, v in by.most_common(14):
+              print('identify bytes', k, v, n.get(k, ''))
+          PY
 
       - name: Commit back
         if: always()
