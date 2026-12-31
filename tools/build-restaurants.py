@@ -18,13 +18,14 @@ POIS = os.path.join(os.path.dirname(__file__), '..', 'assets', 'map-pois.json')
 META_MIN = 0.5
 MAXW = 400  # metres to salt water (~5 min walk)
 BOX = (-73.82, 40.77, -72.25, 41.16)
-TOWNS = [('Mamaroneck, NY', 40.945, -73.728, 2.2), ('Great Neck, NY', 40.800, -73.740, 3.2),
+TOWNS = [('Mamaroneck, NY', 40.945, -73.728, 2.2), ('Manhasset Bay (Port Washington), NY', 40.832, -73.700, 2.6), ('Glen Cove, NY', 40.860, -73.640, 2.0),
+         ('Great Neck, NY', 40.800, -73.740, 3.2),
          ('Oyster Bay, NY', 40.873, -73.530, 2.0), ('City Island, Bronx', 40.849, -73.786, 1.5),
          ('Greenwich, CT', 41.020, -73.605, 4.0), ('Sag Harbor, NY', 40.998, -72.293, 1.8),
          ('Greenport, NY', 41.102, -72.362, 1.8), ('Port Jefferson, NY', 40.945, -73.068, 1.8),
          ('Mount Sinai, NY', 40.957, -73.030, 2.0), ('Stamford, CT', 41.040, -73.535, 2.3),
          ('Westport, CT', 41.128, -73.362, 2.6)]
-ORDER = ['City Island, Bronx', 'Mamaroneck, NY', 'Greenwich, CT', 'Stamford, CT', 'Westport, CT', 'Oyster Bay, NY', 'Sag Harbor, NY', 'Greenport, NY', 'Port Jefferson, NY', 'Mount Sinai, NY', 'Great Neck, NY']
+ORDER = ['City Island, Bronx', 'Mamaroneck, NY', 'Greenwich, CT', 'Stamford, CT', 'Westport, CT', 'Manhasset Bay (Port Washington), NY', 'Glen Cove, NY', 'Oyster Bay, NY', 'Sag Harbor, NY', 'Greenport, NY', 'Port Jefferson, NY', 'Mount Sinai, NY', 'Great Neck, NY']
 CATS = {'restaurant', 'casual_eatery', 'bar', 'brewery', 'pub', 'cafe', 'coffee_shop', 'deli', 'sandwich_shop'}  # Brad 2026-12-31: keep cafes and delis
 PASTRY = {'bakery', 'patisserie_cake_shop', 'donut_shop', 'coffee_roastery', 'coffee_shop'}  # Brad 2026-12-31: add pastry and coffee shops
 TREATS = {'ice_cream_shop', 'dessert_shop', 'frozen_yogurt_shop', 'gelato', 'shaved_ice_shop', 'juice_bar',
@@ -34,7 +35,7 @@ DROPH = {'food_truck', 'grocery_store'}
 CHAINS = set()  # Brad 2026-12-31 wants chains like Dunkin' too
 BAD = re.compile(r'\b(llc|inc|corp|corporation|hospitality|management|catering|caterers|events?|holdings|group|quickserve|express)\b', re.I)
 # hand-checked bad rows (misplaced geocodes, duplicates of a sister listing)
-DROP = {'Bemelmans Bar, The Carlyle', 'Bimbo Bakeries', 'Prime', 'The Marinas at Harbor Point', 'Food By Flik', 'Harbor H Dr Restaurant', 'Rascal Flatts', 'Smithtown Bistro & Pub', "Sammy's Fish Box", 'Seafood Kingz 2'}
+DROP = {'Bemelmans Bar, The Carlyle', 'The Cove Restaurant & Oyster Bar', 'Sea Cliff Boardwalk', 'Bimbo Bakeries', 'Prime', 'The Marinas at Harbor Point', 'Food By Flik', 'Harbor H Dr Restaurant', 'Rascal Flatts', 'Smithtown Bistro & Pub', "Sammy's Fish Box", 'Seafood Kingz 2'}
 
 # Sub-types for the layer's switches (key -> cuisines from the Overture taxonomy leaf)
 TYPES = [('seafood', ['seafood', 'fish and chips']),
@@ -89,6 +90,7 @@ def main():
         # source that Meta itself rates >= 0.5.
         if max([s.get('confidence') or 0 for s in p['sources'] or [] if s['dataset'] == 'meta'] or [0]) < META_MIN: continue
         name = (p['names'] or {}).get('primary')
+        if name and ' | ' in name: name = name.split(' | ')[0]  # 'Diwan | The Best Indian ...'
         brand = ((p['brand'] or {}).get('names') or {}).get('primary') if p['brand'] else None
         if not name or BAD.search(name) or name in DROP or name in CHAINS or brand in CHAINS: continue
         if set(hier) & DROPH and not set(hier) & PASTRY: continue
