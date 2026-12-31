@@ -20,8 +20,9 @@ BOX = (-73.82, 40.77, -72.25, 41.12)
 TOWNS = [('Mamaroneck, NY', 40.945, -73.728, 2.2), ('Great Neck, NY', 40.800, -73.740, 3.2),
          ('Oyster Bay, NY', 40.873, -73.530, 2.0), ('City Island, Bronx', 40.849, -73.786, 1.5),
          ('Greenwich, CT', 41.020, -73.605, 4.0), ('Sag Harbor, NY', 40.998, -72.293, 1.8),
-         ('Greenport, NY', 41.102, -72.362, 1.8)]
-ORDER = ['City Island, Bronx', 'Mamaroneck, NY', 'Greenwich, CT', 'Oyster Bay, NY', 'Sag Harbor, NY', 'Greenport, NY', 'Great Neck, NY']
+         ('Greenport, NY', 41.102, -72.362, 1.8), ('Port Jefferson, NY', 40.945, -73.068, 1.8),
+         ('Mount Sinai, NY', 40.957, -73.030, 2.0)]
+ORDER = ['City Island, Bronx', 'Mamaroneck, NY', 'Greenwich, CT', 'Oyster Bay, NY', 'Sag Harbor, NY', 'Greenport, NY', 'Port Jefferson, NY', 'Mount Sinai, NY', 'Great Neck, NY']
 CATS = {'restaurant', 'casual_eatery', 'bar', 'brewery', 'pub', 'cafe', 'coffee_shop', 'deli', 'sandwich_shop'}  # Brad 2026-12-31: keep cafes and delis
 DROPH = {'ice_cream_shop', 'dessert_shop', 'candy_store', 'bakery', 'juice_bar', 'smoothie_juice_bar',
          'donut_shop', 'frozen_yogurt_shop', 'food_truck', 'coffee_roastery',
@@ -29,7 +30,7 @@ DROPH = {'ice_cream_shop', 'dessert_shop', 'candy_store', 'bakery', 'juice_bar',
 CHAINS = {"Dunkin'", 'Subway', 'Baskin-Robbins', 'Carvel Ice Cream', 'IHOP', 'Starbucks', "McDonald's"}
 BAD = re.compile(r'\b(llc|inc|corp|corporation|hospitality|management|catering|caterers|events?|holdings|group|quickserve|express)\b', re.I)
 # hand-checked bad rows (misplaced geocodes, duplicates of a sister listing)
-DROP = {'Bemelmans Bar, The Carlyle', "Sammy's Fish Box", 'Seafood Kingz 2'}
+DROP = {'Bemelmans Bar, The Carlyle', 'Smithtown Bistro & Pub', "Sammy's Fish Box", 'Seafood Kingz 2'}
 
 LAT0 = 40.95; KX = 111320 * math.cos(math.radians(LAT0)); KY = 110540
 def xy(lng, lat): return ((lng + 73.0) * KX, (lat - LAT0) * KY)
