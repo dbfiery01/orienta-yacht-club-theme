@@ -17,13 +17,14 @@ OUT = os.path.join(os.path.dirname(__file__), '..', 'assets', 'restaurants.json'
 POIS = os.path.join(os.path.dirname(__file__), '..', 'assets', 'map-pois.json')
 META_MIN = 0.5
 MAXW = 400  # metres to salt water (~5 min walk)
-BOX = (-73.82, 40.77, -72.25, 41.12)
+BOX = (-73.82, 40.77, -72.25, 41.16)
 TOWNS = [('Mamaroneck, NY', 40.945, -73.728, 2.2), ('Great Neck, NY', 40.800, -73.740, 3.2),
          ('Oyster Bay, NY', 40.873, -73.530, 2.0), ('City Island, Bronx', 40.849, -73.786, 1.5),
          ('Greenwich, CT', 41.020, -73.605, 4.0), ('Sag Harbor, NY', 40.998, -72.293, 1.8),
          ('Greenport, NY', 41.102, -72.362, 1.8), ('Port Jefferson, NY', 40.945, -73.068, 1.8),
-         ('Mount Sinai, NY', 40.957, -73.030, 2.0), ('Stamford, CT', 41.040, -73.535, 2.3)]
-ORDER = ['City Island, Bronx', 'Mamaroneck, NY', 'Greenwich, CT', 'Stamford, CT', 'Oyster Bay, NY', 'Sag Harbor, NY', 'Greenport, NY', 'Port Jefferson, NY', 'Mount Sinai, NY', 'Great Neck, NY']
+         ('Mount Sinai, NY', 40.957, -73.030, 2.0), ('Stamford, CT', 41.040, -73.535, 2.3),
+         ('Westport, CT', 41.128, -73.362, 2.6)]
+ORDER = ['City Island, Bronx', 'Mamaroneck, NY', 'Greenwich, CT', 'Stamford, CT', 'Westport, CT', 'Oyster Bay, NY', 'Sag Harbor, NY', 'Greenport, NY', 'Port Jefferson, NY', 'Mount Sinai, NY', 'Great Neck, NY']
 CATS = {'restaurant', 'casual_eatery', 'bar', 'brewery', 'pub', 'cafe', 'coffee_shop', 'deli', 'sandwich_shop'}  # Brad 2026-12-31: keep cafes and delis
 PASTRY = {'bakery', 'patisserie_cake_shop', 'donut_shop', 'coffee_roastery', 'coffee_shop'}  # Brad 2026-12-31: add pastry and coffee shops
 TREATS = {'ice_cream_shop', 'dessert_shop', 'frozen_yogurt_shop', 'gelato', 'shaved_ice_shop', 'juice_bar',
