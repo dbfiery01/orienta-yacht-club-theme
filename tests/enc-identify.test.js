@@ -1,0 +1,225 @@
+/* Unit tests for assets/js/enc-identify.js. Run: node --test tests/ */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const E = require('../assets/js/enc-identify.js');
+
+const O = { draftFt: 5, marginFt: 3 };   // flag under 8.0 ft
+const fx = (n) => require('./fixtures/' + n).features;
+/* NOAA's raw feature (lon/lat x/y) -> what inc/enc-identify.php sends */
+const conv = (f, kind) => ({ kind, svc: 'enc_harbour', layer_id: 0, layer_name: kind, attrs: f.attributes, geom: { type: 'point', lat: f.geometry.y, lon: f.geometry.x } });
+
+test('null / missing VALSOU = unknown, dangerous, never 0', () => {
+	for (const v of [null, undefined, '', '  ', 'Null', 'abc', NaN]) {
+		const d = E.depthInfo(v, O);
+		assert.equal(d.known, false);
+		assert.equal(d.text, 'Depth unknown - treat as dangerous');
+		assert.equal(d.flag, true);
+		assert.equal(d.m, null);
+		assert.doesNotMatch(d.text, /\b0(\.0)?\s*(ft|m)\b/);
+	}
+	/* a rock with no VALSOU is not given a depth from a sounding next to it */
+	const it = E.describe({ kind: 'rock', attrs: { VALSOU: null, WATLEV: 3 }, geom: { type: 'point', lat: 40.93, lon: -73.71 } }, { lat: 40.93, lon: -73.71 }, O);
+	assert.equal(it.depth.text, E.UNKNOWN);
+	assert.equal(it.flag, true);
+});
+
+test('zero VALSOU is a real 0, at datum, and flagged', () => {
+	const d = E.depthInfo(0, O);
+	assert.equal(d.known, true);
+	assert.equal(d.m, 0);
+	assert.equal(d.text, '0.0 ft (0 m) at chart datum (MLLW)');
+	assert.equal(d.flag, true);
+	assert.equal(E.depthInfo('0', O).m, 0);
+});
+
+test('negative VALSOU keeps its sign: dries above datum', () => {
+	const d = E.depthInfo(-0.5, O);
+	assert.equal(d.m, -0.5);
+	assert.equal(d.dries, true);
+	assert.equal(d.text, 'Dries 1.6 ft (0.5 m) above chart datum (MLLW)');
+	assert.equal(d.flag, true);
+	assert.ok(d.ft < 0);
+});
+
+test('unit conversion metres -> feet', () => {
+	assert.equal(E.depthInfo(1, O).text, '3.3 ft (1 m) below chart datum (MLLW)');
+	assert.equal(E.depthInfo(3.6, O).text, '11.8 ft (3.6 m) below chart datum (MLLW)');
+	assert.equal(E.depthInfo(10, O).text, '32.8 ft (10 m) below chart datum (MLLW)');
+	assert.equal(E.depthInfo(2.44, O).text, '8.0 ft (2.44 m) below chart datum (MLLW)');
+	assert.ok(Math.abs(E.depthInfo(1, O).ft - 3.28084) < 1e-9);
+	const r = E.depthRange(2, 5, O);
+	assert.equal(r.text, '6.6 ft (2 m) to 16.4 ft (5 m) (chart datum (MLLW))');
+	assert.equal(r.flag, true);                       // 6.6 ft < 8 ft
+	assert.equal(E.depthRange(null, 5, O).flag, true);
+	assert.match(E.depthRange(null, 5, O).text, /unknown - treat as dangerous/);
+});
+
+test('draft + margin flag (defaults 5 + 3 ft)', () => {
+	assert.equal(E.depthInfo(2.4, O).flag, true);     // 7.9 ft
+	assert.equal(E.depthInfo(2.5, O).flag, false);    // 8.2 ft
+	assert.equal(E.depthInfo(2.5, {}).flag, false);   // defaults are 5 + 3
+	assert.equal(E.depthInfo(3.6, { draftFt: 9, marginFt: 3 }).flag, true);
+	assert.match(E.depthInfo(2.4, O).flagText, /draft 5\.0 ft \+ 3\.0 ft margin \(8\.0 ft\)/);
+});
+
+test('nothing is ever labelled safe', () => {
+	const texts = [];
+	for (const v of [null, -1, 0, 1, 3.6, 50]) { const d = E.depthInfo(v, O); texts.push(d.text, d.flagText); }
+	for (const q of Object.keys(E.DEC.QUASOU)) texts.push(E.decode('QUASOU', q));
+	texts.push(E.EMPTY, E.summarize({ ok: true, features: [] }, { lat: 0, lon: 0 }, O).message);
+	for (const f of fx('test1-rock-layer34.json')) E.describe(conv(f, 'rock'), { lat: 40.9336, lon: -73.7152 }, O).rows.forEach((r) => texts.push(r.join(' ')));
+	for (const t of texts) assert.doesNotMatch(String(t), /\bsafe(ly|ty)?\b/i, t);
+});
+
+test('lon/lat order: ArcGIS x,y = lon,lat; Leaflet lat,lng', () => {
+	assert.deepEqual(E.arcPoint({ x: -73.7152, y: 40.9336 }), { lat: 40.9336, lon: -73.7152 });
+	const t = { dLat: 0.001, dLon: 0.002 };
+	const e = E.envelope(40.9336, -73.7152, t);
+	assert.equal(e.str, '-73.7172,40.9326,-73.7132,40.9346');   // xmin(lon),ymin(lat),xmax,ymax
+	assert.ok(e.xmin < e.xmax && e.ymin < e.ymax);
+	assert.ok(e.ymin > 40 && e.xmin < -73);
+});
+
+test('20 px tolerance at the current zoom', () => {
+	const a = E.toleranceDeg(41, 15, 20);
+	assert.ok(Math.abs(a.m - 20 * 156543.034 * Math.cos(41 * Math.PI / 180) / 32768) < 0.01);
+	assert.ok(Math.abs(a.m - 72.1) < 0.5);
+	assert.ok(a.dLon > a.dLat);                               // a degree of longitude is shorter
+	assert.ok(Math.abs(E.toleranceDeg(41, 16, 20).m * 2 - a.m) < 1e-6);
+});
+
+test('test 1 fixture: Mamaroneck rock decodes from the live NOAA answer', () => {
+	const f = fx('test1-rock-layer34.json');
+	assert.equal(f.length, 1);
+	const it = E.describe(conv(f[0], 'rock'), { lat: 40.9336, lon: -73.7152 }, O);
+	assert.equal(it.title, 'Underwater / awash rock');
+	assert.equal(it.depth.text, '11.8 ft (3.6 m) below chart datum (MLLW)');
+	const rows = Object.fromEntries(it.rows);
+	assert.equal(rows['Water level'], 'always under water/submerged');
+	assert.equal(rows['Sounding quality'], 'least depth known');
+	assert.equal(rows['Depth vs. surroundings'], 'within the range of depth of the surrounding depth area');
+	assert.equal(rows['Source'], 'Chart 12367 (US, graph)');
+	assert.equal(rows['Source date'], 'Feb 2013');
+	assert.equal(rows['Chart cell'], 'US5HEPCB');
+	assert.ok(it.dist < 5);
+});
+
+test('test 2 fixtures: G "5" buoy and its light', () => {
+	const tap = { lat: 40.9373, lon: -73.7171 };
+	const b = E.describe(conv(fx('test2-buoy-layer6.json')[0], 'buoy'), tap, O);
+	const l = E.describe(conv(fx('test2-light-layer11.json')[0], 'light'), tap, O);
+	assert.equal(b.name, 'Mamaroneck Harbor Channel Lighted Buoy 5');
+	assert.equal(Object.fromEntries(b.rows).Type, 'port-hand lateral mark');   // CATLAM 1; green = port hand in IALA B (US)
+	assert.equal(Object.fromEntries(b.rows).Colour, 'green');
+	assert.equal(Object.fromEntries(b.rows).Shape, 'pillar');            // NOAA sends this one as text
+	assert.equal(Object.fromEntries(l.rows).Characteristic, 'flashing, group (1), every 4 s');
+	assert.equal(Object.fromEntries(l.rows).Shown, 'night light');
+});
+
+test('coded fields: lists, text, unknown codes shown raw', () => {
+	assert.equal(E.decode('WATLEV', 3), 'always under water/submerged');
+	assert.equal(E.decode('WATLEV', '4'), 'covers and uncovers');
+	assert.equal(E.decode('WATLEV', 5), 'awash');
+	assert.equal(E.decode('COLOUR', '3,4,3'), 'red, green, red');
+	assert.equal(E.decode('WATLEV', 99), 'code 99');
+	assert.equal(E.decode('WATLEV', null), null);
+	const it = E.describe({ kind: 'rock', attrs: { VALSOU: 1, WATLEV: 99 }, geom: null }, { lat: 0, lon: 0 }, O);
+	assert.equal(Object.fromEntries(it.rows)['Water level'], 'code 99 [raw 99]');
+});
+
+test('overlapping objects: hazards first, then aids, then depths; nearest first within a group', () => {
+	const tap = { lat: 40.9336, lon: -73.7152 };
+	const pt = (lat, lon) => ({ type: 'point', lat, lon });
+	const resp = { ok: true, svc: 'enc_harbour', errors: [], features: [
+		{ kind: 'depth', attrs: { DRVAL1: 2, DRVAL2: 5 }, geom: { type: 'area', rings: [[[40.93, -73.72], [40.94, -73.72], [40.94, -73.71], [40.93, -73.71], [40.93, -73.72]]] } },
+		{ kind: 'sounding', attrs: { Z: 4.5 }, geom: pt(40.9336, -73.7152) },
+		{ kind: 'buoy', attrs: { CATLAM: 2, COLOUR: '4' }, geom: pt(40.9336, -73.7152) },
+		{ kind: 'obstr', attrs: { VALSOU: null }, geom: pt(40.9337, -73.7152) },
+		{ kind: 'rock', attrs: { VALSOU: 3.6 }, geom: pt(40.9339, -73.7152) },
+		{ kind: 'rock', attrs: { VALSOU: 1.2 }, geom: pt(40.9336, -73.7152) },
+		{ kind: 'wreck', attrs: { VALSOU: -0.3 }, geom: pt(40.9336, -73.7152) },
+	] };
+	const s = E.summarize(resp, tap, O);
+	assert.equal(s.state, 'ok');
+	assert.deepEqual(s.items.map((i) => i.kind), ['rock', 'rock', 'wreck', 'obstr', 'buoy', 'sounding', 'depth']);
+	assert.equal(s.items[0].depth.m, 1.2);      // the nearer rock first
+	assert.equal(s.items[6].dist, 0);           // tap inside the depth area
+});
+
+test('empty result is not "no hazards"; errors look different', () => {
+	const tap = { lat: 40.9, lon: -73.7 };
+	const empty = E.summarize({ ok: true, features: [], errors: [] }, tap, O);
+	assert.equal(empty.state, 'empty');
+	assert.match(empty.message, /NOT a "no hazards" result/);
+	const err = E.summarize({ ok: false, message: 'NOAA did not answer' }, tap, O);
+	assert.equal(err.state, 'error');
+	assert.match(err.message, /^Could not get chart objects/);
+	assert.notEqual(err.message, empty.message);
+	const half = E.summarize({ ok: true, features: [], errors: [{ kind: 'rock', msg: 'timeout' }] }, tap, O);
+	assert.equal(half.state, 'error');           // nothing returned AND a layer failed: never "empty"
+	const part = E.summarize({ ok: true, features: [{ kind: 'buoy', attrs: {}, geom: null }], errors: [{ kind: 'rock', msg: 'x' }] }, tap, O);
+	assert.equal(part.state, 'partial');
+	assert.match(part.message, /rock/);
+	assert.equal(E.summarize(null, tap, O).state, 'error');
+});
+
+/* fake fetch: resolves when told, honours abort */
+function fakeFetch(answer, delayMs) {
+	const calls = [];
+	const fn = (url, o) => new Promise((res, rej) => {
+		calls.push(url);
+		const t = delayMs === Infinity ? null : setTimeout(() => res({ ok: true, status: 200, json: () => Promise.resolve(answer) }), delayMs || 0);
+		if (o && o.signal) o.signal.addEventListener('abort', () => { clearTimeout(t); const e = new Error('aborted'); e.name = 'AbortError'; rej(e); });
+	});
+	fn.calls = calls;
+	return fn;
+}
+const url = (q) => '/ajax?lat=' + q.lat + '&lon=' + q.lon + '&z=' + q.z;
+
+test('timeout after the limit, as an error of kind "timeout"', async () => {
+	const id = E.makeIdentifier({ fetch: fakeFetch({}, Infinity), url, timeoutMs: 40 });
+	await assert.rejects(id.identify(40.93, -73.71, 15), (e) => e.kind === 'timeout');
+});
+
+test('a new tap cancels the previous request', async () => {
+	const f = fakeFetch({ ok: true, features: [] }, 30);
+	const id = E.makeIdentifier({ fetch: f, url, timeoutMs: 1000 });
+	const first = id.identify(40.93, -73.71, 15);
+	const second = id.identify(40.94, -73.72, 15);
+	await assert.rejects(first, (e) => e.kind === 'aborted');
+	assert.deepEqual(await second, { ok: true, features: [] });
+});
+
+test('brief cache by rounded position and zoom; errors are not cached', async () => {
+	let t = 0;
+	const f = fakeFetch({ ok: true, features: [], errors: [] }, 0);
+	const id = E.makeIdentifier({ fetch: f, url, timeoutMs: 1000, cacheMs: 1000, now: () => t });
+	await id.identify(40.933601, -73.715201, 15);
+	await id.identify(40.933602, -73.715202, 15.2);   // same rounded spot, same zoom
+	assert.equal(f.calls.length, 1);
+	await id.identify(40.933602, -73.715202, 16);
+	assert.equal(f.calls.length, 2);
+	t = 5000;
+	await id.identify(40.933601, -73.715201, 15);    // expired
+	assert.equal(f.calls.length, 3);
+	const g = fakeFetch({ ok: true, features: [], errors: [{ kind: 'rock', msg: 'x' }] }, 0);
+	const id2 = E.makeIdentifier({ fetch: g, url, timeoutMs: 1000 });
+	await id2.identify(40.9, -73.7, 15); await id2.identify(40.9, -73.7, 15);
+	assert.equal(g.calls.length, 2);
+});
+
+test('HTTP errors come back as errors, not empty results', async () => {
+	const f = () => Promise.resolve({ ok: false, status: 502, json: () => Promise.resolve({ ok: false, message: 'NOAA did not answer' }) });
+	const id = E.makeIdentifier({ fetch: f, url, timeoutMs: 1000 });
+	await assert.rejects(id.identify(40.9, -73.7, 15), (e) => e.kind === 'http' && /NOAA/.test(e.message));
+});
+
+test('formatting helpers', () => {
+	assert.equal(E.sorDate('201302'), 'Feb 2013');
+	assert.equal(E.sorDate('19940101'), '1 Jan 1994');
+	assert.equal(E.sorDate('xyz'), 'xyz');
+	assert.equal(E.fmtLatLon(40.9336, -73.7152), '40\u00b056.016\u2032N 073\u00b042.912\u2032W (40.93360, -73.71520)');
+	assert.equal(E.fmtDist(120), '120 m (0.065 nm)');
+	assert.equal(E.distToGeom(0, 0, { type: 'line', paths: [[[-0.001, 0.001], [0.001, 0.001]]] }).toFixed(0), '111');
+});

@@ -740,6 +740,55 @@ function oyc_wind_map_html( $embed = false ) {
 #oycwm .passfab.act .pf-lbl:not(:empty){display:inline}
 #oycwm .passfab.act{border-color:#d4a851}
 #oycwm .passfab.hide,#oycwm .passfab.offmode,#oycwm .mapwrap.headsup .passfab{display:none !important}
+/* Identify (ⓘ) button + charted-objects sheet (Brad 2026-12-31); same navy card style as the passage brief */
+#oycwm .idfab{position:absolute;z-index:997;right:10px;bottom:146px;height:40px;min-width:40px;border-radius:20px;border:1px solid rgba(255,255,255,.25);background:rgba(11,42,74,.95);color:#f3e2b8;box-shadow:0 2px 10px rgba(0,0,0,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#oycwm .idfab svg{display:block;flex:none}
+#oycwm .idfab .if-lbl{display:none;font-size:11.5px;font-weight:800;color:#fff;white-space:nowrap}
+#oycwm .idfab.on{background:#d4a851;border-color:#d4a851;color:#0b2a4a}
+#oycwm .idfab.on .if-lbl{display:inline;color:#0b2a4a}
+#oycwm .idfab:focus-visible{outline:2px solid #d4a851;outline-offset:2px}
+#oycwm .idfab.offmode,#oycwm .mapwrap.headsup .idfab{display:none !important}
+#oycwm .card:not(.hasburger) .mapgrid.lyr-open .idfab{right:282px;transition:right .18s ease}
+#oycwm .leaflet-container.id-mode{cursor:help}
+#oycwm .idsheet{display:none;position:absolute;z-index:1001;top:10px;right:10px;width:330px;max-height:calc(100% - 20px);flex-direction:column;background:rgba(11,42,74,.97);color:#eaf4fb;border:1px solid rgba(255,255,255,.14);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.38);font-size:.76rem;line-height:1.4;overflow:hidden}
+#oycwm .idsheet.on{display:flex}
+#oycwm .card:not(.hasburger) .mapgrid.lyr-open .idsheet{right:282px}
+#oycwm .id-body{gap:8px}
+#oycwm .id-msg{border-radius:8px;padding:8px 10px;background:rgba(255,255,255,.07);color:#dbe9f3}
+#oycwm .id-err{background:rgba(215,38,61,.18);border:1px solid #ff6b7d;color:#ffd7dc}
+#oycwm .id-empty{background:rgba(212,168,81,.12);border:1px dashed #d4a851;color:#f3e2b8}
+#oycwm .id-warn{background:rgba(230,126,34,.16);border:1px solid #e67e22;color:#ffdcbc}
+#oycwm .id-retry{margin-left:6px;border:1px solid #ffd7dc;background:transparent;color:#fff;border-radius:6px;padding:2px 8px;font:inherit;font-weight:700;cursor:pointer}
+#oycwm .id-list{display:flex;flex-direction:column;gap:4px}
+#oycwm .id-it{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:7px 8px;color:inherit;font:inherit;cursor:pointer}
+#oycwm .id-it:hover{background:rgba(255,255,255,.1)}
+#oycwm .id-it.sel{border-color:#ff6a00;background:rgba(255,106,0,.12)}
+#oycwm .id-it.flag{box-shadow:inset 3px 0 0 #ff6b7d}
+#oycwm .id-gl{flex:none;width:18px;text-align:center;font-size:15px;line-height:1.2;color:#f3e2b8}
+#oycwm .id-gl.k-rock,#oycwm .id-gl.k-wreck,#oycwm .id-gl.k-obstr{color:#ff8a9a}
+#oycwm .id-gl.k-sounding,#oycwm .id-gl.k-depth{color:#8fc7ea}
+#oycwm .id-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+#oycwm .id-tx b{color:#fff;font-size:.8rem}
+#oycwm .id-nm{color:#9fc3da;font-size:.7rem}
+#oycwm .id-dep{font-weight:700;color:#d6ecfa}
+#oycwm .id-dep.unk{color:#ff9fab}
+#oycwm .id-fl{color:#ffb36b;font-weight:700;font-size:.7rem}
+#oycwm .id-ds{flex:none;color:#9fc3da;font-size:.7rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+#oycwm .id-det{padding:4px 6px 6px 34px}
+#oycwm .id-det dl{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;margin:0}
+#oycwm .id-det dt{color:#87a9c0}
+#oycwm .id-det dd{margin:0;color:#eaf4fb;word-break:break-word}
+#oycwm .id-raw{margin-top:6px}
+#oycwm .id-raw summary{cursor:pointer;color:#d4a851;font-size:.68rem}
+#oycwm .id-raw pre{white-space:pre-wrap;word-break:break-all;font-size:.62rem;background:rgba(0,0,0,.25);padding:6px;border-radius:6px;max-height:180px;overflow:auto;margin:4px 0 0}
+#oycwm .id-tap{font-size:.66rem;color:#87a9c0}
+#oycwm .id-set{font-size:.68rem;color:#cfe2ee}
+#oycwm .id-set input{width:52px;margin:0 3px;padding:2px 4px;border-radius:5px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font:inherit}
+@media (max-width:760px){
+	#oycwm .idsheet{top:auto;bottom:0;left:0;right:0;width:auto;max-height:62%;border-radius:14px 14px 0 0}
+	#oycwm .card:not(.hasburger) .mapgrid.lyr-open .idsheet{right:0}
+	#oycwm .id-body{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+}
 #oycwm .pc-route{font-weight:700;color:#fff;font-size:.8rem}
 #oycwm .pc-route small{display:block;font-weight:500;color:#9fc3da;font-size:.68rem;margin-top:1px}
 #oycwm .pc-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -1051,7 +1100,7 @@ function oyc_wind_map_html( $embed = false ) {
 						<?php endif; ?>
 						<label title="Offshore passage brief: Long Island Sound to Bermuda routed through the forecast with Shannon 43 polars, The Race tide and the Gulf Stream, plus a written brief from Claude"><input type="checkbox" id="tgPassage"> Passage brief</label>
 					</div>
-					<div class="lyr-draft"><label for="boatDraft">My draft</label><input type="text" id="boatDraft" inputmode="text" autocomplete="off" placeholder="4'10&quot;" value="6'" title="Feet and inches, e.g. 4'10&quot; or 4.8"><span class="hint" id="draftNote"></span></div>
+					<div class="lyr-draft"><label for="boatDraft">My draft</label><input type="text" id="boatDraft" inputmode="text" autocomplete="off" placeholder="4'10&quot;" value="5'" title="Feet and inches, e.g. 4'10&quot; or 4.8"><span class="hint" id="draftNote"></span></div>
 					<details class="lyr-help"><summary>What these mean</summary><span class="hint">Laylines = the starboard (green) and port (red) close-hauled or gybing lines into the next waypoint, or into each upwind/downwind leg of your route or race; tap the angle to set it by boat type, from your polars, or measured from your own tacks; with Race on, every race mark shows its laylines and wind dial for the slider hour &middot; Vector line = direction of travel &middot; AIS ships = vessels transmitting AIS (mostly commercial traffic and larger yachts; via aisstream.io, updated every couple of minutes) &middot; Notices = the Coast Guard District&nbsp;1 Local Notice to Mariners for the Sound (Army Corps dredging and surveys, buoys missing or off station, lights out, bridge and marine construction, safety zones), checked twice a day, on unless you switch it off; tap a warning pin for the notice &middot; Other boats = members sharing their live position (a boat drops off 10&nbsp;min after its last fix) &middot; Share my position works while this page is open on screen &middot; Vector = where each boat will be at its current speed and course &middot; Route legs show the true wind angle (TWA) you&rsquo;d sail at the slider&rsquo;s forecast hour &middot; My location = your live GPS; each waypoint then shows its magnetic bearing (&deg;M) and distance from you &middot; Current = NOAA tidal current at western-Sound stations (reverses with the tide; scrub the slider) &middot; zoom out for the Atlantic pattern &middot; Gulf Stream = ocean current, Florida&rarr;Newfoundland</span></details>
 				</div>
 				<div class="layers lyr-sec" id="poiLayers">
@@ -1086,6 +1135,8 @@ function oyc_wind_map_html( $embed = false ) {
 			</div>
 			<aside class="passcard" id="passCard" aria-label="Offshore passage brief" aria-live="polite"></aside>
 			<button type="button" class="passfab" id="passFab" title="Passage brief: route your waypoints and ask Claude" aria-label="Open the passage brief" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M11 3v13H4.5L11 3z" fill="currentColor"/><path d="M12.5 6.5c3.2 2.4 5 5.6 5.5 9.5h-5.5V6.5z" fill="currentColor" opacity=".75"/><path d="M3 18.5h18l-2.2 2.5H5.2L3 18.5z" fill="currentColor"/></svg><span class="pf-star" aria-hidden="true">✦</span><span class="pf-lbl" id="passFabLbl"></span></button>
+			<button type="button" class="idfab" id="idFab" aria-pressed="false" title="Identify: tap the chart to see the charted rocks, wrecks, obstructions, aids and depths near that spot (taps don't drop waypoints while this is on)" aria-label="Identify charted objects"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="7.4" r="1.5" fill="currentColor"/><path d="M12 10.6v7" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="if-lbl">Identify</span></button>
+			<aside class="idsheet" id="idSheet" aria-label="Charted objects at the tapped spot" aria-live="polite"></aside>
 			<div class="satpanel" id="satPanel" style="display:none"><img id="satImg" alt="NOAA GOES-East infrared satellite — North Atlantic"></div>
 			<div class="map-ll">
 				<div class="hovertip" id="hoverTip"></div>
@@ -1124,6 +1175,7 @@ function oyc_wind_map_html( $embed = false ) {
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/leaflet-velocity@1.7.0/dist/leaflet-velocity.min.js"></script>
+<script src="<?php echo esc_url( get_template_directory_uri() . '/assets/js/enc-identify.js?ver=' . OYC_VERSION ); ?>"></script>
 <script>
 (function(){
 "use strict";
@@ -2358,7 +2410,7 @@ function parseDraft(t){t=String(t||'').trim().replace(/[\u2019\u2032]/g,"'").rep
 	if(!m)return NaN;var f=parseFloat(m[1]),i=m[2]!=null?parseFloat(m[2]):0;if(m[2]!=null&&(i>=12||/\./.test(m[1])))return NaN;return f+i/12;}
 /* feet → 4'10" (whole inches) */
 function draftTxt(d){var i=Math.round(d*12),f=Math.floor(i/12);i-=f*12;return f+"'"+(i?i+'"':'');}
-function boatDraft(){var d=6;try{var v=parseFloat(localStorage.getItem(DRAFT_KEY));if(isFinite(v)&&v>=1&&v<=25)d=v;}catch(e){}return d;}
+function boatDraft(){var d=5;/* Brad 2026-12-31: default 5.0 ft */try{var v=parseFloat(localStorage.getItem(DRAFT_KEY));if(isFinite(v)&&v>=1&&v<=25)d=v;}catch(e){}return d;}
 function safeFt(){var need=boatDraft()+SAFE_MARGIN;for(var i=0;i<SAFE_FT.length;i++)if(SAFE_FT[i]>=need-0.01)return SAFE_FT[i];return 60;}/* Brad 2026-11-15: draft + 4 ft, next contour up */
 function swVar(){return 's'+safeFt();}
 function swIn(lat,lon){return lat>=SAFE_AREA[0]&&lat<=SAFE_AREA[2]&&lon>=SAFE_AREA[1]&&lon<=SAFE_AREA[3];}
@@ -2883,7 +2935,86 @@ window.addEventListener('resize',wpFit);
 	body.addEventListener('click',function(e){if(Date.now()-lastEnd<400)e.stopPropagation();},true);
 	body.addEventListener('contextmenu',function(e){if(wpDrag||pend)e.preventDefault();});
 })();
-map.on('click',function(e){if(typeof passPick==='function'&&passPick(e))return;/* passage brief start/finish pick */if(mode==='radar')return;var rc=document.getElementById('tgRace');if(rc&&rc.checked)return;/* Race on → map taps don't drop waypoints */addPin(e.latlng.lat,((e.latlng.lng+540)%360)-180);});
+map.on('click',function(e){if(typeof passPick==='function'&&passPick(e))return;/* passage brief start/finish pick */if(IDN&&IDN.on()){IDN.tap(e.latlng);return;}/* Identify on → taps identify, no waypoint */if(mode==='radar')return;var rc=document.getElementById('tgRace');if(rc&&rc.checked)return;/* Race on → map taps don't drop waypoints */addPin(e.latlng.lat,((e.latlng.lng+540)%360)-180);});
+/* ── Identify charted objects (Brad 2026-12-31) ──
+   The ⓘ Identify button on the chart. While it is on, a tap asks NOAA's ENC
+   data (through our server, admin-ajax oyc_enc_id in inc/enc-identify.php)
+   for the rocks, wrecks, obstructions, lateral buoys/beacons, lights,
+   soundings and depth areas within 20 screen px of the tap, and lists them in
+   a sheet (bottom sheet on phones), hazards first. Taps don't drop waypoints
+   while it is on. Formatting and the safety wording are in
+   assets/js/enc-identify.js (window.OYCENC), which has the unit tests.
+   Depths: S-57 metres below chart datum (MLLW), shown in feet and metres.
+   The draft is the Layers "My draft" setting; the margin (default 3 ft) is
+   set in the sheet. Not for navigation. */
+var IDN=(function(){
+	var E=window.OYCENC,fab=document.getElementById('idFab'),sh=document.getElementById('idSheet');
+	if(!E||!fab||!sh){if(fab)fab.style.display='none';return null;}
+	var MKEY='oyc_wm_idmargin',S={on:false,tap:null,sum:null,resp:null,sel:0,seq:0,busy:false,layer:L.layerGroup().addTo(map)};
+	function margin(){var m=3;try{var v=parseFloat(localStorage.getItem(MKEY));if(isFinite(v)&&v>=0&&v<=30)m=v;}catch(e){}return m;}
+	function opt(){return {draftFt:boatDraft(),marginFt:margin()};}
+	var idr=E.makeIdentifier({fetch:function(u,o){return fetch(u,o);},timeoutMs:8000,cacheMs:120000,
+		url:function(q){return AJAX+'?action=oyc_enc_id&lat='+q.lat+'&lon='+q.lon+'&z='+q.z+'&dlat='+q.dLat.toFixed(7)+'&dlon='+q.dLon.toFixed(7);}});
+	function esc(v){return String(v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+	var SVC={enc_harbour:'harbour-scale charts',enc_approach:'approach-scale charts',enc_coastal:'coastal-scale charts'};
+	function glyph(it){var a=it.raw||{},c=String(a.COLOUR||'').split(',')[0].trim();
+		var col=c==='4'?'#1f9d55':c==='3'?'#d7263d':c==='6'?'#e0b100':c==='1'?'#fff':c==='2'?'#222':'';
+		var g={rock:'&#10033;',wreck:'&#10013;',obstr:'&#9638;',buoy:'&#9650;',beacon:'&#9650;',light:'&#10038;',sounding:'#',depth:'&#9636;'}[it.kind]||'&#8226;';
+		return '<span class="id-gl k-'+esc(it.kind)+'"'+(col&&(it.kind==='buoy'||it.kind==='beacon'||it.kind==='light')?' style="color:'+col+'"':'')+' aria-hidden="true">'+g+'</span>';}
+	function head(cnt){return '<div class="pc-hd id-hd"><span class="pc-ttl">Chart objects</span>'+(cnt!==null?'<span class="pc-chip">'+cnt+'</span>':'')+'<span class="pc-sp"></span><button type="button" class="pc-ib" data-id="x" title="Close" aria-label="Close">&times;</button></div>';}
+	function settings(){var o=opt();
+		return '<div class="id-set">Flag depths under <b>'+(o.draftFt+o.marginFt).toFixed(1)+' ft</b>: draft '+esc(draftTxt(o.draftFt))+' (Layers) + margin <input type="number" id="idMargin" min="0" max="30" step="0.5" value="'+o.marginFt+'" aria-label="Margin over draft, feet"> ft</div>';}
+	function foot(){var r=S.resp,q=r&&r.query,t=S.tap,tol=t?E.toleranceDeg(t.lat,t.z,20).m:0;
+		return '<div class="pc-foot id-foot">'+(r&&r.svc?'NOAA ENC Direct &middot; '+esc(SVC[r.svc]||r.svc)+' &middot; ':'NOAA ENC Direct &middot; ')+'searched &plusmn;'+(tol<10?tol.toFixed(1):Math.round(tol))+' m around your tap. Depths below chart datum (MLLW). <b>Not for navigation</b>: check the official chart and your own eyes.</div>';}
+	function item(it,i){var sel=i===S.sel,d=it.depth,h='';
+		h+='<button type="button" class="id-it'+(sel?' sel':'')+(it.flag?' flag':'')+'" data-idi="'+i+'" aria-expanded="'+sel+'">'+glyph(it)+'<span class="id-tx"><b>'+esc(it.title)+'</b>'+(it.name?' <span class="id-nm">'+esc(it.name)+'</span>':'');
+		if(d)h+='<span class="id-dep'+(d.known?'':' unk')+'">'+esc(d.text)+'</span>';
+		if(it.flag&&d&&d.flagText)h+='<span class="id-fl">&#9888; '+esc(d.flagText)+'</span>';
+		h+='</span><span class="id-ds">'+(it.dist===null?'':it.dist<1?'here':it.dist<1000?Math.round(it.dist)+'&nbsp;m':(it.dist/1852).toFixed(2)+'&nbsp;nm')+'</span></button>';
+		if(sel){h+='<div class="id-det"><dl>';it.rows.forEach(function(r){h+='<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>';});
+			h+='</dl><details class="id-raw"><summary>Raw NOAA attributes ('+esc(it.svc||'')+' layer '+esc(it.layerId)+' '+esc(it.layer||'')+')</summary><pre>'+esc(JSON.stringify(it.raw,null,1))+'</pre></details></div>';}
+		return h;}
+	function render(){
+		var st=S.busy?'busy':(S.sum?S.sum.state:'hint'),h='',items=S.sum?S.sum.items:[];
+		h+=head(st==='ok'||st==='partial'?items.length:null)+'<div class="pc-body id-body">';
+		if(st==='hint')h+='<div class="id-msg">Tap the chart to see what is charted near that spot: rocks, wrecks and obstructions first, then buoys, beacons and lights, then depths. Taps don&rsquo;t drop waypoints while Identify is on.</div>';
+		else if(st==='busy')h+='<div class="pc-status"><span class="pc-spin"></span>Asking NOAA&rsquo;s chart data&hellip;</div>';
+		else if(st==='error')h+='<div class="id-msg id-err" role="alert"><b>&#10006; Error, not a result.</b> '+esc(S.sum.message)+' <button type="button" class="id-retry" data-id="retry">Try again</button></div>';
+		else if(st==='empty')h+='<div class="id-msg id-empty"><b>No objects returned.</b> '+esc(S.sum.message.replace(/^No objects returned here\. /,''))+'</div>';
+		else{if(S.sum.message)h+='<div class="id-msg id-warn">&#9888; '+esc(S.sum.message)+'</div>';
+			h+='<div class="id-list">';items.forEach(function(it,i){h+=item(it,i);});h+='</div>';}
+		if(st!=='hint'&&S.tap)h+='<div class="id-tap">Tap: '+esc(E.fmtLatLon(S.tap.lat,S.tap.lon))+'</div>';
+		h+=settings()+foot()+'</div>';
+		sh.innerHTML=h;sh.classList.add('on');}
+	function drawTap(){S.layer.clearLayers();if(!S.tap)return;var t=S.tap,tol=E.toleranceDeg(t.lat,t.z,20);
+		L.rectangle([[t.lat-tol.dLat,t.lon-tol.dLon],[t.lat+tol.dLat,t.lon+tol.dLon]],{color:'#d4a851',weight:1,dashArray:'3 3',fill:false,interactive:false}).addTo(S.layer);
+		L.circleMarker([t.lat,t.lon],{radius:3,color:'#0b2a4a',weight:2,fillColor:'#d4a851',fillOpacity:1,interactive:false}).addTo(S.layer);}
+	function hl(){drawTap();var it=S.sum&&S.sum.items[S.sel];if(!it||!it.geom)return;var g=it.geom,c='#ff6a00';
+		if(g.type==='point'){L.circleMarker([g.lat,g.lon],{radius:15,color:'#fff',weight:6,fill:false,interactive:false}).addTo(S.layer);L.circleMarker([g.lat,g.lon],{radius:15,color:c,weight:3,fill:false,interactive:false}).addTo(S.layer);}
+		else if(g.type==='line')L.polyline(g.paths,{color:c,weight:5,opacity:.9,interactive:false}).addTo(S.layer);
+		else L.polygon(g.rings,{color:c,weight:3,dashArray:'6 4',fillColor:c,fillOpacity:.1,interactive:false}).addTo(S.layer);}
+	function tap(ll){
+		var lat=ll.lat,lon=((ll.lng+540)%360)-180,z=map.getZoom(),my=++S.seq;
+		S.tap={lat:lat,lon:lon,z:z};S.sum=null;S.resp=null;S.sel=0;S.busy=true;drawTap();render();
+		idr.identify(lat,lon,z,20).then(function(r){if(my!==S.seq)return;S.busy=false;S.resp=r;S.sum=E.summarize(r,S.tap,opt());render();hl();},
+			function(e){if(my!==S.seq||(e&&e.kind==='aborted'))return;S.busy=false;S.resp=null;
+				S.sum={state:'error',items:[],message:(e&&e.kind==='timeout'?'NOAA\u2019s chart data took longer than 8 s to answer':'Could not get chart objects ('+((e&&e.message)||'error')+')')+'. Nothing is known about hazards here.'};render();});}
+	function resum(){if(S.resp&&S.tap){S.sum=E.summarize(S.resp,S.tap,opt());render();hl();}else render();}
+	function setOn(v){S.on=v;fab.setAttribute('aria-pressed',v?'true':'false');fab.classList.toggle('on',v);map.getContainer().classList.toggle('id-mode',v);
+		if(v){S.tap=null;S.sum=null;S.resp=null;S.busy=false;render();}else{idr.cancel();S.seq++;S.layer.clearLayers();sh.classList.remove('on');sh.innerHTML='';}}
+	fab.addEventListener('click',function(){setOn(!S.on);});
+	sh.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-id],[data-idi]');if(!t)return;
+		if(t.getAttribute('data-id')==='x'){setOn(false);return;}
+		if(t.getAttribute('data-id')==='retry'){if(S.tap)tap(L.latLng(S.tap.lat,S.tap.lon));return;}
+		var i=+t.getAttribute('data-idi');S.sel=(S.sel===i?-1:i);render();hl();});
+	sh.addEventListener('change',function(e){if(e.target.id!=='idMargin')return;var v=parseFloat(e.target.value);
+		if(isFinite(v)&&v>=0&&v<=30){try{localStorage.setItem(MKEY,String(v));}catch(x){}}resum();});
+	/* the Layers draft changed: re-flag */
+	var di=document.getElementById('boatDraft');if(di)di.addEventListener('change',function(){if(S.on)setTimeout(resum,0);});
+	sh.addEventListener('keydown',function(e){if(e.key==='Escape')setOn(false);});
+	L.DomEvent.disableClickPropagation(sh);L.DomEvent.disableScrollPropagation(sh);
+	return {on:function(){return S.on;},tap:tap,mode:function(m){var ok=(m==='wind'||m==='radar');fab.classList.toggle('offmode',!ok);if(!ok&&S.on)setOn(false);}};
+})();
 /* explicit "✕ Remove" in a callout (event-delegated so it survives popup re-renders) */
 map.getContainer().addEventListener('click',function(e){
 	var btn=e.target.closest?e.target.closest('.co-x[data-wp]'):null;
@@ -4094,6 +4225,7 @@ function setMode(m){
 	document.getElementById('tipHelp').style.display=m==='wind'?'block':'none';
 	var pcd=document.getElementById('passCard');if(pcd)pcd.classList.toggle('offmode',m!=='wind');
 	var pfb=document.getElementById('passFab');if(pfb)pfb.classList.toggle('offmode',m!=='wind');
+	if(IDN)IDN.mode(m);
 	/* satellite & charts = standalone NOAA images; swap the interactive map for the image panel */
 	var isImg=(m==='sat'||m==='charts');
 	document.getElementById('map').style.display=isImg?'none':'';

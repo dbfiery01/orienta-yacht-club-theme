@@ -1,0 +1,30 @@
+{
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 136500,
+    "OBJL": 17,
+    "BOYSHP": "pillar",
+    "CATLAM": 1,
+    "COLOUR": "4",
+    "COLPAT": null,
+    "CONRAD": null,
+    "MARSYS": null,
+    "NATCON": null,
+    "OBJNAM": "Mamaroneck Harbor Channel Lighted Buoy 5",
+    "VERACC": null,
+    "VERLEN": null,
+    "INFORM": "Removed when endangered by ice",
+    "PICREP": null,
+    "SCAMIN": 59999,
+    "SORDAT": "201302",
+    "SORIND": "US,US,graph,Chart 12367",
+    "DSNM": "US5HEPCB.000"
+   },
+   "geometry": {
+    "x": -73.7170509,
+    "y": 40.93726120000002
+   }
+  }
+ ]
+}

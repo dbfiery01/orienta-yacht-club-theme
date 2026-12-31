@@ -1,0 +1,29 @@
+{
+ "features": [
+  {
+   "attributes": {
+    "OBJECTID": 874342,
+    "OBJL": 153,
+    "EXPSOU": 1,
+    "NATSUR": null,
+    "NATQUA": null,
+    "OBJNAM": null,
+    "QUASOU": "6",
+    "SOUACC": null,
+    "TECSOU": null,
+    "VALSOU": 3.6,
+    "VERDAT": null,
+    "WATLEV": 3,
+    "INFORM": null,
+    "SCAMIN": null,
+    "SORDAT": "201302",
+    "SORIND": "US,US,graph,Chart 12367",
+    "DSNM": "US5HEPCB.000"
+   },
+   "geometry": {
+    "x": -73.71521460000002,
+    "y": 40.933567900000014
+   }
+  }
+ ]
+}
