@@ -794,6 +794,10 @@ function oyc_wind_map_html( $embed = false ) {
 	#oycwm .idsheet.hint .id-body{padding:6px 8px}
 	#oycwm .idsheet.hint .id-msg{padding:4px 6px;font-size:.7rem;background:none}
 }
+/* nav-aid labels drawn over NOAA's (AIDS in the script) */
+#oycwm .aid-lbl{background:none;border:0;white-space:nowrap;pointer-events:none}
+#oycwm .aid-lbl span{display:block;width:max-content;background:rgba(255,255,255,.92);color:#111;font:700 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:0 3px;border-radius:3px;letter-spacing:.01em}
+#oycwm .aid-lbl .al-2{font-weight:600;font-size:11px;color:#333}
 #oycwm .pc-route{font-weight:700;color:#fff;font-size:.8rem}
 #oycwm .pc-route small{display:block;font-weight:500;color:#9fc3da;font-size:.68rem;margin-top:1px}
 #oycwm .pc-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -3034,6 +3038,41 @@ var IDN=(function(){
 	},true);
 	L.DomEvent.disableClickPropagation(sh);L.DomEvent.disableScrollPropagation(sh);
 	return {on:function(){return S.on;},tap:tap,mode:function(m){var ok=(m==='wind'||m==='radar');fab.classList.toggle('offmode',!ok);if(!ok&&S.on)setOn(false);}};
+})();
+/* ── Nav-aid labels (Brad 2026-12-31: "the label for the nav aid is washed
+   out at this zoom") ── NOAA's chart pictures draw buoy/light labels in small
+   thin italics and cut them off at tile edges (G C "1" read as a faint
+   "G C" at zoom 16). From zoom 14, with the NOAA chart on, the map draws its
+   own label over NOAA's: dark text on a white backing, in the same spot
+   (right of the symbol), from NOAA's ENC data (admin-ajax oyc_enc_aids, one
+   zoom-12 tile per request, cached a day; text built in assets/js/enc-identify.js
+   aidLabel). Not for navigation. */
+(function(){
+	var E=window.OYCENC;if(!E||!E.aidLabel)return;
+	var MINZ=14;
+	map.createPane('aidLblPane');var pn=map.getPane('aidLblPane');pn.style.zIndex=450;pn.style.pointerEvents='none';
+	var grp=L.layerGroup().addTo(map),files={},drawn={};
+	function tileOf(lat,lon){var n=4096,s=Math.sin(lat*Math.PI/180);return [Math.floor((lon+180)/360*n),Math.floor((0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n)];}
+	function get(x,y){var k=x+'_'+y;
+		if(!files[k])files[k]=fetch(AJAX+'?action=oyc_enc_aids&x='+x+'&y='+y).then(function(r){return r.ok?r.json():{aids:[]};})
+			.then(function(j){if(j.partial)delete files[k];return j.aids||[];}).catch(function(){delete files[k];return [];});
+		return files[k];}
+	function esc(v){return String(v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+	function draw(aids){
+		var spots={};   /* a buoy and its light share a spot */
+		aids.forEach(function(a){var k=a.lat.toFixed(4)+','+a.lon.toFixed(4);(spots[k]=spots[k]||[]).push(a);});
+		Object.keys(spots).forEach(function(k){if(drawn[k])return;var L1=E.aidLabel(spots[k]);if(!L1.l1)return;drawn[k]=1;
+			var a=spots[k][0],h='<span class="al-1">'+esc(L1.l1)+'</span>'+(L1.l2?'<span class="al-2">'+esc(L1.l2)+'</span>':'');
+			L.marker([a.lat,a.lon],{pane:'aidLblPane',interactive:false,keyboard:false,icon:L.divIcon({className:'aid-lbl',html:h,iconSize:null,iconAnchor:[-12,10]})}).addTo(grp);});
+	}
+	function refresh(){
+		if(!map.hasLayer(encLayer)||map.getZoom()<MINZ){if(Object.keys(drawn).length){grp.clearLayers();drawn={};}return;}
+		var b=map.getBounds().pad(0.1),t0=tileOf(b.getNorth(),b.getWest()),t1=tileOf(b.getSouth(),b.getEast());
+		if((t1[0]-t0[0]+1)*(t1[1]-t0[1]+1)>12)return;
+		for(var x=t0[0];x<=t1[0];x++)for(var y=t0[1];y<=t1[1];y++)get(x,y).then(function(aids){if(map.getZoom()>=MINZ&&map.hasLayer(encLayer))draw(aids);});
+	}
+	map.on('moveend zoomend layeradd layerremove',function(e){if(e.type.indexOf('layer')===0&&e.layer!==encLayer)return;refresh();});
+	refresh();
 })();
 /* explicit "✕ Remove" in a callout (event-delegated so it survives popup re-renders) */
 map.getContainer().addEventListener('click',function(e){
