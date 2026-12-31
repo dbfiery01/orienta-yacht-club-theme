@@ -334,7 +334,7 @@
 	/* the number/letter at the end of a NOAA aid name: "... Lighted Buoy 5", "... Buoy C", "... Daybeacon 2A" */
 	function aidNo(n) {
 		if (blank(n)) return '';
-		var m = /\b(?:buoy|beacon|daybeacon|light|lighted buoy)\s+"?([0-9]{1,3}[A-Z]?|[A-Z]{1,2}[0-9]{0,2})"?\s*$/i.exec(String(n).trim());
+		var m = /\b(?:buoy|beacon|daybeacon|light|lighted buoy)\s+"?([0-9]{1,3}[A-Z]{0,3}|[A-Z]{1,3}[0-9]{0,2})"?\s*$/i.exec(String(n).trim());
 		return m ? m[1].toUpperCase() : '';
 	}
 	function lightText(a) {

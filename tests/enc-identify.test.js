@@ -228,6 +228,7 @@ test('nav-aid labels in chart style', () => {
 	assert.equal(E.aidNo('Mamaroneck Harbor Channel Lighted Buoy 5'), '5');
 	assert.equal(E.aidNo('Hempstead Harbor Buoy C'), 'C');
 	assert.equal(E.aidNo('Some Daybeacon 2A'), '2A');
+	assert.equal(E.aidNo('Manhasset Bay Lighted Buoy 3BR'), '3BR');
 	assert.equal(E.aidNo('Execution Rocks Light'), '');
 	/* G "5" and its light (live NOAA attributes, test 2) */
 	assert.deepEqual(E.aidLabel([
