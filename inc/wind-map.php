@@ -462,6 +462,9 @@ function oyc_wind_map_html( $embed = false ) {
 #oycwm .rest-subs .rdot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 #oycwm .poi-fuel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:21px;height:21px;border-radius:50%;background:#a67c24;border:1.5px solid #fff;box-shadow:0 0 0 1px #6e5318,0 1px 3px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box}
 #oycwm .poi-fuel svg{display:block}
+/* marinas (Bermuda, 2026-12-31): navy rounded square with a white "M"; customs / check-in: yellow Q flag */
+#oycwm .poi-marina{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:5px;background:#173f7a;border:1.5px solid #fff;box-shadow:0 0 0 1px #0b2a4a,0 1px 3px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box;color:#fff;font:700 11px/1 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+#oycwm .poi-clear{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:3px;background:#f2c200;border:1.5px solid #1a1a1a;box-shadow:0 1px 3px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box;color:#1a1a1a;font:800 12px/1 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
 #oycwm .poi-anc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:21px;height:21px;border-radius:50%;background:#fff;border:1.5px solid #0b2a4a;box-shadow:0 1px 3px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box}
 #oycwm .poi-anc svg{display:block}
 /* fishing spots: teal disc with a fish; faded when nothing there is in season this month */
@@ -1136,13 +1139,15 @@ function oyc_wind_map_html( $embed = false ) {
 						<label><input type="checkbox" id="tgChart" checked> NOAA chart</label>
 						<label><input type="checkbox" id="tgClubs" checked> Reciprocal clubs</label>
 						<label><input type="checkbox" id="tgDine" checked> Dock &amp; dine</label>
-						<label title="Restaurants, cafes, coffee, pastry and ice cream shops and delis within about a 5-minute walk of the water in the harbour towns from City Island to Nantucket (both shores of Long Island Sound, the Connecticut River, Shelter Island, Orient, Montauk, Fishers Island, Mystic, Stonington, Watch Hill, Newport, Narragansett Bay, the Sakonnet River, Block Island, Martha&rsquo;s Vineyard, Nantucket) (zoom in to see them)"><input type="checkbox" id="tgRest"> Restaurants</label>
+						<label title="Restaurants, cafes, coffee, pastry and ice cream shops and delis within about a 5-minute walk of the water in the harbour towns from City Island to Nantucket (both shores of Long Island Sound, the Connecticut River, Shelter Island, Orient, Montauk, Fishers Island, Mystic, Stonington, Watch Hill, Newport, Narragansett Bay, the Sakonnet River, Block Island, Martha&rsquo;s Vineyard, Nantucket, Bermuda) (zoom in to see them)"><input type="checkbox" id="tgRest"> Restaurants</label>
 						<div class="rest-subs" id="restSubs" hidden></div>
 						<label><input type="checkbox" id="tgFuel" checked> Fuel docks</label>
 						<label><input type="checkbox" id="tgAnch" checked> Anchorages</label>
+						<label title="Marinas in Bermuda that take visiting yachts"><input type="checkbox" id="tgMarina" checked> Marinas</label>
+						<label title="Where to clear in to Bermuda: Customs &amp; Immigration on Ordnance Island, St. George&rsquo;s"><input type="checkbox" id="tgClear" checked> Customs &amp; check-in</label>
 						<label><input type="checkbox" id="tgFish" checked> Fishing spots</label>
 					</div>
-					<details class="lyr-help"><summary>About the chart and places</summary><span class="hint">NOAA chart = official electronic chart data (depths, buoys, lights, rocks), not for navigation &middot; tap a pin for distance from OYC &amp; links &middot; fuel, anchorage and fishing notes are local knowledge — verify on the chart and call ahead &middot; Restaurants = restaurants, cafes, coffee, pastry and ice cream shops and delis within about a 5-minute walk of the water in the harbour towns from City Island to Nantucket (both shores of Long Island Sound, the Connecticut River, Shelter Island, Orient, Montauk, Fishers Island, Mystic, Stonington, Watch Hill, Newport, Narragansett Bay, the Sakonnet River, Block Island, Martha&rsquo;s Vineyard, Nantucket); they show from zoom 12 in; listings from Overture Maps (overturemaps.org) and businesses change, so check before you go</span></details>
+					<details class="lyr-help"><summary>About the chart and places</summary><span class="hint">NOAA chart = official electronic chart data (depths, buoys, lights, rocks), not for navigation &middot; tap a pin for distance from OYC &amp; links &middot; fuel, anchorage and fishing notes are local knowledge — verify on the chart and call ahead &middot; Restaurants = restaurants, cafes, coffee, pastry and ice cream shops and delis within about a 5-minute walk of the water in the harbour towns from City Island to Nantucket (both shores of Long Island Sound, the Connecticut River, Shelter Island, Orient, Montauk, Fishers Island, Mystic, Stonington, Watch Hill, Newport, Narragansett Bay, the Sakonnet River, Block Island, Martha&rsquo;s Vineyard, Nantucket, and Bermuda: St. George&rsquo;s, Hamilton, Dockyard, Somerset); they show from zoom 12 in; listings from Overture Maps (overturemaps.org) and businesses change, so check before you go &middot; Marinas and Customs &amp; check-in are Bermuda: clear in at St. George&rsquo;s (Ordnance Island) before going anywhere else, and confirm the current rules with Bermuda Radio (VHF 16)</span></details>
 				</div>
 			</aside>
 			<div class="maprot" id="mapRot">
@@ -1788,7 +1793,17 @@ var ENC_DETAIL=<?php echo wp_json_encode( defined( 'OYC_ENC_DETAIL' ) ? OYC_ENC_
 /* chart shading contour variants (5 ft): same display_params the server uses */
 var ENC_CV=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? 'c' . OYC_ENC_CHART_FT : '' ); ?>,ENC_CP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'c' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CDP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'cd' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CHP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'ch' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CXP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'cx' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CEP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'ce' . OYC_ENC_CHART_FT ) : '' ); ?>,ENC_CSP=<?php echo wp_json_encode( defined( 'OYC_ENC_CHART_FT' ) ? oyc_enc_safe_params( 'cs' . OYC_ENC_CHART_FT ) : '' ); ?>;
 /* our own soundings (assets/soundings, built from NOAA's ENC files by tools/build-soundings.py) */
-var SND_URL=<?php echo wp_json_encode( get_template_directory_uri() . '/assets/soundings' ); ?>,SND_V=<?php echo wp_json_encode( OYC_VERSION ); ?>,SND_BOX=L.latLngBounds([40.5,-74.1],[42.1,-69.9]);
+var SND_URL=<?php echo wp_json_encode( get_template_directory_uri() . '/assets/soundings' ); ?>,SND_V=<?php echo wp_json_encode( OYC_VERSION ); ?>,SND_BOX=L.latLngBounds([24.35,-82.05],[42.1,-63.5]);
+/* the own-chart area: same rectangles as tools/chart_area.py (s,w,n,e). Brad
+   2026-12-31: Long Island Sound to Cape Cod, then east over Nantucket Shoals
+   and the shipping lanes, and offshore to just past Bermuda. SND_BOX is their
+   outline; sndIn / sndTileIn / sndTileTouch test the rectangles themselves. */
+var SND_RECTS=[[40.5,-74.1,42.1,-69.9],[39.5,-73.9,42.1,-68.0],[31.5,-72.5,39.5,-63.5],[36.7,-77.6,40.5,-72.5],[34.4,-77.8,36.7,-72.5],[31.9,-81.3,34.4,-72.5],[29.5,-81.9,31.9,-77.0],[26.9,-81.0,29.5,-79.1],[24.35,-82.05,26.9,-79.35]];
+function sndIn(lat,lon){return SND_RECTS.some(function(r){return lat>=r[0]&&lat<=r[2]&&lon>=r[1]&&lon<=r[3];});}
+function sndTileBox(c){var n=Math.pow(2,c.z),lat=function(y){var t=Math.PI-2*Math.PI*y/n;return 180/Math.PI*Math.atan(0.5*(Math.exp(t)-Math.exp(-t)));};
+	return [lat(c.y+1),c.x/n*360-180,lat(c.y),(c.x+1)/n*360-180];}
+function sndTileIn(c){var b=sndTileBox(c);return SND_RECTS.some(function(r){return r[0]<=b[0]&&b[2]<=r[2]&&r[1]<=b[1]&&b[3]<=r[3];});}
+function sndTileTouch(c){var b=sndTileBox(c);return SND_RECTS.some(function(r){return b[0]<=r[2]&&b[2]>=r[0]&&b[1]<=r[3]&&b[3]>=r[1];});}
 /* cache version: changes whenever the cached tiles are thrown away, so browsers
    don't keep showing tiles from an older chart style (they cache them a week) */
 var ENC_VER=<?php echo (int) ( defined( 'OYC_ENC_VER' ) ? OYC_ENC_VER : 1 ); ?>;
@@ -1812,7 +1827,16 @@ var encLayer=L.layerGroup([encBase]);
    blue under 5 ft, grey contours, rocks), drawn from the NOAA ENC files by
    tools/build-chartbg.py into assets/chartbg. Land is transparent, so NOAA's
    chart (c5) shows through for the coast and names. */
-if(ENC_CV)encLayer.addLayer(L.tileLayer(SND_URL.replace(/soundings$/,'chartbg')+'/{z}/{x}/{y}.png?v='+encodeURIComponent(SND_V),{minZoom:9,maxZoom:13,maxNativeZoom:12,zIndex:3,bounds:SND_BOX,keepBuffer:4}));   /* zoom 13: the z12 tiles (512 px) at full size, under encMix */
+/* The build leaves out tiles that are all deep water (thousands of them
+   offshore), so a missing tile wholly inside a rectangle is drawn plain white;
+   tiles outside the rectangles aren't asked for. */
+var BG_WHITE='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4////fwAJ+wP9KobjigAAAABJRU5ErkJggg==',
+	BG_NONE='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==';
+var ChartBg=L.TileLayer.extend({
+	createTile:function(c,done){var t=L.TileLayer.prototype.createTile.call(this,c,done);t._oycC={x:c.x,y:c.y,z:c.z};return t;},
+	getTileUrl:function(c){return sndTileTouch(c)?L.TileLayer.prototype.getTileUrl.call(this,c):BG_NONE;},
+	_tileOnError:function(done,tile,e){var c=tile._oycC;if(c&&tile.src!==BG_WHITE){tile.src=sndTileIn(c)?BG_WHITE:BG_NONE;return;}done(e,tile);}});
+if(ENC_CV)encLayer.addLayer(new ChartBg(SND_URL.replace(/soundings$/,'chartbg')+'/{z}/{x}/{y}.png?v='+encodeURIComponent(SND_V),{minZoom:9,maxZoom:13,maxNativeZoom:12,zIndex:3,bounds:SND_BOX,keepBuffer:4}));   /* zoom 13: the z12 tiles (512 px) at full size, under encMix */
 if(ENC_CV&&ENC_CXP)encLayer.addLayer(new EncWMS(ENC_WMS,encOpts({minZoom:ENC_CEP?14:12,maxZoom:19,zIndex:4,encVar:'cx'+ENC_CV.slice(1),display_params:ENC_CXP})));
 /* encMix, zoom 13 (v1.7.540). Brad 2026-12-31: the soundings at zoom 13 were
    far too dense (NOAA's harbour charts with every sounding, cx5) and some areas
@@ -1835,9 +1859,7 @@ if(ENC_CV&&ENC_CEP){
 	var encAjax=function(k,c){return ENC_AJAX+'?action=oyc_enc_tile&z='+c.z+'&x='+c.x+'&y='+c.y+'&v='+k+ENC_FT+'&cv='+ENC_VER;};
 	var encFlat=function(d,j){return d[j+3]>200&&Math.abs(d[j]-175)<6&&Math.abs(d[j+1]-205)<6&&Math.abs(d[j+2]-225)<6;};
 	var encWhite=function(d,j){return d[j]>248&&d[j+1]>248&&d[j+2]>248;};
-	var encInBox=function(c){var n=Math.pow(2,c.z),lon0=c.x/n*360-180,lon1=(c.x+1)/n*360-180,
-		lat=function(y){var t=Math.PI-2*Math.PI*y/n;return 180/Math.PI*Math.atan(0.5*(Math.exp(t)-Math.exp(-t)));};
-		return SND_BOX.contains(L.latLngBounds([lat(c.y+1),lon0],[lat(c.y),lon1]));};
+	var encInBox=sndTileIn;
 	var EncMix=L.GridLayer.extend({
 		createTile:function(c,done){
 			var px=256,cv=document.createElement('canvas');cv.width=cv.height=px;var g=cv.getContext('2d');
@@ -1864,6 +1886,7 @@ function sndFile(z,c){var bz=z-2,k=z+'/'+(c.x>>2)+'_'+(c.y>>2);
 var SndLayer=L.GridLayer.extend({
 	createTile:function(c,done){
 		var cv=document.createElement('canvas'),R=window.devicePixelRatio>1?2:1;cv.width=cv.height=256*R;
+		if(!sndTileTouch(c)){setTimeout(function(){done(null,cv);},0);return cv;}
 		var M=24,tl=L.point(c.x*256,c.y*256);
 		/* soundings of this tile and a margin, from the (z-2) bucket(s) touching it */
 		var need={},ks=[[0,0],[-1,0],[1,0],[0,-1],[0,1]];ks.forEach(function(d){var q={x:c.x+d[0],y:c.y+d[1]};need[(q.x>>2)+'_'+(q.y>>2)]=q;});
@@ -2428,7 +2451,7 @@ function updatePins(ti){for(var i=0;i<pins.length;i++)pins[i].popup.setContent(p
    waypoints and offers them to approve or reject; when it can't find a way, it
    asks Claude, and checks Claude's waypoints the same way. Not for navigation:
    rocks, wrecks and buoys are not checked. */
-var SAFE_FT=[6,10,12,18,30,60],SAFE_MARGIN=4,SAFE_AREA=[38,-77,42.5,-69.5],DRAFT_KEY='oyc_wm_draft';/* SAFE_FT, SAFE_AREA must match OYC_ENC_SAFE_FT, OYC_ENC_AREA */
+var SAFE_FT=[6,10,12,18,30,60],SAFE_MARGIN=4,SAFE_AREA=[24,-82.5,42.5,-63],DRAFT_KEY='oyc_wm_draft';/* SAFE_FT, SAFE_AREA must match OYC_ENC_SAFE_FT, OYC_ENC_AREA */
 /* draft typed as 4'10", 4' 10, 4 10, 4ft 10in or 4.8 → feet; NaN if unreadable */
 function parseDraft(t){t=String(t||'').trim().replace(/[\u2019\u2032]/g,"'").replace(/[\u201d\u2033]/g,'"');
 	var m=t.match(/^(\d+(?:\.\d+)?)\s*(?:'|ft|feet)?\s*(?:(\d+(?:\.\d+)?)\s*(?:"|''|in|inches)?)?$/i);
@@ -2558,7 +2581,7 @@ function depLook(lat,lon){
 }
 function depRun(){
 	pins.forEach(function(p){var k=depKey(p);if(k in DEP.res||p._dragging)return;
-		if(!SND_BOX.contains([p.lat,p.lon])){DEP.res[k]=null;return;}
+		if(!sndIn(p.lat,p.lon)){DEP.res[k]=null;return;}
 		DEP.res[k]=undefined;
 		depLook(p.lat,p.lon).then(function(r){DEP.res[k]=r;
 			pins.forEach(function(q){if(depKey(q)===k)q.popup.setContent(pinContent(q,curTi));});
@@ -2571,7 +2594,7 @@ function depPick(pin,r){
 }
 /* Depth line for a pin's card / table row; orange when the charted depth is under the safety depth */
 function depNote(pin,cls){
-	var k=depKey(pin),r=DEP.res[k];if(r===undefined)return SND_BOX.contains([pin.lat,pin.lon])&&pins.length?'<span class="'+cls+'">Depth &hellip;</span>':'';
+	var k=depKey(pin),r=DEP.res[k];if(r===undefined)return sndIn(pin.lat,pin.lon)&&pins.length?'<span class="'+cls+'">Depth &hellip;</span>':'';
 	var d=depPick(pin,r);if(!d)return '';
 	var low=d.ft<safeFt();
 	return '<span class="'+cls+(low?' sw-shoal':'')+'" title="Nearest NOAA chart sounding; depths at chart datum (MLLW). Not for navigation.">Depth '+d.txt+' &middot; '+d.sub+(low?' &middot; under your '+safeFt()+' ft':'')+'</span>';
@@ -4393,7 +4416,7 @@ document.getElementById('chartSel').addEventListener('change',loadChart);
 /* ---------- layer toggles ---------- */
 /* ---- POI layers: reciprocal clubs + dock & dine (assets/map-pois.json) ----
    Always-on chips (not tied to a view tab); choice persists per visitor. */
-var poiClubs=L.layerGroup(),poiDine=L.layerGroup(),poiRest=L.layerGroup(),poiFuel=L.layerGroup(),poiAnch=L.layerGroup(),poiFish=L.layerGroup();
+var poiClubs=L.layerGroup(),poiDine=L.layerGroup(),poiRest=L.layerGroup(),poiFuel=L.layerGroup(),poiAnch=L.layerGroup(),poiFish=L.layerGroup(),poiMarina=L.layerGroup(),poiClear=L.layerGroup();
 var POI_HOME={lat:40.9486,lon:-73.7296};
 function poiNm(lat,lng){var R=3440.065,dLa=(lat-POI_HOME.lat)*Math.PI/180,dLo=(lng-POI_HOME.lon)*Math.PI/180,a=Math.sin(dLa/2)*Math.sin(dLa/2)+Math.cos(POI_HOME.lat*Math.PI/180)*Math.cos(lat*Math.PI/180)*Math.sin(dLo/2)*Math.sin(dLo/2);return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));}
 function poiDir(lat,lng){var la1=POI_HOME.lat*Math.PI/180,la2=lat*Math.PI/180,dLo=(lng-POI_HOME.lon)*Math.PI/180;var b=(Math.atan2(Math.sin(dLo)*Math.cos(la2),Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dLo))*180/Math.PI+360)%360;return ['N','NE','E','SE','S','SW','W','NW'][Math.round(b/45)%8];}
@@ -4403,12 +4426,12 @@ var POI_POP={className:'poi-pop',minWidth:250,maxWidth:290,autoPanPadding:[16,16
 /* re-measure once the card is on screen, so its width/height never come from a
    half-laid-out moment (tab switch, expand) */
 map.on('popupopen',function(e){var pp=e.popup;if(!pp||!/poi-pop/.test(pp.options.className||''))return;requestAnimationFrame(function(){if(pp.isOpen&&pp.isOpen())pp.update();});});
-var POI_KIND={club:'Reciprocal club',dine:'Dock &amp; dine',fuel:'Fuel dock',anc:'Anchorage',fish:'Fishing spot'};
+var POI_KIND={club:'Reciprocal club',dine:'Dock &amp; dine',fuel:'Fuel dock',anc:'Anchorage',fish:'Fishing spot',marina:'Marina',clear:'Customs &amp; check-in'};
 function poiPopup(p,kind){
 	var d=poiNm(p.lat,p.lng);
 	var sub=(POI_KIND[kind]||'')+' &middot; '+(d<10?d.toFixed(1):Math.round(d))+' nm '+poiDir(p.lat,p.lng)+(p.town?' &middot; '+p.town:'');
 	var links='<a href="#" class="pp-route" data-lat="'+p.lat+'" data-lng="'+p.lng+'">&#x2693; Add to route</a>';
-	if(p.url)links+='<a href="'+p.url+'" target="_blank" rel="noopener">Club site</a>';
+	if(p.url)links+='<a href="'+p.url+'" target="_blank" rel="noopener">'+(kind==='clear'?'SailClear (pre-arrival)':kind==='marina'?'Website':'Club site')+'</a>';
 	links+='<a href="https://www.google.com/search?q='+encodeURIComponent(p.q||p.name)+'" target="_blank" rel="noopener">'+(kind==='dine'?'Reviews on Google':'Search on Google')+'</a>';
 	return '<div class="pp-name">'+p.name+'</div><div class="pp-sub">'+sub+'</div>'+(p.desc?'<div class="pp-desc">'+p.desc+'</div>':'')+'<div class="pp-links">'+links+'</div>';
 }
@@ -4460,6 +4483,12 @@ fetch('<?php echo esc_url( get_template_directory_uri() ); ?>/assets/map-pois.js
 	var POI_ANCHOR='<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0b2a4a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2.2"/><path d="M12 7.2V21M12 21c-4 0-7.2-3-7.6-6.8M12 21c4 0 7.2-3 7.6-6.8M3 12.8l1.4 1.4 1.4-1.4M18.2 14.2l1.4-1.4 1.4 1.4M8.6 10h6.8"/></svg>';
 	(j.anc||[]).forEach(function(p){
 		L.marker([p.lat,p.lng],{icon:L.divIcon({className:'poi-mk',html:'<div class="poi-anc" title="'+String(p.name).replace(/"/g,'&quot;')+'">'+POI_ANCHOR+'</div>',iconSize:[0,0]}),zIndexOffset:800}).bindPopup(poiPopup(p,'anc'),POI_POP).addTo(poiAnch);
+	});
+	(j.marina||[]).forEach(function(p){
+		L.marker([p.lat,p.lng],{icon:L.divIcon({className:'poi-mk',html:'<div class="poi-marina" title="'+String(p.name).replace(/"/g,'&quot;')+'">M</div>',iconSize:[0,0]}),zIndexOffset:810}).bindPopup(poiPopup(p,'marina'),POI_POP).addTo(poiMarina);
+	});
+	(j.clear||[]).forEach(function(p){
+		L.marker([p.lat,p.lng],{icon:L.divIcon({className:'poi-mk',html:'<div class="poi-clear" title="'+String(p.name).replace(/"/g,'&quot;')+'">Q</div>',iconSize:[0,0]}),zIndexOffset:900}).bindPopup(poiPopup(p,'clear'),POI_POP).addTo(poiClear);
 	});
 	var POI_FISH='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12c2.6-4 6.1-6 10-6 3.6 0 6.3 2 8 6-1.7 4-4.4 6-8 6-3.9 0-7.4-2-10-6Z"/><path d="M2.5 12 .8 8.5M2.5 12 .8 15.5"/><circle cx="16.3" cy="10.6" r=".9" fill="#fff"/></svg>';
 	var fishMon=new Date().getMonth()+1;
@@ -4529,6 +4558,8 @@ map.on('zoomend',restZoom);restZoom();
 poiWire('tgRest',poiRestZ,'oyc_wm_rest',false);
 poiWire('tgFuel',poiFuel,'oyc_wm_fuel');
 poiWire('tgAnch',poiAnch,'oyc_wm_anch');
+poiWire('tgMarina',poiMarina,'oyc_wm_marina');
+poiWire('tgClear',poiClear,'oyc_wm_clear');
 poiWire('tgFish',poiFish,'oyc_wm_fish');
 poiWire('tgChart',encLayer,'oyc_wm_chart');
 /* "Add to route" inside a POI popup drops a REGULAR passage waypoint at the
@@ -5746,7 +5777,7 @@ map.whenReady(function(){setTimeout(drawGraticule,400);});
 (function(){
 	var bar=document.getElementById('presetBar'),drawer=document.getElementById('lyrDrawer'),btn=document.getElementById('lyrBtn');
 	if(!bar||!drawer||!btn)return;
-	var MANAGED=['tgArrows','tgIso','tgRadarOv','tgTemp','tgPrecip','tgWave','tgCur','tgGulf','tgLay','tgFleet','tgAis','tgRace','tgRaceTools','tgChart','tgClubs','tgDine','tgRest','tgFuel','tgAnch','tgFish'];
+	var MANAGED=['tgArrows','tgIso','tgRadarOv','tgTemp','tgPrecip','tgWave','tgCur','tgGulf','tgLay','tgFleet','tgAis','tgRace','tgRaceTools','tgChart','tgClubs','tgDine','tgRest','tgFuel','tgAnch','tgMarina','tgClear','tgFish'];
 	var PRESETS={
 		/* the Sail / Race / Fish / Cruise buttons were removed (v1.7.448): each of
 		   their layers is its own switch in the Layers drawer, and My chart keeps

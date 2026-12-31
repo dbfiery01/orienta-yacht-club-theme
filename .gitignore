@@ -36,3 +36,4 @@ error_log
 
 # Claude Code personal settings (not shared)
 .claude/settings.local.json
+__pycache__/

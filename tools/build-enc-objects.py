@@ -7,8 +7,8 @@ objects - rocks, wrecks, obstructions, buoys, beacons, lights, soundings,
 depth areas, and caution / restricted / cable / anchorage ... areas with
 their notes - read from NOAA's official ENC chart files, refreshed weekly.
 
-Input : the state ENC zips (charts.noaa.gov/ENCs/CT_ENCs.zip, NY_, RI_, MA_),
-        unzipped into one folder (ENC_ROOT/<cell>/<cell>.000 + .001... + .TXT).
+Input : NOAA ENC cells (ENC_ROOT/<cell>/<cell>.000 + .001... + .TXT): since
+        2026-12-31 NOAA's All-ENCs zip cut by tools/select-enc-cells.py.
 Needs : pip install pyogrio geopandas shapely   (GDAL's S-57 reader)
 Run   : python3 tools/build-enc-objects.py <unzipped-folder> <out-folder>
 Output: <out-folder>/t/{x}_{y}.json   one file per zoom-13 map tile:
@@ -33,7 +33,10 @@ import pyogrio
 from shapely.geometry import box, mapping
 from shapely.validation import make_valid
 
-S, W, N, E = 40.50, -74.10, 42.10, -69.90      # Long Island Sound to Cape Cod and the islands (same as soundings, 2026-12-31)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from chart_area import OUTER, RECTS, tile_touches  # noqa: E402
+
+S, W, N, E = OUTER                             # chart_area.py (LIS, Nantucket Shoals + lanes, offshore to Bermuda; 2026-12-31)
 Z = 13
 MARGIN = 0.15                                  # clip box = tile + 15% each side
 
@@ -119,7 +122,7 @@ def geom_out(g):
 
 def main(src, out):
     tiles = {}
-    meta = {'built': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'box': [S, W, N, E], 'cells': {}, 'counts': {}}
+    meta = {'built': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'box': [S, W, N, E], 'rects': RECTS, 'cells': {}, 'counts': {}}
     cells = {}
     for f in sorted(glob.glob(os.path.join(src, '**', '*.000'), recursive=True)):
         cells.setdefault(os.path.basename(f), f)
@@ -211,6 +214,9 @@ def main(src, out):
     print('tiles', len(tiles), 'bytes', size, file=sys.stderr)
 
 
+TOUCH = {}
+
+
 def add(tiles, band, feat, g, cov=False):
     w, s, e, n = g.bounds
     w, s, e, n = max(w, W), max(s, S), min(e, E), min(n, N)
@@ -220,6 +226,10 @@ def add(tiles, band, feat, g, cov=False):
     x1, y1 = tile_of(s, e)
     for x in range(x0, x1 + 1):
         for y in range(y0, y1 + 1):
+            if (x, y) not in TOUCH:
+                TOUCH[(x, y)] = tile_touches(Z, x, y)
+            if not TOUCH[(x, y)]:
+                continue
             if g.geom_type == 'Point':
                 part = g
             else:

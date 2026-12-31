@@ -24,7 +24,8 @@ BOXES = [(-73.82, 40.77, -72.25, 41.32),   # Long Island Sound (ymax 41.32 for M
          (-72.00, 41.00, -71.85, 41.10),   # Montauk
          (-72.30, 41.10, -72.20, 41.20),   # Orient Point
          (-72.45, 41.20, -71.80, 41.40),   # Connecticut River to Watch Hill, Fishers Island
-         (-72.25, 40.98, -72.10, 41.10)]   # Three Mile Harbor
+         (-72.25, 40.98, -72.10, 41.10),   # Three Mile Harbor
+         (-64.92, 32.22, -64.62, 32.42)]   # Bermuda (Brad 2026-12-31)
 TOWNS = [('Mamaroneck, NY', 40.945, -73.728, 2.2), ('Manhasset Bay (Port Washington), NY', 40.832, -73.700, 2.6), ('Glen Cove, NY', 40.860, -73.640, 2.0),
          ('Great Neck, NY', 40.800, -73.740, 3.2),
          ('Oyster Bay, NY', 40.873, -73.530, 2.0), ('City Island, Bronx', 40.849, -73.786, 1.5),
@@ -49,8 +50,13 @@ TOWNS = [('Mamaroneck, NY', 40.945, -73.728, 2.2), ('Manhasset Bay (Port Washing
          ('Little Compton, RI', 41.468, -71.195, 1.8), ('Little Compton, RI', 41.495, -71.170, 1.2),
          ('Tiverton & Portsmouth, RI', 41.625, -71.210, 2.0), ('Jamestown, RI', 41.497, -71.367, 1.8), ('Galilee & Point Judith, RI', 41.380, -71.510, 2.0),
          ('Wickford, RI', 41.572, -71.448, 1.6), ('Bristol, RI', 41.670, -71.278, 1.8), ('Warren, RI', 41.728, -71.283, 1.5), ('East Greenwich, RI', 41.662, -71.448, 1.6),
-         ('Larchmont, NY', 40.920, -73.752, 1.8), ('New Rochelle, NY', 40.895, -73.780, 2.0), ('Rye, NY', 40.965, -73.680, 2.0), ('Port Chester, NY', 41.000, -73.665, 1.5)]
-ORDER = ['City Island, Bronx', 'New Rochelle, NY', 'Larchmont, NY', 'Mamaroneck, NY', 'Rye, NY', 'Port Chester, NY', 'Greenwich, CT', 'Stamford, CT', 'Norwalk, CT', 'Westport, CT', 'Southport, CT', 'Milford, CT', 'New Haven, CT', 'Branford & Stony Creek, CT', 'Guilford, CT', 'Clinton & Westbrook, CT', 'Old Saybrook, CT', 'Essex, CT', 'Old Lyme, CT', 'Niantic, CT', 'New London & Groton, CT', 'Noank, CT', 'Manhasset Bay (Port Washington), NY', 'Sea Cliff, NY', 'Glen Cove, NY', 'Bayville, NY', 'Oyster Bay, NY', 'Cold Spring Harbor, NY', 'Huntington & Centerport, NY', 'Northport, NY', 'Stony Brook & Setauket, NY', 'Port Jefferson, NY', 'Mount Sinai, NY', 'Mattituck, NY', 'Southold, NY', 'Greenport, NY', 'Shelter Island, NY', 'Orient, NY', 'Sag Harbor, NY', 'Three Mile Harbor, NY', 'Montauk, NY', 'Fishers Island, NY', 'Mystic, CT', 'Stonington, CT', 'Watch Hill, RI', 'Newport, RI', 'Jamestown, RI', 'Galilee & Point Judith, RI', 'Wickford, RI', 'East Greenwich, RI', 'Warren, RI', 'Bristol, RI', 'Tiverton & Portsmouth, RI', 'Little Compton, RI', 'Block Island, RI', 'Vineyard Haven, MA', 'Oak Bluffs, MA', 'Edgartown, MA', 'Menemsha, MA', 'Nantucket, MA', 'Great Neck, NY']
+         ('Larchmont, NY', 40.920, -73.752, 1.8), ('New Rochelle, NY', 40.895, -73.780, 2.0), ('Rye, NY', 40.965, -73.680, 2.0), ('Port Chester, NY', 41.000, -73.665, 1.5),
+         # Brad 2026-12-31: Bermuda (chart now reaches it)
+         ("St. George's, Bermuda", 32.381, -64.677, 1.6), ("St. David's, Bermuda", 32.364, -64.655, 1.2),
+         ('Hamilton, Bermuda', 32.293, -64.782, 2.2), ('Flatts, Bermuda', 32.322, -64.737, 1.0),
+         ('Dockyard, Bermuda', 32.326, -64.835, 1.5), ('Somerset, Bermuda', 32.300, -64.866, 1.3)]
+ORDER = ['City Island, Bronx', 'New Rochelle, NY', 'Larchmont, NY', 'Mamaroneck, NY', 'Rye, NY', 'Port Chester, NY', 'Greenwich, CT', 'Stamford, CT', 'Norwalk, CT', 'Westport, CT', 'Southport, CT', 'Milford, CT', 'New Haven, CT', 'Branford & Stony Creek, CT', 'Guilford, CT', 'Clinton & Westbrook, CT', 'Old Saybrook, CT', 'Essex, CT', 'Old Lyme, CT', 'Niantic, CT', 'New London & Groton, CT', 'Noank, CT', 'Manhasset Bay (Port Washington), NY', 'Sea Cliff, NY', 'Glen Cove, NY', 'Bayville, NY', 'Oyster Bay, NY', 'Cold Spring Harbor, NY', 'Huntington & Centerport, NY', 'Northport, NY', 'Stony Brook & Setauket, NY', 'Port Jefferson, NY', 'Mount Sinai, NY', 'Mattituck, NY', 'Southold, NY', 'Greenport, NY', 'Shelter Island, NY', 'Orient, NY', 'Sag Harbor, NY', 'Three Mile Harbor, NY', 'Montauk, NY', 'Fishers Island, NY', 'Mystic, CT', 'Stonington, CT', 'Watch Hill, RI', 'Newport, RI', 'Jamestown, RI', 'Galilee & Point Judith, RI', 'Wickford, RI', 'East Greenwich, RI', 'Warren, RI', 'Bristol, RI', 'Tiverton & Portsmouth, RI', 'Little Compton, RI', 'Block Island, RI', 'Vineyard Haven, MA', 'Oak Bluffs, MA', 'Edgartown, MA', 'Menemsha, MA', 'Nantucket, MA', 'Great Neck, NY',
+         "St. George's, Bermuda", "St. David's, Bermuda", 'Flatts, Bermuda', 'Hamilton, Bermuda', 'Dockyard, Bermuda', 'Somerset, Bermuda']
 CATS = {'restaurant', 'casual_eatery', 'bar', 'brewery', 'pub', 'cafe', 'coffee_shop', 'deli', 'sandwich_shop'}  # Brad 2026-12-31: keep cafes and delis
 PASTRY = {'bakery', 'patisserie_cake_shop', 'donut_shop', 'coffee_roastery', 'coffee_shop'}  # Brad 2026-12-31: add pastry and coffee shops
 TREATS = {'ice_cream_shop', 'dessert_shop', 'frozen_yogurt_shop', 'gelato', 'shaved_ice_shop', 'juice_bar',
@@ -60,7 +66,7 @@ DROPH = {'food_truck', 'grocery_store'}
 CHAINS = set()  # Brad 2026-12-31 wants chains like Dunkin' too
 BAD = re.compile(r'\b(llc|inc|corp|corporation|hospitality|management|catering|caterers|events?|holdings|group|quickserve|express)\b', re.I)
 # hand-checked bad rows (misplaced geocodes, duplicates of a sister listing)
-DROP = {'Bemelmans Bar, The Carlyle', 'John Philippides, Real Estate Agent', "Santa's Sleigh Station", 'Irish American Club', 'Ferry Boat Island', 'Martha S Vineyard', 'Fish Port, General Santos City,Philippines', 'Edgartown Yacht Club', 'Edgartown Reading Room', 'Kaitlin Miller', 'The Black Dog Water St. Bakery', 'The Cove Restaurant & Oyster Bar', 'Sea Cliff Boardwalk', 'Bimbo Bakeries', 'Prime', 'The Marinas at Harbor Point', 'Food By Flik', 'Harbor H Dr Restaurant', 'Rascal Flatts', 'Smithtown Bistro & Pub', "Sammy's Fish Box", 'Seafood Kingz 2'}
+DROP = {'Bemelmans Bar, The Carlyle', 'John Philippides, Real Estate Agent', "Santa's Sleigh Station", 'Irish American Club', 'Ferry Boat Island', 'Martha S Vineyard', 'Fish Port, General Santos City,Philippines', 'Edgartown Yacht Club', 'Edgartown Reading Room', 'Kaitlin Miller', 'The Black Dog Water St. Bakery', 'The Cove Restaurant & Oyster Bar', 'Sea Cliff Boardwalk', 'Bimbo Bakeries', 'Prime', 'The Marinas at Harbor Point', 'Food By Flik', 'Harbor H Dr Restaurant', 'Rascal Flatts', 'Smithtown Bistro & Pub', "Sammy's Fish Box", 'Seafood Kingz 2', "Queen's Club Building"}
 
 # Sub-types for the layer's switches (key -> cuisines from the Overture taxonomy leaf)
 TYPES = [('seafood', ['seafood', 'fish and chips']),

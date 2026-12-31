@@ -19,7 +19,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,22 +32,8 @@ jobs:
       - name: Install GDAL reader
         run: pip install pyogrio geopandas shapely
 
-      - name: Download NOAA ENC files (CT, NY, RI, MA)
-        run: |
-          mkdir -p /tmp/enc && cd /tmp/enc
-          for st in CT NY RI MA; do
-            ok=0
-            for i in 1 2 3; do
-              if curl -fsSL --retry 2 -o ${st}.zip "https://charts.noaa.gov/ENCs/${st}_ENCs.zip"; then ok=1; break; fi
-              sleep 20
-            done
-            if [ $ok = 0 ]; then
-              echo "charts.noaa.gov failed for $st; using the website's copy"
-              curl -fsSL -A 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36' \
-                -o ${st}.zip "https://www.orientayachtclub.com/wp-content/uploads/oyc-enc-src/${st}_ENCs.zip"
-            fi
-            unzip -qo ${st}.zip -d src
-          done
+      - name: Download NOAA ENC cells for the own-chart area (tools/chart_area.py)
+        run: tools/fetch-enc.sh /tmp/enc
 
       - name: Build
         run: python3 tools/build-enc-objects.py /tmp/enc/src /tmp/out
@@ -63,10 +49,8 @@ jobs:
 
       - name: Publish to enc-data branch
         run: |
-          cd /tmp/out
-          zip -qr9 /tmp/enc-objects.zip t meta.json
-          mkdir /tmp/pub && cd /tmp/pub
-          cp /tmp/enc-objects.zip /tmp/out/meta.json .
+          python3 tools/pack-enc-objects.py /tmp/out /tmp/pub    # parts under 100 MB each
+          cd /tmp/pub
           printf 'Built weekly by .github/workflows/enc-objects.yml from NOAA ENC files. Read by inc/enc-local.php.\n' > README.md
           git init -q -b enc-data
           git config user.name 'github-actions[bot]'
