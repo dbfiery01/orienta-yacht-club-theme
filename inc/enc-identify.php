@@ -394,6 +394,29 @@ function oyc_enc_id() {
 		wp_send_json( $hit );
 	}
 
+	/* v1.7.518: answer from the site's own copy of NOAA's chart files when it
+	   covers the spot (inc/enc-local.php); NOAA live only outside it */
+	if ( function_exists( 'oyc_enc_local_identify' ) && empty( $_GET['live'] ) ) {   // phpcs:ignore WordPress.Security.NonceVerification
+		$t0  = microtime( true );
+		$loc = oyc_enc_local_identify( $lat, $lon, $dlat, $dlon );
+		if ( is_array( $loc ) ) {
+			$out = array(
+				'ok'       => true,
+				'svc'      => $loc['svc'],
+				'source'   => 'local',
+				'built'    => $loc['built'],
+				'tried'    => array( array( 'svc' => $loc['svc'], 'ids' => 'local copy of NOAA ENC files (band ' . $loc['band'] . ')', 'features' => count( $loc['features'] ) ) ),
+				'features' => $loc['features'],
+				'errors'   => array(),
+				'more'     => false,
+				'query'    => array( 'lat' => $lat, 'lon' => $lon, 'z' => $z, 'dlat' => min( $dlat, 0.004 ), 'dlon' => min( $dlon, 0.005 ) ),
+				'ms'       => (int) round( 1000 * ( microtime( true ) - $t0 ) ),
+			);
+			header( 'Cache-Control: private, max-age=300' );
+			wp_send_json( $out );
+		}
+	}
+
 	/* rate limit NOAA lookups per visitor */
 	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
 	$rk = 'oyc_enc_id_rl_' . md5( $ip . '|' . gmdate( 'YmdHi' ) );
@@ -503,6 +526,11 @@ function oyc_enc_aids() {
 	list( $as, $aw, $an, $ae ) = array_map( 'floatval', explode( ',', defined( 'OYC_ENC_AREA' ) ? OYC_ENC_AREA : '38,-77,42.5,-69.5' ) );
 	if ( $no < $as || $so > $an || $e < $aw || $w > $ae ) {
 		wp_send_json( array( 'aids' => array() ) );
+	}
+	$loc = function_exists( 'oyc_enc_local_aids' ) ? oyc_enc_local_aids( $x, $y ) : null;   /* v1.7.518 */
+	if ( is_array( $loc ) ) {
+		header( 'Cache-Control: public, max-age=86400' );
+		wp_send_json( array( 'aids' => $loc, 'source' => 'local' ) );
 	}
 	$key = 'oyc_enc_aids_' . $x . '_' . $y;
 	$hit = get_transient( $key );

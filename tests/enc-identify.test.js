@@ -276,3 +276,24 @@ test('chart notes: links for the regulations they cite', () => {
 	const it = E.describe({ kind: 'area', layer_name: 'restricted_area', attrs: { OBJL: 112, INFORM: note }, geom: null }, { lat: 40.9, lon: -73.69 }, O);
 	assert.equal(it.rows.filter((r) => r[0] === 'Read').length, 2);
 });
+
+test('site copy of the chart files: note text, discharge restriction, buoy classes', () => {
+	/* No-Discharge Zone as tools/build-enc-objects.py stores it (US5NY1FI, off Bayville) */
+	const ndz = E.describe({ kind: 'area', svc: 'enc_harbour', layer_name: 'Restricted_Area_area',
+		attrs: { OBJL: 112, RESTRN: '16', INFORM: '40 CFR 140', TXTDSC: 'US381FIB.TXT', DSNM: 'US5NY1FI.000',
+			_TXTDSC: 'NO-DISCHARGE ZONE, 40 CFR 140\nUnder the Clean Water Act Section 312, all vessels operating within a No-Discharge Zone (NDZ) are completely prohibited from discharging any sewage.' },
+		geom: { type: 'area', rings: [[[40.92, -73.63], [40.93, -73.63], [40.93, -73.61], [40.92, -73.61], [40.92, -73.63]]] } },
+		{ lat: 40.9246, lon: -73.6202 }, O);
+	assert.equal(ndz.title, 'Restricted area');
+	const r = Object.fromEntries(ndz.rows.filter((x) => x.length === 2));
+	assert.equal(r.Restriction, 'discharging prohibited');
+	assert.match(r['Chart note'], /^NO-DISCHARGE ZONE/);
+	assert.equal(r['Chart note file'], undefined);
+	assert.ok(ndz.rows.some((x) => x[0] === 'Read' && /ecfr\.gov\/current\/title-40\/part-140/.test(x[2])));
+	assert.equal(r['From your tap'], 'tap is inside this area');
+	assert.equal(ndz.hazard, false);
+	/* numeric shape codes (GDAL) decode like ENC Direct's text */
+	const b = E.describe({ kind: 'buoy', attrs: { OBJL: 19, BOYSHP: 2, COLOUR: '6', OBJNAM: 'Special Buoy A' }, geom: { type: 'point', lat: 40.93, lon: -73.7 } }, { lat: 40.93, lon: -73.7 }, O);
+	assert.equal(b.title, 'Special purpose buoy');
+	assert.ok(b.rows.some((x) => x[0] === 'Shape' && x[1] === 'can (cylindrical)'));
+});
