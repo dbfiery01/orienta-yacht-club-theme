@@ -796,7 +796,8 @@ function oyc_wind_map_html( $embed = false ) {
 }
 /* nav-aid labels drawn over NOAA's (AIDS in the script) */
 #oycwm .aid-lbl{background:none;border:0;white-space:nowrap;pointer-events:none}
-#oycwm .aid-lbl span{display:block;width:max-content;background:rgba(255,255,255,.92);color:#111;font:700 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:0 3px;border-radius:3px;letter-spacing:.01em}
+#oycwm .aid-lbl .al-in{position:absolute;right:13px;top:-9px;text-align:right}
+#oycwm .aid-lbl span{display:block;width:max-content;margin-left:auto;background:rgba(255,255,255,.85);color:#111;font:700 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:0 3px;border-radius:3px;letter-spacing:.01em}
 #oycwm .aid-lbl .al-2{font-weight:600;font-size:11px;color:#333}
 #oycwm .pc-route{font-weight:700;color:#fff;font-size:.8rem}
 #oycwm .pc-route small{display:block;font-weight:500;color:#9fc3da;font-size:.68rem;margin-top:1px}
@@ -3043,8 +3044,8 @@ var IDN=(function(){
    out at this zoom") ── NOAA's chart pictures draw buoy/light labels in small
    thin italics and cut them off at tile edges (G C "1" read as a faint
    "G C" at zoom 16). From zoom 14, with the NOAA chart on, the map draws its
-   own label over NOAA's: dark text on a white backing, in the same spot
-   (right of the symbol), from NOAA's ENC data (admin-ajax oyc_enc_aids, one
+   own label beside NOAA's: dark text on a white backing, to the LEFT of the
+   symbol so NOAA's label (on the right) stays readable (Brad 2026-12-31), from NOAA's ENC data (admin-ajax oyc_enc_aids, one
    zoom-12 tile per request, cached a day; text built in assets/js/enc-identify.js
    aidLabel). Not for navigation. */
 (function(){
@@ -3062,8 +3063,8 @@ var IDN=(function(){
 		var spots={};   /* a buoy and its light share a spot */
 		aids.forEach(function(a){var k=a.lat.toFixed(4)+','+a.lon.toFixed(4);(spots[k]=spots[k]||[]).push(a);});
 		Object.keys(spots).forEach(function(k){if(drawn[k])return;var L1=E.aidLabel(spots[k]);if(!L1.l1)return;drawn[k]=1;
-			var a=spots[k][0],h='<span class="al-1">'+esc(L1.l1)+'</span>'+(L1.l2?'<span class="al-2">'+esc(L1.l2)+'</span>':'');
-			L.marker([a.lat,a.lon],{pane:'aidLblPane',interactive:false,keyboard:false,icon:L.divIcon({className:'aid-lbl',html:h,iconSize:null,iconAnchor:[-12,10]})}).addTo(grp);});
+			var a=spots[k][0],h='<div class="al-in"><span class="al-1">'+esc(L1.l1)+'</span>'+(L1.l2?'<span class="al-2">'+esc(L1.l2)+'</span>':'')+'</div>';
+			L.marker([a.lat,a.lon],{pane:'aidLblPane',interactive:false,keyboard:false,icon:L.divIcon({className:'aid-lbl',html:h,iconSize:[0,0],iconAnchor:[0,0]})}).addTo(grp);});
 	}
 	function refresh(){
 		if(!map.hasLayer(encLayer)||map.getZoom()<MINZ){if(Object.keys(drawn).length){grp.clearLayers();drawn={};}return;}
