@@ -17,6 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Fetch
         run: |
+          set +e
           mkdir -p tools/bda/raw; L=tools/bda/aton.log; : > $L
           for v in 110; do
             curl -sSL -m 300 -H 'Accept: application/json' -o tools/bda/raw/ngalol-$v.json -w "NGA $v HTTP %{http_code} %{size_download}\n" \
@@ -40,8 +41,10 @@ jobs:
           b = [r for r in rows if 'BERMUDA' in json.dumps(r).upper()]
           json.dump(b, open('tools/bda/raw/ngalol-bermuda.json', 'w'), indent=1)
           PY
+          head -c 600 tools/bda/raw/ngalol-110.json >> $L; echo >> $L
           rm -f tools/bda/raw/ngalol-110.json
       - name: Commit
+        if: always()
         run: |
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           rm -rf /tmp/keep; cp -r tools/bda /tmp/keep
