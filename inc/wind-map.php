@@ -510,6 +510,8 @@ function oyc_wind_map_html( $embed = false ) {
 #oycwm .erref-dot{display:block;width:9px;height:9px;border-radius:50%;background:#64748b;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
 #oycwm .erref-lbl{position:absolute;left:11px;top:-2px;font-weight:700;font-size:10px;color:#475569;text-shadow:0 0 3px #fff,0 0 3px #fff;white-space:nowrap}
 #oycwm .buoy-mk{background:none;border:none}
+#oycwm .bda-mk{background:none;border:none}
+#oycwm .bda-mk svg{display:block;filter:drop-shadow(0 0 1px #fff)}
 #oycwm .buoy-ic{position:relative;color:#0b2a4a;font-size:13px;font-weight:900;line-height:0;text-shadow:0 0 3px #fff,0 0 3px #fff;transform:translate(-50%,-50%)}
 #oycwm .buoy-lbl{position:absolute;left:11px;top:-8px;font-size:10px;font-weight:700;color:#0b2a4a;background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:5px;padding:2px 6px;line-height:1.2;white-space:nowrap;box-shadow:0 2px 6px rgba(11,42,74,.15)}
 #oycwm .hl-mk{background:none;border:none}
@@ -1147,7 +1149,7 @@ function oyc_wind_map_html( $embed = false ) {
 						<label title="Where to clear in to Bermuda: Customs &amp; Immigration on Ordnance Island, St. George&rsquo;s"><input type="checkbox" id="tgClear" checked> Customs &amp; check-in</label>
 						<label><input type="checkbox" id="tgFish" checked> Fishing spots</label>
 					</div>
-					<details class="lyr-help"><summary>About the chart and places</summary><span class="hint">NOAA chart = official electronic chart data (depths, buoys, lights, rocks), not for navigation &middot; Bermuda depths (no NOAA chart there) come from NOAA&rsquo;s 2013 Bermuda coastal elevation model, set to low water: a guide, not a survey chart &mdash; use the Admiralty charts for the reefs and Town Cut &middot; tap a pin for distance from OYC &amp; links &middot; fuel, anchorage and fishing notes are local knowledge — verify on the chart and call ahead &middot; Restaurants = restaurants, cafes, coffee, pastry and ice cream shops and delis within about a 5-minute walk of the water in the harbour towns from City Island to Nantucket (both shores of Long Island Sound, the Connecticut River, Shelter Island, Orient, Montauk, Fishers Island, Mystic, Stonington, Watch Hill, Newport, Narragansett Bay, the Sakonnet River, Block Island, Martha&rsquo;s Vineyard, Nantucket, and Bermuda: St. George&rsquo;s, Hamilton, Dockyard, Somerset); they show from zoom 12 in; listings from Overture Maps (overturemaps.org) and businesses change, so check before you go &middot; Marinas and Customs &amp; check-in are Bermuda: clear in at St. George&rsquo;s (Ordnance Island) before going anywhere else, and confirm the current rules with Bermuda Radio (VHF 16)</span></details>
+					<details class="lyr-help"><summary>About the chart and places</summary><span class="hint">NOAA chart = official electronic chart data (depths, buoys, lights, rocks), not for navigation &middot; Bermuda depths (no NOAA chart there) come from NOAA&rsquo;s 2013 Bermuda coastal elevation model, set to low water, and its buoys, lights, wrecks and rocks (from zoom 11) from OpenSeaMap (&copy; OpenStreetMap contributors), which is missing many channel buoys: a guide, not a survey chart &mdash; use the Admiralty charts for the reefs and Town Cut &middot; tap a pin for distance from OYC &amp; links &middot; fuel, anchorage and fishing notes are local knowledge — verify on the chart and call ahead &middot; Restaurants = restaurants, cafes, coffee, pastry and ice cream shops and delis within about a 5-minute walk of the water in the harbour towns from City Island to Nantucket (both shores of Long Island Sound, the Connecticut River, Shelter Island, Orient, Montauk, Fishers Island, Mystic, Stonington, Watch Hill, Newport, Narragansett Bay, the Sakonnet River, Block Island, Martha&rsquo;s Vineyard, Nantucket, and Bermuda: St. George&rsquo;s, Hamilton, Dockyard, Somerset); they show from zoom 12 in; listings from Overture Maps (overturemaps.org) and businesses change, so check before you go &middot; Marinas and Customs &amp; check-in are Bermuda: clear in at St. George&rsquo;s (Ordnance Island) before going anywhere else, and confirm the current rules with Bermuda Radio (VHF 16)</span></details>
 				</div>
 			</aside>
 			<div class="maprot" id="mapRot">
@@ -1911,6 +1913,47 @@ var SndLayer=L.GridLayer.extend({
 	}});
 var sndLayer=null;
 if(ENC_CV){sndLayer=new SndLayer({minZoom:9,maxZoom:13,zIndex:6,bounds:SND_BOX,keepBuffer:2});encLayer.addLayer(sndLayer);}
+/* Bermuda buoys and lights (v1.7.545; Brad 2026-12-31 "where are the buoys?").
+   NOAA doesn't chart Bermuda, so its chart has none there. These come from
+   OpenSeaMap (OpenStreetMap seamarks, ODbL) via tools/build-bda-aton.py into
+   assets/bda-aton.json, drawn in chart style from zoom 11 while the chart is on.
+   IALA B: green = keep to port entering, red = starboard. Not for navigation. */
+var bdaAton=L.layerGroup();
+(function(){
+	var BDA_MIN_Z=11,marks=null,shown=false;
+	function e(v){return String(v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+	var LC={R:'#d2232a',G:'#0a8a3a',Y:'#e0b400',W:'#d31fa8'};
+	function svg(k,c){
+		var flare='<path d="M9 9 L17 1 Q20 4 17 7 Z" fill="'+(LC[c]||'#d31fa8')+'" stroke="#fff" stroke-width=".6"/>';
+		switch(k){
+		case 'port':return '<svg width="20" height="20" viewBox="0 0 20 20"><rect x="5" y="7" width="8" height="9" fill="#0a8a3a" stroke="#000" stroke-width="1"/></svg>';
+		case 'stbd':return '<svg width="20" height="20" viewBox="0 0 20 20"><path d="M9 5 L14 16 L4 16 Z" fill="#d2232a" stroke="#000" stroke-width="1"/></svg>';
+		case 'port-b':return '<svg width="20" height="20" viewBox="0 0 20 20"><rect x="7" y="5" width="4" height="12" fill="#0a8a3a" stroke="#000" stroke-width="1"/></svg>';
+		case 'stbd-b':return '<svg width="20" height="20" viewBox="0 0 20 20"><rect x="7" y="5" width="4" height="12" fill="#d2232a" stroke="#000" stroke-width="1"/></svg>';
+		case 'card-n':case 'card-e':case 'card-s':case 'card-w':return '<svg width="20" height="20" viewBox="0 0 20 20"><rect x="7" y="4" width="5" height="14" fill="#e0b400" stroke="#000"/><rect x="7" y="4" width="5" height="6" fill="#111"/><path d="M9.5 0 L12.5 4 L6.5 4 Z" fill="#111"/></svg>';
+		case 'special':return '<svg width="20" height="20" viewBox="0 0 20 20"><path d="M5 5 L14 14 M14 5 L5 14" stroke="#e0b400" stroke-width="3"/></svg>';
+		case 'safe':return '<svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5" fill="#fff" stroke="#d2232a" stroke-width="3"/></svg>';
+		case 'danger':return '<svg width="20" height="20" viewBox="0 0 20 20"><rect x="6" y="6" width="8" height="8" fill="#111"/><rect x="6" y="9" width="8" height="2" fill="#d2232a"/></svg>';
+		case 'light':return '<svg width="20" height="20" viewBox="0 0 20 20"><circle cx="9" cy="9" r="2" fill="#111"/>'+flare+'</svg>';
+		case 'lighthouse':return '<svg width="22" height="22" viewBox="0 0 22 22"><path d="M11 2 L13.3 8.5 L20 8.6 L14.6 12.6 L16.6 19 L11 15.2 L5.4 19 L7.4 12.6 L2 8.6 L8.7 8.5 Z" fill="#d31fa8" stroke="#fff" stroke-width="1"/></svg>';
+		case 'wreck':return '<svg width="20" height="20" viewBox="0 0 20 20"><path d="M3 10 H17 M7 6 V14 M10 5 V15 M13 6 V14" stroke="#111" stroke-width="1.6"/></svg>';
+		case 'rock':return '<svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 4 V16 M4 10 H16 M6 6 L14 14 M14 6 L6 14" stroke="#111" stroke-width="1.4"/></svg>';
+		case 'ais':return '<svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5" fill="none" stroke="#d31fa8" stroke-width="1.6"/><circle cx="10" cy="10" r="1.6" fill="#d31fa8"/></svg>';}
+		return '';}
+	var KN={port:'Green lateral buoy (keep to port entering)',stbd:'Red lateral buoy (keep to starboard entering)','port-b':'Green lateral beacon','stbd-b':'Red lateral beacon','card-n':'North cardinal mark (pass to the north)','card-e':'East cardinal mark','card-s':'South cardinal mark','card-w':'West cardinal mark',special:'Special mark (yellow)',safe:'Safe water mark',danger:'Isolated danger mark',light:'Light',lighthouse:'Lighthouse',wreck:'Wreck',rock:'Rock',ais:'AIS aid to navigation (radio signal; may be a virtual mark with nothing on the water)'};
+	function build(){
+		bdaAton.clearLayers();
+		marks.forEach(function(m){
+			var html=svg(m[2],m[3]);if(!html)return;
+			var t='<b>'+e(m[4]||KN[m[2]]||'Mark')+'</b>'+(m[4]?'<br>'+e(KN[m[2]]||''):'')+(m[5]?'<br>'+e(m[5]):'')+'<br><small>Bermuda marks from OpenSeaMap (&copy; OpenStreetMap contributors, ODbL): incomplete, not for navigation.</small>';
+			L.marker([m[0],m[1]],{icon:L.divIcon({className:'bda-mk',html:html,iconSize:[20,20],iconAnchor:[10,10]}),title:(m[4]||KN[m[2]]||'')+(m[5]?' — '+m[5]:''),zIndexOffset:300,keyboard:false}).bindPopup(t).addTo(bdaAton);});}
+	function sync(){
+		var want=map.hasLayer(encLayer)&&map.getZoom()>=BDA_MIN_Z&&map.getBounds().intersects(L.latLngBounds([31.9,-65.3],[32.7,-64.3]));
+		if(want&&!marks){marks=[];
+			fetch(SND_URL.replace(/soundings$/,'bda-aton.json')+'?v='+encodeURIComponent(SND_V)).then(function(r){return r.ok?r.json():{marks:[]};}).then(function(j){marks=j.marks||[];build();sync();}).catch(function(){});return;}
+		if(want&&!shown){bdaAton.addTo(map);shown=true;}else if(!want&&shown){map.removeLayer(bdaAton);shown=false;}}
+	map.on('zoomend moveend layeradd layerremove',function(ev){if(ev.layer===bdaAton)return;sync();});
+})();
 /* The chart takes priority over the street map: NOAA's chart server often drops
    or times out a tile (worst right after a zoom, when it gets a burst of
    requests), and each lost tile left a square of the street map's blue water
