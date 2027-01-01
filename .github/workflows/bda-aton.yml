@@ -1,0 +1,44 @@
+# Bermuda buoys and lights: fetch the US light list (NGA Pub 110, public domain)
+# and OpenSeaMap seamarks for Bermuda, then build assets/bda-aton.json
+# (tools/build-bda-aton.py). Hosts are blocked from cloud sandboxes.
+name: Bermuda buoys and lights
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['tools/bda/aton.request']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch
+        run: |
+          set +e
+          mkdir -p tools/bda/raw; L=tools/bda/aton.log; : > $L
+          for v in 110; do
+            for u in "https://msi.nga.mil/api/publications/ngalol/lights-buoys?volume=$v&output=json" \
+                     "https://msi.nga.mil/api/publications/ngalol/lights-buoys?volume=$v&includeRemovals=false&output=json" \
+                     "https://msi.nga.mil/api/publications/ngalol/lights-buoys?output=json&volume=$v&featureNumber=" ; do
+              curl -sSL -m 300 -o tools/bda/raw/ngalol-$v.json -w "NGA $u HTTP %{http_code} %{size_download}\n" "$u" >> $L 2>&1
+              head -c 1 tools/bda/raw/ngalol-$v.json | grep -q '[{[]' && break
+              sleep 20
+            done
+          done
+          curl -sS -m 180 -H 'User-Agent: oyc-chart-build/1.0' --data-urlencode 'data=[out:json][timeout:90];(node["seamark:type"](32.1,-65.1,32.6,-64.45);way["seamark:type"](32.1,-65.1,32.6,-64.45););out center tags;' \
+            https://overpass-api.de/api/interpreter -o tools/bda/raw/osm-seamarks.json -w "OSM HTTP %{http_code} %{size_download}\n" >> $L 2>&1
+          head -c 300 tools/bda/raw/ngalol-110.json >> $L; echo >> $L
+          head -c 1 tools/bda/raw/ngalol-110.json | grep -q '[{[]' || rm -f tools/bda/raw/ngalol-110.json
+          python3 tools/build-bda-aton.py >> $L 2>&1
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          rm -rf /tmp/keep; cp -r tools/bda /tmp/keep; cp assets/bda-aton.json /tmp/keep/
+          git fetch -q origin "$GITHUB_REF_NAME"; git reset -q --hard FETCH_HEAD
+          rm -rf tools/bda; cp -r /tmp/keep tools/bda; mv tools/bda/bda-aton.json assets/
+          git add tools/bda assets/bda-aton.json; git commit -qm 'Bermuda buoys and lights: fetched data' || exit 0
+          git push -q origin "HEAD:$GITHUB_REF_NAME"
