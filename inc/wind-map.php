@@ -1139,6 +1139,7 @@ function oyc_wind_map_html( $embed = false ) {
 				<div class="layers lyr-sec" id="poiLayers">
 					<div class="lyr-g" role="group" aria-labelledby="lyrGP"><h3 id="lyrGP">Chart &amp; places</h3>
 						<label><input type="checkbox" id="tgChart" checked> NOAA chart</label>
+						<label title="Satellite and aerial photo under the soundings, buoys and pins: reefs, sand and channels show as colour (Bermuda especially)"><input type="checkbox" id="tgSat"> Satellite</label>
 						<label><input type="checkbox" id="tgClubs" checked> Reciprocal clubs</label>
 						<label><input type="checkbox" id="tgDine" checked> Dock &amp; dine</label>
 						<label title="Restaurants, cafes, coffee, pastry and ice cream shops and delis within about a 5-minute walk of the water in the harbour towns from City Island to Nantucket (both shores of Long Island Sound, the Connecticut River, Shelter Island, Orient, Montauk, Fishers Island, Mystic, Stonington, Watch Hill, Newport, Narragansett Bay, the Sakonnet River, Block Island, Martha&rsquo;s Vineyard, Nantucket, Bermuda) (zoom in to see them)"><input type="checkbox" id="tgRest"> Restaurants</label>
@@ -1149,7 +1150,7 @@ function oyc_wind_map_html( $embed = false ) {
 						<label title="Where to clear in to Bermuda: Customs &amp; Immigration on Ordnance Island, St. George&rsquo;s"><input type="checkbox" id="tgClear" checked> Customs &amp; check-in</label>
 						<label><input type="checkbox" id="tgFish" checked> Fishing spots</label>
 					</div>
-					<details class="lyr-help"><summary>About the chart and places</summary><span class="hint">NOAA chart = official electronic chart data (depths, buoys, lights, rocks), not for navigation &middot; Bermuda depths (no NOAA chart there) come from NOAA&rsquo;s 2013 Bermuda coastal elevation model, set to low water, and its buoys, lights, wrecks and rocks (from zoom 11) from OpenSeaMap (&copy; OpenStreetMap contributors), which is missing many channel buoys: a guide, not a survey chart &mdash; use the Admiralty charts for the reefs and Town Cut &middot; tap a pin for distance from OYC &amp; links &middot; fuel, anchorage and fishing notes are local knowledge — verify on the chart and call ahead &middot; Restaurants = restaurants, cafes, coffee, pastry and ice cream shops and delis within about a 5-minute walk of the water in the harbour towns from City Island to Nantucket (both shores of Long Island Sound, the Connecticut River, Shelter Island, Orient, Montauk, Fishers Island, Mystic, Stonington, Watch Hill, Newport, Narragansett Bay, the Sakonnet River, Block Island, Martha&rsquo;s Vineyard, Nantucket, and Bermuda: St. George&rsquo;s, Hamilton, Dockyard, Somerset); they show from zoom 12 in; listings from Overture Maps (overturemaps.org) and businesses change, so check before you go &middot; Marinas and Customs &amp; check-in are Bermuda: clear in at St. George&rsquo;s (Ordnance Island) before going anywhere else, and confirm the current rules with Bermuda Radio (VHF 16)</span></details>
+					<details class="lyr-help"><summary>About the chart and places</summary><span class="hint">NOAA chart = official electronic chart data (depths, buoys, lights, rocks), not for navigation &middot; Satellite = a photo under the chart&rsquo;s soundings, buoys and pins (<?php echo function_exists( 'oyc_sat_esri_key' ) && oyc_sat_esri_key() ? 'Esri World Imagery' : 'Sentinel-2 cloudless by EOX, 10 m'; ?>); in clear water such as Bermuda&rsquo;s, reefs show dark and sand pale, a useful cross-check on the depths but not a chart, and photos can be years old &middot; Bermuda depths (no NOAA chart there) come from NOAA&rsquo;s 2013 Bermuda coastal elevation model, set to low water, and its buoys, lights, wrecks and rocks (from zoom 11) from OpenSeaMap (&copy; OpenStreetMap contributors), which is missing many channel buoys: a guide, not a survey chart &mdash; use the Admiralty charts for the reefs and Town Cut &middot; tap a pin for distance from OYC &amp; links &middot; fuel, anchorage and fishing notes are local knowledge — verify on the chart and call ahead &middot; Restaurants = restaurants, cafes, coffee, pastry and ice cream shops and delis within about a 5-minute walk of the water in the harbour towns from City Island to Nantucket (both shores of Long Island Sound, the Connecticut River, Shelter Island, Orient, Montauk, Fishers Island, Mystic, Stonington, Watch Hill, Newport, Narragansett Bay, the Sakonnet River, Block Island, Martha&rsquo;s Vineyard, Nantucket, and Bermuda: St. George&rsquo;s, Hamilton, Dockyard, Somerset); they show from zoom 12 in; listings from Overture Maps (overturemaps.org) and businesses change, so check before you go &middot; Marinas and Customs &amp; check-in are Bermuda: clear in at St. George&rsquo;s (Ordnance Island) before going anywhere else, and confirm the current rules with Bermuda Radio (VHF 16)</span></details>
 				</div>
 			</aside>
 			<div class="maprot" id="mapRot">
@@ -4605,6 +4606,34 @@ poiWire('tgMarina',poiMarina,'oyc_wm_marina');
 poiWire('tgClear',poiClear,'oyc_wm_clear');
 poiWire('tgFish',poiFish,'oyc_wm_fish');
 poiWire('tgChart',encLayer,'oyc_wm_chart');
+/* Satellite (v1.7.546; Brad 2027-01-01 asked for Google Earth-style photos of
+   Bermuda). Google's imagery can't be used in another map, so: Esri World
+   Imagery when an ArcGIS key is saved (Settings > Satellite photos, inc/satellite.php),
+   else EOX Sentinel-2 cloudless 2024 (CC BY-NC-SA, non-commercial). Everywhere,
+   not only Bermuda. zIndex 5 puts the photo over the chart's water fills
+   (encBase 2, chartBg 3, cx/encMix 4) so it isn't hidden under white water, and
+   under our soundings (6) and every marker (buoys, pins, waypoints). NOAA's
+   buoys, lights, rocks and wrecks are baked into its filled tiles, so with the
+   chart on, satAids asks NOAA for just those (layers 3 and 6, transparent) on
+   top of the photo from zoom 11. */
+var SAT_ESRI=<?php echo wp_json_encode( function_exists( 'oyc_sat_esri_key' ) ? oyc_sat_esri_key() : '' ); ?>;
+var satLayer=SAT_ESRI
+	?L.tileLayer('https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token='+encodeURIComponent(SAT_ESRI),{maxZoom:19,maxNativeZoom:18,zIndex:5,keepBuffer:4,attribution:'Imagery: Esri, Maxar, Earthstar Geographics, and the GIS User Community'})
+	:L.tileLayer('https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg',{maxZoom:19,maxNativeZoom:15,zIndex:5,keepBuffer:4,attribution:'<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless - https://s2maps.eu</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)'});
+var SatAidsWMS=EncWMS.extend({getTileUrl:function(c){return this.noaaUrl(c);}});
+var satAids=new SatAidsWMS(ENC_WMS,encOpts({layers:'3,6',minZoom:11,maxZoom:19,zIndex:6,keepBuffer:2}));
+(function(){
+	var cb=document.getElementById('tgSat');if(!cb)return;
+	try{cb.checked=localStorage.getItem('oyc_wm_sat')==='1';}catch(e){}
+	function sync(){
+		if(cb.checked){if(!map.hasLayer(satLayer))satLayer.addTo(map);}else if(map.hasLayer(satLayer))map.removeLayer(satLayer);
+		var aids=cb.checked&&map.hasLayer(encLayer);
+		if(aids&&!map.hasLayer(satAids))satAids.addTo(map);else if(!aids&&map.hasLayer(satAids))map.removeLayer(satAids);
+	}
+	cb.addEventListener('change',function(){try{localStorage.setItem('oyc_wm_sat',cb.checked?'1':'0');}catch(e){}sync();});
+	map.on('layeradd layerremove',function(ev){if(ev.layer===encLayer)sync();});
+	sync();
+})();
 /* "Add to route" inside a POI popup drops a REGULAR passage waypoint at the
    destination via addPin() — same pin as a map click, so it's draggable,
    numbered, forecast-fetching and GPX/CSV-exportable, and the route line runs
@@ -5820,7 +5849,7 @@ map.whenReady(function(){setTimeout(drawGraticule,400);});
 (function(){
 	var bar=document.getElementById('presetBar'),drawer=document.getElementById('lyrDrawer'),btn=document.getElementById('lyrBtn');
 	if(!bar||!drawer||!btn)return;
-	var MANAGED=['tgArrows','tgIso','tgRadarOv','tgTemp','tgPrecip','tgWave','tgCur','tgGulf','tgLay','tgFleet','tgAis','tgRace','tgRaceTools','tgChart','tgClubs','tgDine','tgRest','tgFuel','tgAnch','tgMarina','tgClear','tgFish'];
+	var MANAGED=['tgArrows','tgIso','tgRadarOv','tgTemp','tgPrecip','tgWave','tgCur','tgGulf','tgLay','tgFleet','tgAis','tgRace','tgRaceTools','tgChart','tgSat','tgClubs','tgDine','tgRest','tgFuel','tgAnch','tgMarina','tgClear','tgFish'];
 	var PRESETS={
 		/* the Sail / Race / Fish / Cruise buttons were removed (v1.7.448): each of
 		   their layers is its own switch in the Layers drawer, and My chart keeps
