@@ -1,4 +1,6 @@
-NGA 110 HTTP 503 27126
+NGA https://msi.nga.mil/api/publications/ngalol/lights-buoys?volume=110&output=json HTTP 503 27127
+NGA https://msi.nga.mil/api/publications/ngalol/lights-buoys?volume=110&includeRemovals=false&output=json HTTP 503 27128
+NGA https://msi.nga.mil/api/publications/ngalol/lights-buoys?output=json&volume=110&featureNumber= HTTP 503 27128
 OSM HTTP 200 28250
 Traceback (most recent call last):
   File "<stdin>", line 2, in <module>
