@@ -20,8 +20,13 @@ jobs:
           set +e
           mkdir -p tools/bda/raw; L=tools/bda/aton.log; : > $L
           for v in 110; do
-            curl -sSL -m 300 -H 'Accept: application/json' -o tools/bda/raw/ngalol-$v.json -w "NGA $v HTTP %{http_code} %{size_download}\n" \
-              "https://msi.nga.mil/api/publications/ngalol/lights-buoys?volume=$v&includeRemovals=false&output=json" >> $L 2>&1 || echo "NGA failed" >> $L
+            for u in "https://msi.nga.mil/api/publications/ngalol/lights-buoys?volume=$v&output=json" \
+                     "https://msi.nga.mil/api/publications/ngalol/lights-buoys?volume=$v&includeRemovals=false&output=json" \
+                     "https://msi.nga.mil/api/publications/ngalol/lights-buoys?output=json&volume=$v&featureNumber=" ; do
+              curl -sSL -m 300 -o tools/bda/raw/ngalol-$v.json -w "NGA $u HTTP %{http_code} %{size_download}\n" "$u" >> $L 2>&1
+              head -c 1 tools/bda/raw/ngalol-$v.json | grep -q '[{[]' && break
+              sleep 20
+            done
           done
           curl -sS -m 180 -H 'User-Agent: oyc-chart-build/1.0' --data-urlencode 'data=[out:json][timeout:90];(node["seamark:type"](32.1,-65.1,32.6,-64.45);way["seamark:type"](32.1,-65.1,32.6,-64.45););out center tags;' \
             https://overpass-api.de/api/interpreter -o tools/bda/raw/osm-seamarks.json -w "OSM HTTP %{http_code} %{size_download}\n" >> $L 2>&1
