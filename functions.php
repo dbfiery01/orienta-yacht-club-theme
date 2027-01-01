@@ -192,6 +192,7 @@ require_once get_template_directory() . '/inc/nav-disclaimer.php';
  * AIS ships on the wind map (aisstream.io, key in Settings → AIS ships).
  */
 require_once get_template_directory() . '/inc/ais.php';
+require_once get_template_directory() . '/inc/satellite.php';
 
 /*
  * Nav weather glyph + its cached conditions proxy. Loaded here (not just from
