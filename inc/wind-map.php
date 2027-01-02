@@ -3174,6 +3174,10 @@ var IDN=(function(){
 		if(!S.on||e.target===mc)return;   /* bare map: map.on('click') below handles it */
 		if(e.target.closest&&e.target.closest('.leaflet-popup-pane,.leaflet-control-container,.leaflet-popup'))return;
 		if(down&&Math.abs(e.clientX-down[0])+Math.abs(e.clientY-down[1])>6)return;
+		/* our own place pins (restaurants, clubs, fuel, anchorages ...): open their
+		   card as usual AND identify the spot (Brad 2027-01-02: with Identify on, a
+		   tap on Leno's Clam Bar showed only "no named place") */
+		if(e.target.closest&&e.target.closest('.poi-mk')){tap(map.mouseEventToLatLng(e));return;}
 		e.preventDefault();e.stopPropagation();
 		tap(map.mouseEventToLatLng(e));
 	},true);
