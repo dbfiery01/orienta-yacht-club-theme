@@ -532,7 +532,8 @@ function oyc_enc_aids() {
 	if ( is_array( $loc ) ) {
 		header( 'Cache-Control: public, max-age=86400' );
 		$clr = function_exists( 'oyc_enc_local_clearances' ) ? oyc_enc_local_clearances( $x, $y ) : null;   /* v1.7.547 bridge clearances */
-		wp_send_json( array( 'aids' => $loc, 'clr' => is_array( $clr ) ? $clr : array(), 'source' => 'local' ) );
+		$geo = function_exists( 'oyc_enc_local_bridge_geo' ) ? oyc_enc_local_bridge_geo( $x, $y ) : array();   /* v1.7.552 bridge shapes */
+		wp_send_json( array( 'aids' => $loc, 'clr' => is_array( $clr ) ? $clr : array(), 'geo' => $geo, 'source' => 'local' ) );
 	}
 	$key = 'oyc_enc_aids_' . $x . '_' . $y;
 	$hit = get_transient( $key );

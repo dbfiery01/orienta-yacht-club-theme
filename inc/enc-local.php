@@ -293,6 +293,57 @@ function oyc_enc_local_aids( $x12, $y12 ) {
 	return $aids;
 }
 
+
+/* Bridge spans and overhead cables/pipelines as drawn shapes (Brad 2027-01-02:
+   the NOAA chart over the street map washes the bridges out, so draw them
+   ourselves above it). From the 4 z13 tiles under z12 tile x,y, the
+   largest-scale band present in each tile, duplicates (a feature kept in
+   several tiles) dropped. {k: 'b'|'o', t: 'a'|'l', c: rings or paths}. */
+function oyc_enc_local_bridge_geo( $x12, $y12 ) {
+	$m = oyc_enc_local_meta();
+	if ( ! $m || ( isset( $m['z'] ) ? (int) $m['z'] : OYC_ENC_LOCAL_Z ) !== 13 ) {
+		return array();
+	}
+	$out  = array();
+	$seen = array();
+	for ( $dx = 0; $dx < 2; $dx++ ) {
+		for ( $dy = 0; $dy < 2; $dy++ ) {
+			$t = oyc_enc_local_tile( 2 * $x12 + $dx, 2 * $y12 + $dy );
+			if ( empty( $t['f'] ) ) {
+				continue;
+			}
+			$fs  = array();
+			$top = -1;
+			foreach ( $t['f'] as $f ) {
+				if ( in_array( $f['k'], array( 'bridge', 'overhead' ), true ) && ! empty( $f['g']['type'] ) ) {
+					$fs[] = $f;
+					$top  = max( $top, (int) $f['b'] );
+				}
+			}
+			foreach ( $fs as $f ) {
+				if ( (int) $f['b'] !== $top ) {
+					continue;
+				}
+				$area = 'area' === $f['g']['type'];
+				$c    = $area ? ( isset( $f['g']['rings'] ) ? $f['g']['rings'] : array() ) : ( isset( $f['g']['paths'] ) ? $f['g']['paths'] : array() );
+				if ( ! $c ) {
+					continue;
+				}
+				$h = md5( $f['k'] . wp_json_encode( $c ) );
+				if ( isset( $seen[ $h ] ) ) {
+					continue;
+				}
+				$seen[ $h ] = 1;
+				$out[]      = array( 'k' => 'bridge' === $f['k'] ? 'b' : 'o', 't' => $area ? 'a' : 'l', 'c' => $c );
+				if ( count( $out ) >= 400 ) {
+					return $out;
+				}
+			}
+		}
+	}
+	return $out;
+}
+
 /**
  * Bridges, overhead cables and overhead pipes with a charted clearance in one
  * zoom-12 tile from the local copy (Brad 2027-01-02: "bridges don't have
