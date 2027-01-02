@@ -352,6 +352,16 @@ function oyc_enc_local_clearances( $x12, $y12 ) {
 		return ( empty( $b['a']['_CP'] ) ? 0 : 1 ) <=> ( empty( $a['a']['_CP'] ) ? 0 : 1 ) ?: $b['b'] <=> $a['b'];
 	} );
 	$ft = 3.28084;
+	/* a chart-only span within ~150 m of a Coast Pilot one, with the same height
+	   to within a metre, is the same span (chart 42.6 m vs Coast Pilot 140 ft) */
+	$same = function ( $p, $v, $c, $o ) {
+		foreach ( array( 'v' => $v, 'vc' => $c, 'vo' => $o ) as $k => $x ) {
+			if ( null !== $x && isset( $p[ $k ] ) && abs( $p[ $k ] - $x ) <= 1 ) {
+				return true;
+			}
+		}
+		return false;
+	};
 	foreach ( $pick as $f ) {
 		$a  = $f['a'];
 		$cp = ! empty( $a['_CP'] ) && is_array( $a['_CP'] ) ? $a['_CP'] : null;
@@ -377,7 +387,7 @@ function oyc_enc_local_clearances( $x12, $y12 ) {
 		$dup = false;
 		foreach ( $out as $i => $p ) {   /* the same span from a smaller-scale chart, or twice in one tile's margins; a chart-only copy of a Coast Pilot span */
 			$near = abs( $p['lat'] - $lat ) < 0.0015 && abs( $p['lon'] - $lon ) < 0.002;
-			if ( $near && ( $seen[ $i ] === $sig || ( ! $cp && ! empty( $p['cp'] ) && $p['k'] === $f['k'] && abs( $p['lat'] - $lat ) < 0.0009 && abs( $p['lon'] - $lon ) < 0.0012 ) ) ) {
+			if ( $near && ( $seen[ $i ] === $sig || ( ! $cp && ! empty( $p['cp'] ) && $p['k'] === $f['k'] && ( ( abs( $p['lat'] - $lat ) < 0.0009 && abs( $p['lon'] - $lon ) < 0.0012 ) || $same( $p, $v, $c, $o ) ) ) ) ) {
 				$dup = true;
 				break;
 			}
