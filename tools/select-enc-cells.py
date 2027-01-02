@@ -10,7 +10,7 @@ warnings.filterwarnings('ignore')
 os.environ['OGR_S57_OPTIONS'] = 'SPLIT_MULTIPOINT=ON,ADD_SOUNDG_DEPTH=ON,UPDATES=APPLY'
 import pyogrio
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from chart_area import touches  # noqa: E402
+from chart_area import ID_RECTS, touches  # noqa: E402
 
 src, out = sys.argv[1], sys.argv[2]
 os.makedirs(out, exist_ok=True)
@@ -26,7 +26,7 @@ for f in sorted(glob.glob(os.path.join(src, '**', '*.000'), recursive=True)):
         continue
     if not len(b[0]):
         continue
-    if not touches(float(b[1].min()), float(b[0].min()), float(b[3].max()), float(b[2].max())):
+    if not touches(float(b[1].min()), float(b[0].min()), float(b[3].max()), float(b[2].max()), rects=ID_RECTS):
         continue
     d = os.path.join(out, c)
     if not os.path.exists(d):
