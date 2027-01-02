@@ -3224,14 +3224,25 @@ var IDN=(function(){
 	var E=window.OYCENC;if(!E||!E.clrLabel)return;
 	var MINZ=13;
 	map.createPane('clrLblPane');var pn=map.getPane('clrLblPane');pn.style.zIndex=452;pn.style.pointerEvents='none';
+	/* bridge spans and overhead cables drawn above the NOAA chart, which
+	   washes out the street map's bridges (Brad 2027-01-02) */
+	map.createPane('brgPane');var bp=map.getPane('brgPane');bp.style.zIndex=451;bp.style.pointerEvents='none';
+	var brR=L.svg({pane:'brgPane',padding:0.3}),bgrp=L.layerGroup().addTo(map),gdrawn={};
 	var grp=L.layerGroup().addTo(map),files={},drawn={};
 	function tileOf(lat,lon){var n=4096,s=Math.sin(lat*Math.PI/180);return [Math.floor((lon+180)/360*n),Math.floor((0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n)];}
 	function get(x,y){var k=x+'_'+y;
 		if(!files[k])files[k]=fetch(AJAX+'?action=oyc_enc_aids&x='+x+'&y='+y).then(function(r){return r.ok?r.json():{};})
-			.then(function(j){if(j.partial)delete files[k];return j.clr||[];}).catch(function(){delete files[k];return [];});
+			.then(function(j){if(j.partial)delete files[k];return {clr:j.clr||[],geo:j.geo||[]};}).catch(function(){delete files[k];return {clr:[],geo:[]};});
 		return files[k];}
 	function esc(v){return String(v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-	function draw(list){
+	function shapes(geo){
+		geo.forEach(function(g){var f=g.c&&g.c[0]&&g.c[0][0];if(!f)return;var k=g.k+g.t+f[0]+','+f[1]+','+g.c[0].length;if(gdrawn[k])return;gdrawn[k]=1;
+			if(g.t==='a')L.polygon(g.c,{renderer:brR,interactive:false,stroke:true,color:'#3a3a3a',weight:1,fillColor:'#5a5a5a',fillOpacity:0.85}).addTo(bgrp);
+			else if(g.k==='b')L.polyline(g.c,{renderer:brR,interactive:false,color:'#4a4a4a',weight:4,opacity:0.9,lineCap:'butt'}).addTo(bgrp);
+			else L.polyline(g.c,{renderer:brR,interactive:false,color:'#b0127e',weight:2,opacity:0.9,dashArray:'6 4'}).addTo(bgrp);});
+	}
+	function draw(r){
+		shapes(r.geo);var list=r.clr;
 		list.forEach(function(c){var k=c.lat.toFixed(5)+','+c.lon.toFixed(5);if(drawn[k])return;var t=E.clrLabel(c);if(!t.l1)return;drawn[k]=1;
 			var h='<div class="cl-in" title="'+esc(c.n||'')+'">'+esc(t.l1)+(t.l2?'<span class="cl-2">'+esc(t.l2)+'</span>':'')+'</div>';
 			marks.push(L.marker([c.lat,c.lon],{pane:'clrLblPane',interactive:false,keyboard:false,icon:L.divIcon({className:'clr-lbl',html:h,iconSize:[0,0],iconAnchor:[0,0]})}).addTo(grp));});
@@ -3254,7 +3265,7 @@ var IDN=(function(){
 			placed.push([x0,it.p.y-it.h/2+dy,x1,it.p.y+it.h/2+dy]);});
 	}
 	function refresh(){
-		if(!map.hasLayer(encLayer)||map.getZoom()<MINZ){if(Object.keys(drawn).length){grp.clearLayers();drawn={};marks=[];}return;}
+		if(!map.hasLayer(encLayer)||map.getZoom()<MINZ){if(Object.keys(drawn).length||Object.keys(gdrawn).length){grp.clearLayers();bgrp.clearLayers();drawn={};gdrawn={};marks=[];}return;}
 		var b=map.getBounds().pad(0.1),t0=tileOf(b.getNorth(),b.getWest()),t1=tileOf(b.getSouth(),b.getEast());
 		if((t1[0]-t0[0]+1)*(t1[1]-t0[1]+1)>16)return;
 		for(var x=t0[0];x<=t1[0];x++)for(var y=t0[1];y<=t1[1];y++)get(x,y).then(function(l){if(map.getZoom()>=MINZ&&map.hasLayer(encLayer))draw(l);});
