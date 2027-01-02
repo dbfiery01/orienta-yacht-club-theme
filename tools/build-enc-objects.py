@@ -34,7 +34,7 @@ from shapely.geometry import box, mapping
 from shapely.validation import make_valid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from chart_area import OUTER, RECTS, tile_touches  # noqa: E402
+from chart_area import ID_OUTER as OUTER, ID_RECTS as RECTS, tile_touches  # noqa: E402
 
 S, W, N, E = OUTER                             # chart_area.py (LIS, Nantucket Shoals + lanes, offshore to Bermuda; 2026-12-31)
 Z = 13
@@ -238,7 +238,7 @@ def add(tiles, band, feat, g, cov=False):
     for x in range(x0, x1 + 1):
         for y in range(y0, y1 + 1):
             if (x, y) not in TOUCH:
-                TOUCH[(x, y)] = tile_touches(Z, x, y)
+                TOUCH[(x, y)] = tile_touches(Z, x, y, RECTS)
             if not TOUCH[(x, y)]:
                 continue
             if g.geom_type == 'Point':
