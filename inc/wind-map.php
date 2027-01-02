@@ -824,6 +824,7 @@ function oyc_wind_map_html( $embed = false ) {
 #oycwm .aid-lbl .al-2{font-weight:600;font-size:11px;color:#333}
 #oycwm .clr-lbl{background:none;border:0;white-space:nowrap;pointer-events:none}
 #oycwm .clr-lbl .cl-in{position:absolute;transform:translate(-50%,-50%);background:#fff;border:1.5px solid #6b2c8f;border-radius:4px;padding:1px 4px;color:#111;font:700 11.5px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+#oycwm .clr-lbl .cl-moved{border-style:dashed}
 #oycwm .clr-lbl .cl-2{display:block;font-weight:600;font-size:10.5px;color:#333}
 #oycwm .pc-route{font-weight:700;color:#fff;font-size:.8rem}
 #oycwm .pc-route small{display:block;font-weight:500;color:#9fc3da;font-size:.68rem;margin-top:1px}
@@ -3229,15 +3230,32 @@ var IDN=(function(){
 	function draw(list){
 		list.forEach(function(c){var k=c.lat.toFixed(5)+','+c.lon.toFixed(5);if(drawn[k])return;var t=E.clrLabel(c);if(!t.l1)return;drawn[k]=1;
 			var h='<div class="cl-in" title="'+esc(c.n||'')+'">'+esc(t.l1)+(t.l2?'<span class="cl-2">'+esc(t.l2)+'</span>':'')+'</div>';
-			L.marker([c.lat,c.lon],{pane:'clrLblPane',interactive:false,keyboard:false,icon:L.divIcon({className:'clr-lbl',html:h,iconSize:[0,0],iconAnchor:[0,0]})}).addTo(grp);});
+			marks.push(L.marker([c.lat,c.lon],{pane:'clrLblPane',interactive:false,keyboard:false,icon:L.divIcon({className:'clr-lbl',html:h,iconSize:[0,0],iconAnchor:[0,0]})}).addTo(grp));});
+		layout();
+	}
+	/* side-by-side spans (Edison and Driscoll bridges): stack a label below
+	   the ones it would cover, with a dashed border so it reads as moved */
+	var marks=[];
+	function layout(){
+		var items=[];
+		marks.forEach(function(m){var el=m.getElement(),inn=el&&el.firstChild;if(!inn)return;inn.style.marginTop='0px';
+			var p=map.latLngToContainerPoint(m.getLatLng());items.push({p:p,el:inn,w:inn.offsetWidth||60,h:inn.offsetHeight||18});});
+		items.sort(function(a,b){return a.p.y-b.p.y||a.p.x-b.p.x;});
+		var placed=[];
+		items.forEach(function(it){var dy=0,x0=it.p.x-it.w/2,x1=it.p.x+it.w/2;
+			for(var g=0;g<8;g++){var y0=it.p.y-it.h/2+dy,y1=y0+it.h,hit=null;
+				placed.forEach(function(r){if(x0<r[2]+2&&x1>r[0]-2&&y0<r[3]+2&&y1>r[1]-2)hit=r;});
+				if(!hit)break;dy=hit[3]+3-(it.p.y-it.h/2);}
+			it.el.style.marginTop=Math.round(dy)+'px';it.el.classList.toggle('cl-moved',dy!==0);
+			placed.push([x0,it.p.y-it.h/2+dy,x1,it.p.y+it.h/2+dy]);});
 	}
 	function refresh(){
-		if(!map.hasLayer(encLayer)||map.getZoom()<MINZ){if(Object.keys(drawn).length){grp.clearLayers();drawn={};}return;}
+		if(!map.hasLayer(encLayer)||map.getZoom()<MINZ){if(Object.keys(drawn).length){grp.clearLayers();drawn={};marks=[];}return;}
 		var b=map.getBounds().pad(0.1),t0=tileOf(b.getNorth(),b.getWest()),t1=tileOf(b.getSouth(),b.getEast());
 		if((t1[0]-t0[0]+1)*(t1[1]-t0[1]+1)>16)return;
 		for(var x=t0[0];x<=t1[0];x++)for(var y=t0[1];y<=t1[1];y++)get(x,y).then(function(l){if(map.getZoom()>=MINZ&&map.hasLayer(encLayer))draw(l);});
 	}
-	map.on('moveend zoomend layeradd layerremove',function(e){if(e.type.indexOf('layer')===0&&e.layer!==encLayer)return;refresh();});
+	map.on('moveend zoomend layeradd layerremove',function(e){if(e.type.indexOf('layer')===0&&e.layer!==encLayer)return;if(e.type==='zoomend')layout();refresh();});
 	refresh();
 })();
 /* explicit "✕ Remove" in a callout (event-delegated so it survives popup re-renders) */
