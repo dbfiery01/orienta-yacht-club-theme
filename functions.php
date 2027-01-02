@@ -320,6 +320,7 @@ require_once get_template_directory() . '/inc/enc-cache.php';
  */
 require_once get_template_directory() . '/inc/enc-identify.php';
 require_once get_template_directory() . '/inc/ecfr.php';
+require_once get_template_directory() . '/inc/osm-places.php';
 require_once get_template_directory() . '/inc/enc-local.php';
 
 /**
