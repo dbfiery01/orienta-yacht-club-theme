@@ -3092,17 +3092,18 @@ var IDN=(function(){
 	   answers kept 30 days), for named places around the tap. Nearest first,
 	   the rest under "Also here". Chart objects below are unchanged. */
 	var PLZ=16;
-	function plLoad(lat,lon,z,my){S.pl=null;S.plSel=0;if(z<PLZ)return;S.pl={busy:true};
-		var r=Math.max(8,Math.min(60,Math.round(E.toleranceDeg(lat,z,20).m))),ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort();},9000);
-		fetch(AJAX+'?action=oyc_osm_place&lat='+lat.toFixed(5)+'&lon='+lon.toFixed(5)+'&r='+r,ac?{signal:ac.signal}:{}).then(function(x){return x.json();})
+	function plLoad(lat,lon,z,my){S.pl=null;S.plSel=0;if(z<PLZ){S.pl={low:true};return;}S.pl={busy:true};
+		var r=Math.max(25,Math.min(60,Math.round(E.toleranceDeg(lat,z,20).m))),ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort();},9000);
+		fetch(AJAX+'?action=oyc_osm_place&v=2&lat='+lat.toFixed(5)+'&lon='+lon.toFixed(5)+'&r='+r,ac?{signal:ac.signal}:{}).then(function(x){return x.json();})
 			.then(function(j){clearTimeout(tm);if(my!==S.seq)return;S.pl=j&&j.ok?{list:(j.places||[]).slice(0,8)}:{err:(j&&j.message)||'no answer'};render();hl();},
 				function(){clearTimeout(tm);if(my!==S.seq)return;S.pl={err:'OpenStreetMap\u2019s place lookup did not answer in time'};render();});}
 	function plHtml(){var P=S.pl;if(!P)return '';
 		if(P.busy)return '<div class="pc-status id-plst"><span class="pc-spin"></span>Looking up street-map places&hellip;</div>';
 		if(P.err)return '<div class="id-msg id-warn">Street-map places: '+esc(P.err)+'.</div>';
-		if(!P.list.length)return '';
+		if(P.low)return '<div class="id-msg id-plst">Zoom in to street level to name the shops and places on the street map.</div>';
+		if(!P.list.length)return '<div class="id-msg id-plst">No named street-map place at this spot (OpenStreetMap).</div>';
 		var p=P.list[S.plSel]||P.list[0],ph=String(p.phone||''),pd=ph.replace(/[^0-9+]/g,''),h='<div class="id-place poi-pop">';
-		h+='<div class="pp-name">'+esc(p.name)+'</div><div class="pp-sub">'+esc(p.cat)+' &middot; '+(p.d<1?'here':Math.round(p.d)+'&nbsp;m from your tap')+'</div><div class="pp-desc">';
+		h+='<div class="pp-name">'+esc(p.name)+'</div><div class="pp-sub">'+esc(p.cat)+' &middot; '+(p.in?'at this spot':p.d<1?'here':Math.round(p.d)+'&nbsp;m from your tap')+'</div><div class="pp-desc">';
 		var d=[];if(p.addr)d.push(esc(p.addr));if(p.hours)d.push('Hours: '+esc(p.hours));if(ph&&pd.length>=7)d.push('<a href="tel:'+esc(pd)+'">'+esc(ph)+'</a>');
 		h+=d.join('<br>')+'</div><div class="pp-links">';
 		if(p.web&&/^https?:\/\//i.test(p.web))h+='<a href="'+esc(p.web)+'" target="_blank" rel="noopener">Website</a>';

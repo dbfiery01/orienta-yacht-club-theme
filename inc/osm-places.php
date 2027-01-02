@@ -120,16 +120,37 @@ function oyc_osm_place_row( $e, $lat, $lon ) {
 	);
 }
 
+/* ways/relations farther than the search radius can only have come from the
+   "tap is inside" part of the query */
+function oyc_osm_inside_ids( $q, $body ) {
+	$in = array();
+	if ( ! preg_match( '/around:(\d+),([-\d.]+),([-\d.]+)/', $q, $m ) ) {
+		return $in;
+	}
+	foreach ( (array) $body['elements'] as $e ) {
+		if ( empty( $e['center'] ) || ! in_array( isset( $e['type'] ) ? $e['type'] : '', array( 'way', 'relation' ), true ) ) {
+			continue;
+		}
+		$dy = ( (float) $e['center']['lat'] - (float) $m[2] ) * 111320;
+		$dx = ( (float) $e['center']['lon'] - (float) $m[3] ) * 111320 * cos( deg2rad( (float) $m[2] ) );
+		if ( sqrt( $dx * $dx + $dy * $dy ) > (float) $m[1] ) {
+			$in[ $e['type'] . '/' . (int) $e['id'] ] = 1;
+		}
+	}
+	return $in;
+}
+
 function oyc_osm_place() {
+	ini_set( 'serialize_precision', '-1' );   // phpcs:ignore -- short JSON numbers
 	$lat = isset( $_GET['lat'] ) ? (float) $_GET['lat'] : 999;
 	$lon = isset( $_GET['lon'] ) ? (float) $_GET['lon'] : 999;
 	$r   = isset( $_GET['r'] ) ? (int) $_GET['r'] : 25;
-	$r   = max( 8, min( 60, $r ) );
+	$r   = max( 25, min( 60, $r ) );   /* a glyph can sit ~20 m from the point OpenStreetMap stores */
 	if ( abs( $lat ) > 90 || abs( $lon ) > 180 ) {
 		wp_send_json( array( 'ok' => false, 'error' => 'bad', 'message' => 'bad position' ), 400 );
 	}
 	$rq  = (int) ( ceil( $r / 5 ) * 5 );
-	$key = 'oyc_osm_pl_' . md5( sprintf( '%.4f,%.4f,%d', $lat, $lon, $rq ) );
+	$key = 'oyc_osm_pl2_' . md5( sprintf( '%.4f,%.4f,%d', $lat, $lon, $rq ) );
 	$hit = get_transient( $key );
 	if ( is_array( $hit ) ) {
 		header( 'Cache-Control: public, max-age=86400' );
@@ -146,11 +167,16 @@ function oyc_osm_place() {
 	}
 	set_transient( $rk, $n + 1, 2 * MINUTE_IN_SECONDS );
 
+	/* places near the tap, plus the named areas the tap is inside (v1.7.555:
+	   "around" only measures to an area's outline, so a tap in the middle of
+	   the Bronx Equestrian Center or a big store's building found nothing) */
+	$f = '["name"][~"^(amenity|shop|leisure|sport|craft|tourism|healthcare|office|club)$"~"."]';
 	$q = sprintf(
-		'[out:json][timeout:8];nwr(around:%d,%.6f,%.6f)["name"][~"^(amenity|shop|leisure|craft|tourism|healthcare|office|club)$"~"."];out center tags 25;',
+		'[out:json][timeout:8];(nwr(around:%1$d,%2$.6f,%3$.6f)%4$s;)->.n;is_in(%2$.6f,%3$.6f)->.a;(way(pivot.a)%4$s;rel(pivot.a)%4$s;)->.w;(.n;.w;);out center tags 30;',
 		$rq,
 		$lat,
-		$lon
+		$lon,
+		$f
 	);
 	$body = null;
 	$err  = '';
@@ -178,8 +204,12 @@ function oyc_osm_place() {
 	}
 	$out  = array();
 	$seen = array();
+	$in   = oyc_osm_inside_ids( $q, $body );
 	foreach ( (array) $body['elements'] as $e ) {
 		$p = oyc_osm_place_row( $e, $lat, $lon );
+		if ( $p && isset( $in[ $p['osm'] ] ) ) {
+			$p['in'] = 1;   /* the tap is inside it (or it is a big area next to the tap) */
+		}
 		if ( ! $p ) {
 			continue;
 		}
@@ -190,7 +220,14 @@ function oyc_osm_place() {
 		$seen[ $k ] = 1;
 		$out[]      = $p;
 	}
+	/* things near the tap first; areas it is inside after them, smallest
+	   (closest centre) first, so a shop beats the park around it */
 	usort( $out, function ( $a, $b ) {
+		$ai = empty( $a['in'] ) ? 0 : 1;
+		$bi = empty( $b['in'] ) ? 0 : 1;
+		if ( $ai !== $bi && ( $ai ? $b['d'] : $a['d'] ) <= 40 ) {
+			return $ai - $bi;
+		}
 		return $a['d'] <=> $b['d'];
 	} );
 	$out = array_slice( $out, 0, 8 );
