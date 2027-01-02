@@ -823,7 +823,7 @@ function oyc_wind_map_html( $embed = false ) {
 #oycwm .aid-lbl span{display:block;width:max-content;margin-left:auto;background:none;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 1px #fff;color:#111;font:700 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:0 3px;border-radius:3px;letter-spacing:.01em}
 #oycwm .aid-lbl .al-2{font-weight:600;font-size:11px;color:#333}
 #oycwm .clr-lbl{background:none;border:0;white-space:nowrap;pointer-events:none}
-#oycwm .clr-lbl .cl-in{position:absolute;transform:translate(-50%,-50%);background:#fff;border:1.5px solid #6b2c8f;border-radius:4px;padding:1px 4px;color:#111;font:700 11.5px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+#oycwm .clr-lbl .cl-in{position:absolute;transform:translate(-50%,-50%);background:none;border:1.5px solid #6b2c8f;border-radius:4px;padding:1px 4px;color:#111;font:700 11.5px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 1px #fff} /* clear box (Brad 2027-01-02): the bridge shows through; white halo keeps text readable, like the nav-aid labels */
 #oycwm .clr-lbl .cl-moved{border-style:dashed}
 #oycwm .clr-lbl .cl-2{display:block;font-weight:600;font-size:10.5px;color:#333}
 #oycwm .pc-route{font-weight:700;color:#fff;font-size:.8rem}
