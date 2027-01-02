@@ -299,14 +299,29 @@ test('site copy of the chart files: note text, discharge restriction, buoy class
 });
 
 /* bridge clearances (v1.7.547) */
-test('clrLabel: fixed, opening, overhead, horizontal', () => {
+test('clrLabel: fixed, opening, overhead, horizontal, source tag', () => {
 	const E = require('../assets/js/enc-identify.js');
-	assert.deepStrictEqual(E.clrLabel({ k: 'bridge', v: 10.7 }), { l1: 'Cl 35 ft', l2: '' });
-	assert.deepStrictEqual(E.clrLabel({ k: 'bridge', vc: 3.0, vo: 41.1, h: 91.4 }), { l1: 'Cl 10 ft closed / 135 open', l2: 'Hor 300 ft' });
-	assert.deepStrictEqual(E.clrLabel({ k: 'overhead', v: 25.9, l: 'Cable_Overhead_line' }), { l1: 'OH cable Cl 85 ft', l2: '' });
-	assert.deepStrictEqual(E.clrLabel({ k: 'overhead', v: 30, l: 'Pipeline_Overhead_line' }).l1, 'OH pipe Cl 98 ft');
-	assert.deepStrictEqual(E.clrLabel({ k: 'bridge', h: 50 }), { l1: 'Hor Cl 164 ft', l2: '' });
+	assert.deepStrictEqual(E.clrLabel({ k: 'bridge', v: 10.7 }), { l1: 'Cl 35 ft', l2: 'chart', cp: false });
+	assert.deepStrictEqual(E.clrLabel({ k: 'bridge', vc: 3.0, vo: 41.1, h: 91.4 }), { l1: 'Cl 10 ft closed / 135 open', l2: 'Hor 300 ft \u00b7 chart', cp: false });
+	assert.strictEqual(E.clrLabel({ k: 'overhead', v: 25.9, l: 'Cable_Overhead_line' }).l1, 'OH cable Cl 85 ft');
+	assert.strictEqual(E.clrLabel({ k: 'overhead', v: 30, l: 'Pipeline_Overhead_line' }).l1, 'OH pipe Cl 98 ft');
+	assert.strictEqual(E.clrLabel({ k: 'bridge', h: 50 }).l1, 'Hor Cl 164 ft');
 	assert.strictEqual(E.clrLabel({ k: 'bridge' }).l1, '');
+	/* Coast Pilot figures arrive converted to metres: 110 ft / 354 ft */
+	assert.deepStrictEqual(E.clrLabel({ k: 'bridge', v: 110 / 3.28084, h: 354 / 3.28084, cp: 2 }), { l1: 'Cl 110 ft', l2: 'Hor 354 ft \u00b7 Coast Pilot', cp: true });
+});
+test('describe: Coast Pilot clearances first, chart after', () => {
+	const E = require('../assets/js/enc-identify.js');
+	const d = E.describe({ kind: 'bridge', layer_name: 'Bridge_area', attrs: { OBJNAM: 'Victory Bridge', CATBRG: '1', VERCLR: 33.5, HORCLR: 107.8,
+		_CP: { name: 'Victory Bridge (fixed)', v: 110, hz: 354, vol: 2, table: 'Raritan River and South River', src: 'U.S. Coast Pilot 2, 2027 (56 edition)' } },
+		geom: { type: 'point', lat: 40.5089, lon: -74.2908 } }, { lat: 40.5089, lon: -74.2908 }, {});
+	const names = d.rows.map((x) => x[0]);
+	const r = Object.fromEntries(d.rows.map((x) => [x[0], x[1]]));
+	assert.strictEqual(r['Vertical clearance'], '110 ft');
+	assert.strictEqual(r['Horizontal clearance'], '354 ft');
+	assert.strictEqual(r['Vertical clearance (chart)'], '109.9 ft (33.5 m)');
+	assert.match(r['Clearance source'], /Coast Pilot 2.*Raritan River/);
+	assert.ok(names.indexOf('Vertical clearance') < names.indexOf('Vertical clearance (chart)'));
 });
 test('describe: bridge rows', () => {
 	const E = require('../assets/js/enc-identify.js');

@@ -1,0 +1,55 @@
+# Fetch NOAA Coast Pilot volumes 1-4 and rebuild the bridge clearance table
+# from their "Structures across ..." tables (tools/build-bridges.py ->
+# assets/bridges/bridges.json + review.csv). The Identify copy
+# (enc-objects.yml) reads that file to put Coast Pilot clearances on the spans.
+# NOAA's hosts are blocked from cloud sandboxes, so this runs here.
+# Run it: change tools/coast-pilot.request on a claude/* branch and push; the
+# result is committed back to that branch.
+name: Coast Pilot bridges
+
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['tools/coast-pilot.request']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coast-pilot-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils
+      - name: Fetch Coast Pilot PDFs
+        run: |
+          set -e
+          UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
+          mkdir -p /tmp/cp /tmp/cpt
+          for v in 1 2 3 4; do
+            for i in 1 2 3; do curl -fsSL -A "$UA" -o /tmp/cp/cp$v.pdf "https://nauticalcharts.noaa.gov/publications/coast-pilot/files/cp$v/CPB${v}_WEB.pdf" && break; sleep 20; done
+            ls -la /tmp/cp/cp$v.pdf || true
+            pdfinfo /tmp/cp/cp$v.pdf | grep -iE 'pages|title|creationdate' || true
+            pdftotext -layout /tmp/cp/cp$v.pdf /tmp/cpt/cp$v.txt
+            pdftotext /tmp/cp/cp$v.pdf /tmp/cpt/cp$v.raw.txt
+            gzip -9f /tmp/cpt/cp$v.txt /tmp/cpt/cp$v.raw.txt
+          done
+          ls -la /tmp/cpt
+      - name: Build bridge table
+        run: |
+          python3 tools/build-bridges.py /tmp/cpt assets/bridges
+          python3 -c "import json; d=json.load(open('assets/bridges/bridges.json')); n=len(d['rows']); print(n, 'rows'); assert n > 300, 'too few rows: not committing'"
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/bridges
+          git commit -qm "Coast Pilot text + bridge table $(date -u +%F)" || exit 0
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
