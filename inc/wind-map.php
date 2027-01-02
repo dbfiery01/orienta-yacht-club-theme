@@ -767,6 +767,12 @@ function oyc_wind_map_html( $embed = false ) {
 #oycwm .idsheet.on{display:flex}
 #oycwm .card:not(.hasburger) .mapgrid.lyr-open .idsheet{right:282px}
 #oycwm .id-body{gap:8px}
+#oycwm .id-place{background:#fff;color:#334455;border-radius:8px;padding:9px 10px;border-left:4px solid #7a1f5c}
+#oycwm .id-place .id-plsrc{opacity:.7;font-size:11px}
+#oycwm .id-plalso{margin-top:7px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:11.5px;color:#5a6b7d}
+#oycwm .id-plalso button{border:1px solid #c9d5e0;background:#f4f7fa;color:#0b2a4a;border-radius:6px;padding:2px 7px;font:inherit;font-weight:700;cursor:pointer}
+#oycwm .id-plalso button small{font-weight:500;color:#5a6b7d}
+#oycwm .id-plst{font-size:12px;color:#cfe2ef}
 #oycwm .id-msg{border-radius:8px;padding:8px 10px;background:rgba(255,255,255,.07);color:#dbe9f3}
 #oycwm .id-err{background:rgba(215,38,61,.18);border:1px solid #ff6b7d;color:#ffd7dc}
 #oycwm .id-empty{background:rgba(212,168,81,.12);border:1px dashed #d4a851;color:#f3e2b8}
@@ -3046,7 +3052,7 @@ map.on('click',function(e){if(typeof passPick==='function'&&passPick(e))return;/
 var IDN=(function(){
 	var E=window.OYCENC,fab=document.getElementById('idFab'),sh=document.getElementById('idSheet');
 	if(!E||!fab||!sh){if(fab)fab.style.display='none';return null;}
-	var MKEY='oyc_wm_idmargin',S={on:false,tap:null,sum:null,resp:null,sel:0,seq:0,busy:false,layer:L.layerGroup().addTo(map)};
+	var MKEY='oyc_wm_idmargin',S={on:false,tap:null,sum:null,resp:null,sel:0,seq:0,busy:false,pl:null,plSel:0,layer:L.layerGroup().addTo(map)};
 	function margin(){var m=3;try{var v=parseFloat(localStorage.getItem(MKEY));if(isFinite(v)&&v>=0&&v<=30)m=v;}catch(e){}return m;}
 	function opt(){return {draftFt:boatDraft(),marginFt:margin()};}
 	var idr=E.makeIdentifier({fetch:function(u,o){return fetch(u,o);},timeoutMs:8000,cacheMs:120000,
@@ -3080,6 +3086,32 @@ var IDN=(function(){
 		REG[k]={done:false};var a=k.split('/');
 		fetch(AJAX+'?action=oyc_ecfr&t='+a[0]+'&s='+a[1]).then(function(r){return r.json();}).catch(function(){return {ok:false,message:'network error'};})
 			.then(function(j){REG[k]=j||{ok:false};REG[k].done=true;if(!REG[k].ok)setTimeout(function(){delete REG[k];},60000);regFill(k);});});}
+	/* Street-map places (Brad 2027-01-02: identify the OpenStreetMap glyphs, in a
+	   card like the restaurants'). At street zoom (16+) a tap also asks
+	   OpenStreetMap, through admin-ajax oyc_osm_place (inc/osm-places.php,
+	   answers kept 30 days), for named places around the tap. Nearest first,
+	   the rest under "Also here". Chart objects below are unchanged. */
+	var PLZ=16;
+	function plLoad(lat,lon,z,my){S.pl=null;S.plSel=0;if(z<PLZ)return;S.pl={busy:true};
+		var r=Math.max(8,Math.min(60,Math.round(E.toleranceDeg(lat,z,20).m))),ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort();},9000);
+		fetch(AJAX+'?action=oyc_osm_place&lat='+lat.toFixed(5)+'&lon='+lon.toFixed(5)+'&r='+r,ac?{signal:ac.signal}:{}).then(function(x){return x.json();})
+			.then(function(j){clearTimeout(tm);if(my!==S.seq)return;S.pl=j&&j.ok?{list:(j.places||[]).slice(0,8)}:{err:(j&&j.message)||'no answer'};render();hl();},
+				function(){clearTimeout(tm);if(my!==S.seq)return;S.pl={err:'OpenStreetMap\u2019s place lookup did not answer in time'};render();});}
+	function plHtml(){var P=S.pl;if(!P)return '';
+		if(P.busy)return '<div class="pc-status id-plst"><span class="pc-spin"></span>Looking up street-map places&hellip;</div>';
+		if(P.err)return '<div class="id-msg id-warn">Street-map places: '+esc(P.err)+'.</div>';
+		if(!P.list.length)return '';
+		var p=P.list[S.plSel]||P.list[0],ph=String(p.phone||''),pd=ph.replace(/[^0-9+]/g,''),h='<div class="id-place poi-pop">';
+		h+='<div class="pp-name">'+esc(p.name)+'</div><div class="pp-sub">'+esc(p.cat)+' &middot; '+(p.d<1?'here':Math.round(p.d)+'&nbsp;m from your tap')+'</div><div class="pp-desc">';
+		var d=[];if(p.addr)d.push(esc(p.addr));if(p.hours)d.push('Hours: '+esc(p.hours));if(ph&&pd.length>=7)d.push('<a href="tel:'+esc(pd)+'">'+esc(ph)+'</a>');
+		h+=d.join('<br>')+'</div><div class="pp-links">';
+		if(p.web&&/^https?:\/\//i.test(p.web))h+='<a href="'+esc(p.web)+'" target="_blank" rel="noopener">Website</a>';
+		h+='<a href="https://www.google.com/search?q='+encodeURIComponent(p.name+(p.addr?' '+p.addr:''))+'" target="_blank" rel="noopener">Reviews &amp; hours on Google</a>';
+		if(/^(node|way|relation)\/\d+$/.test(p.osm))h+='<a href="https://www.openstreetmap.org/'+esc(p.osm)+'" target="_blank" rel="noopener">OpenStreetMap</a>';
+		h+='</div><div class="pp-desc id-plsrc">Place data &copy; OpenStreetMap contributors. Check before you go.</div>';
+		if(P.list.length>1){h+='<div class="id-plalso"><span>Also here:</span>';
+			P.list.forEach(function(q,i){if(i===S.plSel)return;h+='<button type="button" data-pli="'+i+'">'+esc(q.name)+' <small>'+esc(q.cat)+'</small></button>';});h+='</div>';}
+		return h+'</div>';}
 	function item(it,i){var sel=i===S.sel,d=it.depth,h='';
 		h+='<button type="button" class="id-it'+(sel?' sel':'')+(it.flag?' flag':'')+'" data-idi="'+i+'" aria-expanded="'+sel+'">'+glyph(it)+'<span class="id-tx"><b>'+esc(it.title)+'</b>'+(it.name?' <span class="id-nm">'+esc(it.name)+'</span>':'');
 		if(d)h+='<span class="id-dep'+(d.known?'':' unk')+'">'+esc(d.text)+'</span>';
@@ -3090,8 +3122,8 @@ var IDN=(function(){
 		return h;}
 	function render(){
 		var st=S.busy?'busy':(S.sum?S.sum.state:'hint'),h='',items=S.sum?S.sum.items:[];
-		h+=head(st==='ok'||st==='partial'?items.length:null)+'<div class="pc-body id-body">';
-		if(st==='hint')h+='<div class="id-msg">Tap the chart to see what is charted near that spot: rocks, wrecks and obstructions first, then bridges and overhead cables with their clearances, then buoys, beacons and lights, then depths. Taps don&rsquo;t drop waypoints while Identify is on.</div>';
+		h+=head(st==='ok'||st==='partial'?items.length:null)+'<div class="pc-body id-body">'+(st!=='hint'?plHtml():'');
+		if(st==='hint')h+='<div class="id-msg">Tap the chart to see what is charted near that spot: rocks, wrecks and obstructions first, then bridges and overhead cables with their clearances, then buoys, beacons and lights, then depths. Zoomed in to street level, it also names the shops and places the street map shows. Taps don&rsquo;t drop waypoints while Identify is on.</div>';
 		else if(st==='busy')h+='<div class="pc-status"><span class="pc-spin"></span>Asking NOAA&rsquo;s chart data&hellip;</div>';
 		else if(st==='error')h+='<div class="id-msg id-err" role="alert"><b>&#10006; Error, not a result.</b> '+esc(S.sum.message)+' <button type="button" class="id-retry" data-id="retry">Try again</button></div>';
 		else if(st==='empty')h+='<div class="id-msg id-empty"><b>No objects returned.</b> '+esc(S.sum.message.replace(/^No objects returned here\. /,''))+'</div>';
@@ -3103,13 +3135,15 @@ var IDN=(function(){
 	function drawTap(){S.layer.clearLayers();if(!S.tap)return;var t=S.tap,tol=E.toleranceDeg(t.lat,t.z,20);
 		L.rectangle([[t.lat-tol.dLat,t.lon-tol.dLon],[t.lat+tol.dLat,t.lon+tol.dLon]],{color:'#d4a851',weight:1,dashArray:'3 3',fill:false,interactive:false}).addTo(S.layer);
 		L.circleMarker([t.lat,t.lon],{radius:3,color:'#0b2a4a',weight:2,fillColor:'#d4a851',fillOpacity:1,interactive:false}).addTo(S.layer);}
-	function hl(){drawTap();var it=S.sum&&S.sum.items[S.sel];if(!it||!it.geom)return;var g=it.geom,c='#ff6a00';
+	function hl(){drawTap();var pp=S.pl&&S.pl.list&&S.pl.list[S.plSel];
+		if(pp)L.circleMarker([pp.lat,pp.lon],{radius:9,color:'#7a1f5c',weight:3,fill:false,interactive:false}).addTo(S.layer);
+		var it=S.sum&&S.sum.items[S.sel];if(!it||!it.geom)return;var g=it.geom,c='#ff6a00';
 		if(g.type==='point'){L.circleMarker([g.lat,g.lon],{radius:15,color:'#fff',weight:6,fill:false,interactive:false}).addTo(S.layer);L.circleMarker([g.lat,g.lon],{radius:15,color:c,weight:3,fill:false,interactive:false}).addTo(S.layer);}
 		else if(g.type==='line')L.polyline(g.paths,{color:c,weight:5,opacity:.9,interactive:false}).addTo(S.layer);
 		else L.polygon(g.rings,{color:c,weight:3,dashArray:'6 4',fillColor:c,fillOpacity:.1,interactive:false}).addTo(S.layer);}
 	function tap(ll){
 		var lat=ll.lat,lon=((ll.lng+540)%360)-180,z=map.getZoom(),my=++S.seq;
-		S.tap={lat:lat,lon:lon,z:z};S.sum=null;S.resp=null;S.sel=0;S.busy=true;drawTap();render();
+		S.tap={lat:lat,lon:lon,z:z};S.sum=null;S.resp=null;S.sel=0;S.busy=true;plLoad(lat,lon,z,my);drawTap();render();
 		if(window.innerWidth<=760){var cp=map.latLngToContainerPoint([lat,ll.lng]),h=map.getSize().y;   /* phone: keep the spot above the bottom sheet */
 			if(cp.y>h*0.32)map.panBy([0,cp.y-h*0.25],{animate:true});}
 		idr.identify(lat,lon,z,20).then(function(r){if(my!==S.seq)return;S.busy=false;S.resp=r;S.sum=E.summarize(r,S.tap,opt());render();hl();},
@@ -3117,9 +3151,10 @@ var IDN=(function(){
 				S.sum={state:'error',items:[],message:(e&&e.kind==='timeout'?'NOAA\u2019s chart data took longer than 8 s to answer':'Could not get chart objects ('+((e&&e.message)||'error')+')')+'. Nothing is known about hazards here.'};render();});}
 	function resum(){if(S.resp&&S.tap){S.sum=E.summarize(S.resp,S.tap,opt());render();hl();}else render();}
 	function setOn(v){S.on=v;fab.setAttribute('aria-pressed',v?'true':'false');fab.classList.toggle('on',v);map.getContainer().classList.toggle('id-mode',v);
-		if(v){S.tap=null;S.sum=null;S.resp=null;S.busy=false;render();}else{idr.cancel();S.seq++;S.layer.clearLayers();sh.classList.remove('on');sh.innerHTML='';}}
+		if(v){S.tap=null;S.sum=null;S.resp=null;S.busy=false;S.pl=null;render();}else{idr.cancel();S.seq++;S.layer.clearLayers();sh.classList.remove('on');sh.innerHTML='';}}
 	fab.addEventListener('click',function(){setOn(!S.on);});
-	sh.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-id],[data-idi]');if(!t)return;
+	sh.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-id],[data-idi],[data-pli]');if(!t)return;
+		if(t.hasAttribute('data-pli')){S.plSel=+t.getAttribute('data-pli');render();hl();return;}
 		if(t.getAttribute('data-id')==='x'){setOn(false);return;}
 		if(t.getAttribute('data-id')==='retry'){if(S.tap)tap(L.latLng(S.tap.lat,S.tap.lon));return;}
 		var i=+t.getAttribute('data-idi');S.sel=(S.sel===i?-1:i);render();hl();});
