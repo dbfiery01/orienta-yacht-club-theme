@@ -293,6 +293,180 @@ function oyc_enc_local_aids( $x12, $y12 ) {
 	return $aids;
 }
 
+
+/* Bridge spans and overhead cables/pipelines as drawn shapes (Brad 2027-01-02:
+   the NOAA chart over the street map washes the bridges out, so draw them
+   ourselves above it). From the 4 z13 tiles under z12 tile x,y, the
+   largest-scale band present in each tile, duplicates (a feature kept in
+   several tiles) dropped. {k: 'b'|'o', t: 'a'|'l', c: rings or paths}. */
+function oyc_enc_local_bridge_geo( $x12, $y12 ) {
+	$m = oyc_enc_local_meta();
+	if ( ! $m || ( isset( $m['z'] ) ? (int) $m['z'] : OYC_ENC_LOCAL_Z ) !== 13 ) {
+		return array();
+	}
+	$out  = array();
+	$seen = array();
+	for ( $dx = 0; $dx < 2; $dx++ ) {
+		for ( $dy = 0; $dy < 2; $dy++ ) {
+			$t = oyc_enc_local_tile( 2 * $x12 + $dx, 2 * $y12 + $dy );
+			if ( empty( $t['f'] ) ) {
+				continue;
+			}
+			$fs  = array();
+			$top = -1;
+			foreach ( $t['f'] as $f ) {
+				if ( in_array( $f['k'], array( 'bridge', 'overhead' ), true ) && ! empty( $f['g']['type'] ) ) {
+					$fs[] = $f;
+					$top  = max( $top, (int) $f['b'] );
+				}
+			}
+			foreach ( $fs as $f ) {
+				if ( (int) $f['b'] !== $top ) {
+					continue;
+				}
+				$area = 'area' === $f['g']['type'];
+				$c    = $area ? ( isset( $f['g']['rings'] ) ? $f['g']['rings'] : array() ) : ( isset( $f['g']['paths'] ) ? $f['g']['paths'] : array() );
+				if ( ! $c ) {
+					continue;
+				}
+				$h = md5( $f['k'] . wp_json_encode( $c ) );
+				if ( isset( $seen[ $h ] ) ) {
+					continue;
+				}
+				$seen[ $h ] = 1;
+				$out[]      = array( 'k' => 'bridge' === $f['k'] ? 'b' : 'o', 't' => $area ? 'a' : 'l', 'c' => $c );
+				if ( count( $out ) >= 400 ) {
+					return $out;
+				}
+			}
+		}
+	}
+	return $out;
+}
+
+/**
+ * Bridges, overhead cables and overhead pipes with a charted clearance in one
+ * zoom-12 tile from the local copy (Brad 2027-01-02: "bridges don't have
+ * their height or span above the water" — AquaMaps-style labels).
+ * Highest-scale chart first; a span the harbour chart has is not repeated
+ * from the approach chart. Heights are metres as NOAA gives them (the client
+ * shows feet). Each entry: {k:bridge|overhead, lat, lon (label point of the
+ * whole object), n:OBJNAM, cat:CATBRG|CATCBL|CATPIP, v:VERCLR, vc:VERCCL,
+ * vo:VERCOP, h:HORCLR, l:layer name, cp: Coast Pilot volume when the
+ * figures are the Coast Pilot's (a._CP, converted to metres)}. Null when the
+ * copy doesn't cover it.
+ */
+function oyc_enc_local_clearances( $x12, $y12 ) {
+	$m = oyc_enc_local_meta();
+	if ( ! $m || ( isset( $m['z'] ) ? (int) $m['z'] : OYC_ENC_LOCAL_Z ) !== 13 ) {
+		return null;
+	}
+	$n  = 4096;
+	$la = function ( $t ) use ( $n ) {
+		return rad2deg( atan( sinh( M_PI * ( 1 - 2 * $t / $n ) ) ) );
+	};
+	$w  = $x12 / $n * 360 - 180;
+	$e  = ( $x12 + 1 ) / $n * 360 - 180;
+	$no = $la( $y12 );
+	$so = $la( $y12 + 1 );
+	list( $bs, $bw, $bn, $be ) = $m['box'];
+	if ( $so < $bs || $no > $bn || $w < $bw || $e > $be ) {
+		return null;
+	}
+	$pick = array();
+	for ( $dx = 0; $dx < 2; $dx++ ) {
+		for ( $dy = 0; $dy < 2; $dy++ ) {
+			$t = oyc_enc_local_tile( 2 * $x12 + $dx, 2 * $y12 + $dy );
+			foreach ( $t['f'] as $f ) {
+				if ( ! in_array( $f['k'], array( 'bridge', 'overhead' ), true ) || empty( $f['a']['_LP'] ) ) {
+					continue;
+				}
+				list( $lat, $lon ) = $f['a']['_LP'];
+				if ( $lat < $so || $lat >= $no || $lon < $w || $lon >= $e ) {
+					continue;   /* labelled by the tile that holds its label point */
+				}
+				$pick[] = $f;
+			}
+		}
+	}
+	usort( $pick, function ( $a, $b ) {
+		return $b['b'] <=> $a['b'];
+	} );
+	$num = function ( $a, $k ) {
+		return isset( $a[ $k ] ) && is_numeric( $a[ $k ] ) ? round( (float) $a[ $k ], 2 ) : null;
+	};
+	$out  = array();
+	$seen = array();
+	/* Coast Pilot figures first (Brad 2027-01-02: they replace the chart's;
+	   matched to the span at build time, a._CP, in feet), then chart-only spans */
+	usort( $pick, function ( $a, $b ) {
+		return ( empty( $b['a']['_CP'] ) ? 0 : 1 ) <=> ( empty( $a['a']['_CP'] ) ? 0 : 1 ) ?: $b['b'] <=> $a['b'];
+	} );
+	$ft = 3.28084;
+	/* a chart-only span within ~150 m of a Coast Pilot one, with the same height
+	   to within a metre, is the same span (chart 42.6 m vs Coast Pilot 140 ft) */
+	$same = function ( $p, $v, $c, $o ) {
+		foreach ( array( 'v' => $v, 'vc' => $c, 'vo' => $o ) as $k => $x ) {
+			if ( null !== $x && isset( $p[ $k ] ) && abs( $p[ $k ] - $x ) <= 1 ) {
+				return true;
+			}
+		}
+		return false;
+	};
+	foreach ( $pick as $f ) {
+		$a  = $f['a'];
+		$cp = ! empty( $a['_CP'] ) && is_array( $a['_CP'] ) ? $a['_CP'] : null;
+		if ( $cp ) {   /* to metres, like the chart's, so the client treats both alike */
+			$m = function ( $k ) use ( $cp, $ft ) {
+				return isset( $cp[ $k ] ) && is_numeric( $cp[ $k ] ) ? round( (float) $cp[ $k ] / $ft, 3 ) : null;
+			};
+			$v = $m( 'v' );
+			$c = $m( 'vd' );
+			$o = $m( 'vu' );
+			$h = $m( 'hz' );
+		} else {
+			$v = $num( $a, 'VERCLR' );
+			$c = $num( $a, 'VERCCL' );
+			$o = $num( $a, 'VERCOP' );
+			$h = $num( $a, 'HORCLR' );
+		}
+		if ( null === $v && null === $c && null === $o && null === $h ) {
+			continue;   /* a span over land, or no clearance charted: nothing to label */
+		}
+		list( $lat, $lon ) = $a['_LP'];
+		$sig = $f['k'] . '|' . $v . '|' . $c . '|' . $o . '|' . $h;
+		$dup = false;
+		foreach ( $out as $i => $p ) {   /* the same span from a smaller-scale chart, or twice in one tile's margins; a chart-only copy of a Coast Pilot span */
+			$near = abs( $p['lat'] - $lat ) < 0.0015 && abs( $p['lon'] - $lon ) < 0.002;
+			if ( $near && ( $seen[ $i ] === $sig || ( ! $cp && ! empty( $p['cp'] ) && $p['k'] === $f['k'] && ( ( abs( $p['lat'] - $lat ) < 0.0009 && abs( $p['lon'] - $lon ) < 0.0012 ) || $same( $p, $v, $c, $o ) ) ) ) ) {
+				$dup = true;
+				break;
+			}
+		}
+		if ( $dup ) {
+			continue;
+		}
+		$cat    = isset( $a['CATBRG'] ) ? $a['CATBRG'] : ( isset( $a['CATCBL'] ) ? $a['CATCBL'] : ( isset( $a['CATPIP'] ) ? $a['CATPIP'] : null ) );
+		$seen[] = $sig;
+		$out[]  = array_filter( array(
+			'k'   => $f['k'],
+			'lat' => $lat,
+			'lon' => $lon,
+			'n'   => $cp && ! empty( $cp['name'] ) ? (string) $cp['name'] : ( isset( $a['OBJNAM'] ) && '' !== trim( (string) $a['OBJNAM'] ) ? trim( (string) $a['OBJNAM'] ) : null ),
+			'cat' => null !== $cat && '' !== trim( (string) $cat ) ? trim( (string) $cat ) : null,
+			'v'   => $v,
+			'vc'  => $c,
+			'vo'  => $o,
+			'h'   => $h,
+			'l'   => $f['n'],
+			'cp'  => $cp ? ( isset( $cp['vol'] ) ? (int) $cp['vol'] : 1 ) : null,
+		), function ( $x ) {
+			return null !== $x;
+		} );
+	}
+	return $out;
+}
+
 /* ── weekly download ── */
 add_action( 'oyc_enc_local_refresh', 'oyc_enc_local_refresh' );
 function oyc_enc_local_refresh() {

@@ -30,11 +30,11 @@ import glob, json, math, os, re, sys, time, warnings
 os.environ['OGR_S57_OPTIONS'] = 'SPLIT_MULTIPOINT=ON,ADD_SOUNDG_DEPTH=ON,UPDATES=APPLY,RETURN_LINKAGES=OFF,LNAM_REFS=OFF'
 warnings.filterwarnings('ignore')
 import pyogrio
-from shapely.geometry import box, mapping
+from shapely.geometry import Point, box, mapping
 from shapely.validation import make_valid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from chart_area import OUTER, RECTS, tile_touches  # noqa: E402
+from chart_area import ID_OUTER as OUTER, ID_RECTS as RECTS, tile_touches  # noqa: E402
 
 S, W, N, E = OUTER                             # chart_area.py (LIS, Nantucket Shoals + lanes, offshore to Bermuda; 2026-12-31)
 Z = 13
@@ -49,7 +49,59 @@ CLASSES = {
     'BCNSPP': ('beacon', 'Beacon_Special_Purpose_General'), 'BCNISD': ('beacon', 'Beacon_Isolated_Danger'),
     'LIGHTS': ('light', 'Light'), 'SOUNDG': ('sounding', 'Sounding'), 'DEPARE': ('depth', 'Depth_Area'),
     'DRGARE': ('depth', 'Dredged_Area'),
+    # overhead clearances (Brad 2027-01-02: bridge heights as on AquaMaps)
+    'BRIDGE': ('bridge', 'Bridge'), 'CBLOHD': ('overhead', 'Cable_Overhead'), 'PIPOHD': ('overhead', 'Pipeline_Overhead'),
 }
+# label point of the whole object (the tile copies are clipped), for the chart's clearance labels
+LABELLED = {'BRIDGE', 'CBLOHD', 'PIPOHD'}
+
+# Coast Pilot clearances (tools/build-bridges.py -> assets/bridges/bridges.json;
+# Brad 2027-01-02: the Coast Pilot figures replace the chart's). Each Coast
+# Pilot row goes to the nearest charted span of the same kind within 250 m in
+# a chart cell; when both have a name they must share a word (the Coast Pilot
+# has a few position typos, e.g. Gil Hodges Bridge listed at Pulaski Bridge).
+CP_PATH = os.environ.get('OYC_BRIDGES', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'bridges', 'bridges.json'))
+try:
+    _cp = json.load(open(CP_PATH))
+    CP_ROWS, CP_SRC = _cp.get('rows', []), _cp.get('source', {})
+except Exception:
+    CP_ROWS, CP_SRC = [], {}
+GENERIC = set('bridge bridges span fixed swing lift vertical bascule highway railroad memorial street avenue road route state us interstate the of and overhead power cable cables telephone pipeline north south east west new lower upper channel draw river'.split())
+
+
+def name_words(t):
+    return {w for w in re.findall(r'[a-z0-9]+', str(t or '').lower()) if w not in GENERIC and len(w) > 1}
+
+
+def cp_matches(feats, kind):
+    """feats: [(index, attrs, geometry)] of one layer in one cell -> {index: coast pilot row}"""
+    out, taken = {}, set()
+    want = 'cable' if kind == 'overhead' else 'bridge'
+    for ri, r in enumerate(CP_ROWS):
+        if r.get('k') != want:
+            continue
+        lat, lon = r['lat'], r['lon']
+        c = math.cos(math.radians(lat))
+        best, bd = None, 250.0
+        rw = name_words(r.get('name'))
+        for i, a, g in feats:
+            w, s_, e, n = g.bounds
+            if lat < s_ - 0.003 or lat > n + 0.003 or lon < w - 0.004 or lon > e + 0.004:
+                continue
+            ew = name_words(a.get('OBJNAM'))
+            if rw and ew and not (rw & ew):
+                continue
+            d = g.distance(Point(lon, lat))
+            dm = d * 111320 * max(c, 0.3)
+            if dm < bd and i not in taken:
+                best, bd = i, dm
+        if best is not None:
+            taken.add(best)
+            row = {k: r[k] for k in ('name', 'type', 'hz', 'v', 'vd', 'vu', 'info', 'vol', 'table') if k in r}
+            row['src'] = 'U.S. Coast Pilot %s%s' % (r.get('vol'), (', ' + CP_SRC.get(str(r.get('vol')), '')) if CP_SRC.get(str(r.get('vol'))) else '')
+            row['m'] = round(bd)
+            out[best] = row
+    return out
 AREAS = ['CTNARE', 'RESARE', 'CBLARE', 'CBLSUB', 'PIPARE', 'PIPSOL', 'ACHARE', 'ACHBRT', 'DMPGRD', 'FAIRWY', 'PRCARE',
          'MIPARE', 'NAVLNE', 'RECTRC', 'RCRTCL', 'TSELNE', 'TSSBND', 'TSSCRS', 'TSSLPT', 'TSSRON', 'TSEZNE', 'TWRTPT',
          'DWRTCL', 'DWRTPT', 'ISTZNE', 'ADMARE', 'CONZNE', 'TESARE', 'FSHZNE', 'FSHGRD', 'MARCUL', 'SPLARE', 'NEWOBJ',
@@ -170,7 +222,12 @@ def main(src, out):
                 continue
             kind, lname = CLASSES[L] if L in CLASSES else ('area', AREA_NAMES.get(L, L))
             cols = [c for c in df.columns if c not in SKIP_COLS]
-            for rec, g in zip(df[cols].to_dict('records'), df.geometry):
+            cpm = {}
+            if L in LABELLED and CP_ROWS:
+                recs = df[cols].to_dict('records')
+                cpm = cp_matches([(i, r, gg) for i, (r, gg) in enumerate(zip(recs, df.geometry)) if gg is not None and not gg.is_empty], kind)
+                meta['counts']['CP_' + L] = meta['counts'].get('CP_' + L, 0) + len(cpm)
+            for ri_, (rec, g) in enumerate(zip(df[cols].to_dict('records'), df.geometry)):
                 if g is None or g.is_empty:
                     continue
                 a = {k: clean(v) for k, v in rec.items()}
@@ -184,6 +241,15 @@ def main(src, out):
                         continue
                     a = {'Z': z, 'OBJL': 129, 'QUASOU': a.get('QUASOU'), 'TECSOU': a.get('TECSOU'), 'SORDAT': a.get('SORDAT'), 'SORIND': a.get('SORIND'), 'DSNM': cname}
                     a = {k: v for k, v in a.items() if v is not None}
+                if ri_ in cpm:
+                    a['_CP'] = cpm[ri_]
+                if L in LABELLED:
+                    gg = g if g.is_valid else make_valid(g)
+                    if 'Line' in gg.geom_type:
+                        lp = gg.interpolate(0.5, normalized=True) if gg.geom_type == 'LineString' else max(gg.geoms, key=lambda q: q.length).interpolate(0.5, normalized=True)
+                    else:
+                        lp = gg.representative_point()
+                    a['_LP'] = [round(lp.y, 6), round(lp.x, 6)]
                 for tk in ('TXTDSC', 'NTXTDS'):
                     if a.get(tk) and a[tk].upper() in txt:
                         a['_' + tk] = txt[a[tk].upper()]
@@ -227,7 +293,7 @@ def add(tiles, band, feat, g, cov=False):
     for x in range(x0, x1 + 1):
         for y in range(y0, y1 + 1):
             if (x, y) not in TOUCH:
-                TOUCH[(x, y)] = tile_touches(Z, x, y)
+                TOUCH[(x, y)] = tile_touches(Z, x, y, RECTS)
             if not TOUCH[(x, y)]:
                 continue
             if g.geom_type == 'Point':

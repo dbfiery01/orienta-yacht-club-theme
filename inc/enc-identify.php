@@ -475,7 +475,8 @@ function oyc_enc_id() {
    OYC_ENC_AREA). Harbour charts first, then approach charts for aids the
    harbour charts don't have (more than ~25 m from one). Cached a day.
    Answer: {aids:[{k:buoy|beacon|light, lat, lon, n:OBJNAM, c:COLOUR,
-   s:BOYSHP|BCNSHP, lc:LITCHR, g:SIGGRP, p:SIGPER}]} */
+   s:BOYSHP|BCNSHP, lc:LITCHR, g:SIGGRP, p:SIGPER}]}, and from the local copy
+   also clr: bridges / overhead cables with a clearance (oyc_enc_local_clearances). */
 function oyc_enc_aid_layers() {
 	return array(
 		'buoy'   => array( 'Buoy_Lateral_point', 'Buoy_Cardinal_point', 'Buoy_Safe_Water_point', 'Buoy_Special_Purpose_General_point', 'Buoy_Isolated_Danger_point' ),
@@ -530,7 +531,9 @@ function oyc_enc_aids() {
 	$loc = function_exists( 'oyc_enc_local_aids' ) ? oyc_enc_local_aids( $x, $y ) : null;   /* v1.7.518 */
 	if ( is_array( $loc ) ) {
 		header( 'Cache-Control: public, max-age=86400' );
-		wp_send_json( array( 'aids' => $loc, 'source' => 'local' ) );
+		$clr = function_exists( 'oyc_enc_local_clearances' ) ? oyc_enc_local_clearances( $x, $y ) : null;   /* v1.7.547 bridge clearances */
+		$geo = function_exists( 'oyc_enc_local_bridge_geo' ) ? oyc_enc_local_bridge_geo( $x, $y ) : array();   /* v1.7.552 bridge shapes */
+		wp_send_json( array( 'aids' => $loc, 'clr' => is_array( $clr ) ? $clr : array(), 'geo' => $geo, 'source' => 'local' ) );
 	}
 	$key = 'oyc_enc_aids_' . $x . '_' . $y;
 	$hit = get_transient( $key );
