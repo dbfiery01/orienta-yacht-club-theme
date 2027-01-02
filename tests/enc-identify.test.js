@@ -297,3 +297,31 @@ test('site copy of the chart files: note text, discharge restriction, buoy class
 	assert.equal(b.title, 'Special purpose buoy');
 	assert.ok(b.rows.some((x) => x[0] === 'Shape' && x[1] === 'can (cylindrical)'));
 });
+
+/* bridge clearances (v1.7.547) */
+test('clrLabel: fixed, opening, overhead, horizontal', () => {
+	const E = require('../assets/js/enc-identify.js');
+	assert.deepStrictEqual(E.clrLabel({ k: 'bridge', v: 10.7 }), { l1: 'Cl 35 ft', l2: '' });
+	assert.deepStrictEqual(E.clrLabel({ k: 'bridge', vc: 3.0, vo: 41.1, h: 91.4 }), { l1: 'Cl 10 ft closed / 135 open', l2: 'Hor 300 ft' });
+	assert.deepStrictEqual(E.clrLabel({ k: 'overhead', v: 25.9, l: 'Cable_Overhead_line' }), { l1: 'OH cable Cl 85 ft', l2: '' });
+	assert.deepStrictEqual(E.clrLabel({ k: 'overhead', v: 30, l: 'Pipeline_Overhead_line' }).l1, 'OH pipe Cl 98 ft');
+	assert.deepStrictEqual(E.clrLabel({ k: 'bridge', h: 50 }), { l1: 'Hor Cl 164 ft', l2: '' });
+	assert.strictEqual(E.clrLabel({ k: 'bridge' }).l1, '');
+});
+test('describe: bridge rows', () => {
+	const E = require('../assets/js/enc-identify.js');
+	const d = E.describe({ kind: 'bridge', layer_name: 'Bridge_area', attrs: { OBJNAM: 'Goethals Bridge', CATBRG: '1', VERCLR: 40.5, HORCLR: 274.3, DSNM: 'US5NY1CM.000' },
+		geom: { type: 'area', rings: [[[40.63, -74.2], [40.63, -74.19], [40.64, -74.19], [40.63, -74.2]]] } }, { lat: 40.635, lon: -74.195 }, {});
+	const r = Object.fromEntries(d.rows.map((x) => [x[0], x[1]]));
+	assert.strictEqual(d.title, 'Bridge');
+	assert.strictEqual(d.name, 'Goethals Bridge');
+	assert.strictEqual(r['Type'], 'fixed bridge');
+	assert.strictEqual(r['Vertical clearance'], '132.9 ft (40.5 m)');
+	assert.strictEqual(r['Horizontal clearance'], '899.9 ft (274.3 m)');
+	assert.match(r['Measured from'], /mean high water/);
+	const o = E.describe({ kind: 'bridge', layer_name: 'Bridge_line', attrs: { CATBRG: '4', VERCCL: 9.4, VERCOP: 41.1 }, geom: { type: 'point', lat: 1, lon: 1 } }, { lat: 1, lon: 1 }, {});
+	const ro = Object.fromEntries(o.rows.map((x) => [x[0], x[1]]));
+	assert.strictEqual(ro['Type'], 'lifting bridge');
+	assert.strictEqual(ro['Vertical clearance, closed'], '30.8 ft (9.4 m)');
+	assert.strictEqual(ro['Vertical clearance, open'], '134.8 ft (41.1 m)');
+});

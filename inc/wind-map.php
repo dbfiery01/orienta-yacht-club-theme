@@ -822,6 +822,9 @@ function oyc_wind_map_html( $embed = false ) {
 /* clear background (Brad 2026-12-31): text only, with a thin light halo so it still reads over soundings and contours */
 #oycwm .aid-lbl span{display:block;width:max-content;margin-left:auto;background:none;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 1px #fff;color:#111;font:700 12px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;padding:0 3px;border-radius:3px;letter-spacing:.01em}
 #oycwm .aid-lbl .al-2{font-weight:600;font-size:11px;color:#333}
+#oycwm .clr-lbl{background:none;border:0;white-space:nowrap;pointer-events:none}
+#oycwm .clr-lbl .cl-in{position:absolute;transform:translate(-50%,-50%);background:#fff;border:1.5px solid #6b2c8f;border-radius:4px;padding:1px 4px;color:#111;font:700 11.5px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+#oycwm .clr-lbl .cl-2{display:block;font-weight:600;font-size:10.5px;color:#333}
 #oycwm .pc-route{font-weight:700;color:#fff;font-size:.8rem}
 #oycwm .pc-route small{display:block;font-weight:500;color:#9fc3da;font-size:.68rem;margin-top:1px}
 #oycwm .pc-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -3087,7 +3090,7 @@ var IDN=(function(){
 	function render(){
 		var st=S.busy?'busy':(S.sum?S.sum.state:'hint'),h='',items=S.sum?S.sum.items:[];
 		h+=head(st==='ok'||st==='partial'?items.length:null)+'<div class="pc-body id-body">';
-		if(st==='hint')h+='<div class="id-msg">Tap the chart to see what is charted near that spot: rocks, wrecks and obstructions first, then buoys, beacons and lights, then depths. Taps don&rsquo;t drop waypoints while Identify is on.</div>';
+		if(st==='hint')h+='<div class="id-msg">Tap the chart to see what is charted near that spot: rocks, wrecks and obstructions first, then bridges and overhead cables with their clearances, then buoys, beacons and lights, then depths. Taps don&rsquo;t drop waypoints while Identify is on.</div>';
 		else if(st==='busy')h+='<div class="pc-status"><span class="pc-spin"></span>Asking NOAA&rsquo;s chart data&hellip;</div>';
 		else if(st==='error')h+='<div class="id-msg id-err" role="alert"><b>&#10006; Error, not a result.</b> '+esc(S.sum.message)+' <button type="button" class="id-retry" data-id="retry">Try again</button></div>';
 		else if(st==='empty')h+='<div class="id-msg id-empty"><b>No objects returned.</b> '+esc(S.sum.message.replace(/^No objects returned here\. /,''))+'</div>';
@@ -3201,6 +3204,40 @@ var IDN=(function(){
 		for(var x=t0[0];x<=t1[0];x++)for(var y=t0[1];y<=t1[1];y++)get(x,y).then(function(aids){if(map.getZoom()>=MINZ&&map.hasLayer(encLayer))draw(aids);});
 	}
 	map.on('moveend zoomend layeradd layerremove',function(e){if(e.type.indexOf('layer')===0&&e.layer!==encLayer)return;if(e.type==='zoomend')layout();refresh();});
+	refresh();
+})();
+/* ── Bridge clearances (Brad 2027-01-02: "bridges don't have their height or
+   span above the water", like AquaMaps) ── From zoom 13, with the NOAA chart
+   on, each bridge span and overhead cable/pipe with a charted clearance gets a
+   small boxed label at its middle: "Cl 35 ft", "Cl 10 ft closed / 135 open",
+   "OH cable Cl 85 ft", and "Hor 300 ft" for the horizontal clearance. Heights
+   are NOAA's, above mean high water. From the site's copy of NOAA's ENC data
+   (admin-ajax oyc_enc_aids clr, one zoom-12 tile per request; text from
+   assets/js/enc-identify.js clrLabel). Tap with Identify on for the details.
+   Not for navigation. */
+(function(){
+	var E=window.OYCENC;if(!E||!E.clrLabel)return;
+	var MINZ=13;
+	map.createPane('clrLblPane');var pn=map.getPane('clrLblPane');pn.style.zIndex=452;pn.style.pointerEvents='none';
+	var grp=L.layerGroup().addTo(map),files={},drawn={};
+	function tileOf(lat,lon){var n=4096,s=Math.sin(lat*Math.PI/180);return [Math.floor((lon+180)/360*n),Math.floor((0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n)];}
+	function get(x,y){var k=x+'_'+y;
+		if(!files[k])files[k]=fetch(AJAX+'?action=oyc_enc_aids&x='+x+'&y='+y).then(function(r){return r.ok?r.json():{};})
+			.then(function(j){if(j.partial)delete files[k];return j.clr||[];}).catch(function(){delete files[k];return [];});
+		return files[k];}
+	function esc(v){return String(v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+	function draw(list){
+		list.forEach(function(c){var k=c.lat.toFixed(5)+','+c.lon.toFixed(5);if(drawn[k])return;var t=E.clrLabel(c);if(!t.l1)return;drawn[k]=1;
+			var h='<div class="cl-in" title="'+esc(c.n||'')+'">'+esc(t.l1)+(t.l2?'<span class="cl-2">'+esc(t.l2)+'</span>':'')+'</div>';
+			L.marker([c.lat,c.lon],{pane:'clrLblPane',interactive:false,keyboard:false,icon:L.divIcon({className:'clr-lbl',html:h,iconSize:[0,0],iconAnchor:[0,0]})}).addTo(grp);});
+	}
+	function refresh(){
+		if(!map.hasLayer(encLayer)||map.getZoom()<MINZ){if(Object.keys(drawn).length){grp.clearLayers();drawn={};}return;}
+		var b=map.getBounds().pad(0.1),t0=tileOf(b.getNorth(),b.getWest()),t1=tileOf(b.getSouth(),b.getEast());
+		if((t1[0]-t0[0]+1)*(t1[1]-t0[1]+1)>16)return;
+		for(var x=t0[0];x<=t1[0];x++)for(var y=t0[1];y<=t1[1];y++)get(x,y).then(function(l){if(map.getZoom()>=MINZ&&map.hasLayer(encLayer))draw(l);});
+	}
+	map.on('moveend zoomend layeradd layerremove',function(e){if(e.type.indexOf('layer')===0&&e.layer!==encLayer)return;refresh();});
 	refresh();
 })();
 /* explicit "✕ Remove" in a callout (event-delegated so it survives popup re-renders) */

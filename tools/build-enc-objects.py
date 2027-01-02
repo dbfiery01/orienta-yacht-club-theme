@@ -49,7 +49,11 @@ CLASSES = {
     'BCNSPP': ('beacon', 'Beacon_Special_Purpose_General'), 'BCNISD': ('beacon', 'Beacon_Isolated_Danger'),
     'LIGHTS': ('light', 'Light'), 'SOUNDG': ('sounding', 'Sounding'), 'DEPARE': ('depth', 'Depth_Area'),
     'DRGARE': ('depth', 'Dredged_Area'),
+    # overhead clearances (Brad 2027-01-02: bridge heights as on AquaMaps)
+    'BRIDGE': ('bridge', 'Bridge'), 'CBLOHD': ('overhead', 'Cable_Overhead'), 'PIPOHD': ('overhead', 'Pipeline_Overhead'),
 }
+# label point of the whole object (the tile copies are clipped), for the chart's clearance labels
+LABELLED = {'BRIDGE', 'CBLOHD', 'PIPOHD'}
 AREAS = ['CTNARE', 'RESARE', 'CBLARE', 'CBLSUB', 'PIPARE', 'PIPSOL', 'ACHARE', 'ACHBRT', 'DMPGRD', 'FAIRWY', 'PRCARE',
          'MIPARE', 'NAVLNE', 'RECTRC', 'RCRTCL', 'TSELNE', 'TSSBND', 'TSSCRS', 'TSSLPT', 'TSSRON', 'TSEZNE', 'TWRTPT',
          'DWRTCL', 'DWRTPT', 'ISTZNE', 'ADMARE', 'CONZNE', 'TESARE', 'FSHZNE', 'FSHGRD', 'MARCUL', 'SPLARE', 'NEWOBJ',
@@ -184,6 +188,13 @@ def main(src, out):
                         continue
                     a = {'Z': z, 'OBJL': 129, 'QUASOU': a.get('QUASOU'), 'TECSOU': a.get('TECSOU'), 'SORDAT': a.get('SORDAT'), 'SORIND': a.get('SORIND'), 'DSNM': cname}
                     a = {k: v for k, v in a.items() if v is not None}
+                if L in LABELLED:
+                    gg = g if g.is_valid else make_valid(g)
+                    if 'Line' in gg.geom_type:
+                        lp = gg.interpolate(0.5, normalized=True) if gg.geom_type == 'LineString' else max(gg.geoms, key=lambda q: q.length).interpolate(0.5, normalized=True)
+                    else:
+                        lp = gg.representative_point()
+                    a['_LP'] = [round(lp.y, 6), round(lp.x, 6)]
                 for tk in ('TXTDSC', 'NTXTDS'):
                     if a.get(tk) and a[tk].upper() in txt:
                         a['_' + tk] = txt[a[tk].upper()]
