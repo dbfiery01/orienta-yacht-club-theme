@@ -3230,8 +3230,9 @@ var IDN=(function(){
 	var brR=L.svg({pane:'brgPane',padding:0.3}),bgrp=L.layerGroup().addTo(map),gdrawn={};
 	var grp=L.layerGroup().addTo(map),files={},drawn={};
 	function tileOf(lat,lon){var n=4096,s=Math.sin(lat*Math.PI/180);return [Math.floor((lon+180)/360*n),Math.floor((0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n)];}
+	/* &g=1: a new URL, so browsers don't reuse day-old cached answers without the bridge shapes */
 	function get(x,y){var k=x+'_'+y;
-		if(!files[k])files[k]=fetch(AJAX+'?action=oyc_enc_aids&x='+x+'&y='+y).then(function(r){return r.ok?r.json():{};})
+		if(!files[k])files[k]=fetch(AJAX+'?action=oyc_enc_aids&g=1&x='+x+'&y='+y).then(function(r){return r.ok?r.json():{};})
 			.then(function(j){if(j.partial)delete files[k];return {clr:j.clr||[],geo:j.geo||[]};}).catch(function(){delete files[k];return {clr:[],geo:[]};});
 		return files[k];}
 	function esc(v){return String(v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
