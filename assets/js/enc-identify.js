@@ -256,15 +256,27 @@
 			if (f.kind === 'overhead' && /pipe/i.test(f.layer_name || '')) title = 'Overhead pipeline';
 			coded(rows, 'Type', f.kind === 'bridge' ? 'CATBRG' : (/pipe/i.test(f.layer_name || '') ? 'CATPIP' : 'CATCBL'), a);
 			var hv = function (v) { return fmtFt(num(v)) + ' ft (' + fmtM(num(v)) + ' m)'; };
-			if (num(a.VERCLR) !== null) row(rows, 'Vertical clearance', hv(a.VERCLR));
-			if (num(a.VERCCL) !== null) row(rows, 'Vertical clearance, closed', hv(a.VERCCL));
-			if (num(a.VERCOP) !== null) row(rows, 'Vertical clearance, open', hv(a.VERCOP));
-			if (num(a.VERCSA) !== null) row(rows, 'Safe vertical clearance', hv(a.VERCSA));
-			if (num(a.HORCLR) !== null) row(rows, 'Horizontal clearance', hv(a.HORCLR));
-			if (num(a.VERCLR) !== null || num(a.VERCCL) !== null || num(a.VERCOP) !== null || num(a.VERCSA) !== null)
+			var cp = a._CP && typeof a._CP === 'object' ? a._CP : null, cf = function (v) { return num(v) + ' ft'; };
+			if (cp) {
+				/* Brad 2027-01-02: the Coast Pilot's figures are the ones to use; the chart's are shown after them */
+				if (!blank(cp.name)) row(rows, 'Coast Pilot name', cp.name);
+				if (num(cp.v) !== null) row(rows, 'Vertical clearance', cf(cp.v));
+				if (num(cp.vd) !== null) row(rows, 'Vertical clearance, closed (down)', cf(cp.vd));
+				if (num(cp.vu) !== null) row(rows, 'Vertical clearance, open (up)', cf(cp.vu));
+				if (num(cp.hz) !== null) row(rows, 'Horizontal clearance', cf(cp.hz));
+				if (!blank(cp.info) && !/^notes? [\d ,and]+$/i.test(cp.info)) row(rows, 'Coast Pilot note', cp.info);
+				row(rows, 'Clearance source', (cp.src || 'U.S. Coast Pilot') + (cp.table ? ', Structures across ' + cp.table : '') + ' (heights above mean high water)');
+			}
+			var ch = cp ? ' (chart)' : '';
+			if (num(a.VERCLR) !== null) row(rows, 'Vertical clearance' + ch, hv(a.VERCLR));
+			if (num(a.VERCCL) !== null) row(rows, 'Vertical clearance, closed' + ch, hv(a.VERCCL));
+			if (num(a.VERCOP) !== null) row(rows, 'Vertical clearance, open' + ch, hv(a.VERCOP));
+			if (num(a.VERCSA) !== null) row(rows, 'Safe vertical clearance' + ch, hv(a.VERCSA));
+			if (num(a.HORCLR) !== null) row(rows, 'Horizontal clearance' + ch, hv(a.HORCLR));
+			if (cp) { /* source row above */ }
+			else if (num(a.VERCLR) !== null || num(a.VERCCL) !== null || num(a.VERCOP) !== null || num(a.VERCSA) !== null)
 				row(rows, 'Measured from', blank(a.VERDAT) ? 'mean high water (NOAA’s datum for clearances); more room at lower tides, less in surges' : (decode('VERDAT', a.VERDAT) || a.VERDAT));
-			else row(rows, 'Vertical clearance', 'not charted for this span: check the chart and Coast Pilot');
-			if (!blank(a.CATCBL) && f.kind === 'overhead') { /* shown under Type */ }
+			else row(rows, 'Vertical clearance', 'not charted for this span, and not in the Coast Pilot tables: check the clearance gauges at the bridge');
 		} else if (f.kind === 'sounding') {
 			dep = depthInfo(a.VALSOU !== undefined ? a.VALSOU : a.Z, o);
 			coded(rows, 'Sounding quality', 'QUASOU', a);
@@ -438,7 +450,8 @@
 		} else if (c.v != null) l1 = 'Cl ' + ft(c.v) + ' ft';
 		if (c.k === 'overhead' && l1) l1 = (/pipe/i.test(c.l || '') ? 'OH pipe ' : 'OH cable ') + l1;
 		if (c.h != null) { if (l1) l2 = 'Hor ' + ft(c.h) + ' ft'; else l1 = 'Hor Cl ' + ft(c.h) + ' ft'; }
-		return { l1: l1, l2: l2 };
+		if (l1) l2 = (l2 ? l2 + ' \u00b7 ' : '') + (c.cp ? 'Coast Pilot' : 'chart');
+		return { l1: l1, l2: l2, cp: !!c.cp };
 	}
 
 	return {

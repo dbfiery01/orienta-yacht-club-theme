@@ -1,0 +1,445 @@
+vol,table,name,type,kind,lat,lon,horizontal_ft,vertical_ft,down_ft,up_ft,info
+1,Penobscot River,Penobscot Narrows Bridge (fixed),fixed,bridge,44.56,-68.801944,428.0,143.0,,,
+1,Penobscot River,US Route 1 Bridge (fixed),fixed,bridge,44.569167,-68.788333,160.0,19.0,,,Bridge crosses Eastern Channel
+1,Penobscot River,Overhead power cable,,cable,44.568889,-68.788611,,42.0,,,Cable crosses Eastern Channel
+1,Penobscot River,Overhead power cable,,cable,44.571667,-68.808611,,142.0,,,
+1,Penobscot River,Overhead power cable,,cable,44.678056,-68.814444,,131.0,,,
+1,Penobscot River,I-395 Bridge (fixed),fixed,bridge,44.784167,-68.775,270.0,74.0,,,
+1,Penobscot River,US Route 1A Bridge (fixed),fixed,bridge,44.795833,-68.768889,152.0,22.0,,,
+1,Penobscot River,State Street Bridge (fixed),fixed,bridge,44.799167,-68.763611,195.0,23.0,,,
+1,Piscataqua River and its Tributaries,Highway Bridge (fixed),fixed,bridge,43.085,-70.735833,90.0,8.0,,,
+1,Piscataqua River and its Tributaries,US Navy Bridge 1 (highway/railroad–fixed),highway/railroad–fixed,bridge,43.084722,-70.741667,56.0,7.0,,,
+1,Piscataqua River and its Tributaries,Overhead cable,,cable,43.084444,-70.742222,,65.0,,,
+1,Piscataqua River and its Tributaries,Memorial (US Route 1) Bridge (vertical lift),US Route 1,bridge,43.079167,-70.7525,275.0,,21.0,150.0,Notes 3 and 4
+1,Piscataqua River and its Tributaries,Memorial (US Route 1) Bridge (fixed),US Route 1,bridge,43.083333,-70.751111,98.0,11.0,,,Between Badgers Island and Kittery
+1,Piscataqua River and its Tributaries,Sarah Mildred Long Bridge,,bridge,43.086667,-70.761111,254.0,,16.0,135.0,Notes 3 and 5
+1,Piscataqua River and its Tributaries,Interstate 95 Highway Bridge (fixed),fixed,bridge,43.092778,-70.766667,440.0,134.0,,,
+1,Piscataqua River and its Tributaries,Overhead power cables,,cable,43.099444,-70.783333,,165.0,,,
+1,Piscataqua River and its Tributaries,Overhead power cables,,cable,43.171667,-70.826667,,65.0,,,
+1,Piscataqua River and its Tributaries,Toll Bridge (highway–fixed),highway–fixed,bridge,43.190278,-70.825,36.0,5.0,,,
+1,Piscataqua River and its Tributaries,Overhead power cable,,cable,43.195556,-70.860278,,52.0,,,
+1,Piscataqua River and its Tributaries,Overhead power cable,,cable,43.196944,-70.8625,,34.0,,,
+1,Piscataqua River and its Tributaries,Overhead power cable,,cable,43.196944,-70.863333,,44.0,,,
+1,Piscataqua River and its Tributaries,Overhead power cable,,cable,43.197222,-70.864722,,34.0,,,
+1,Piscataqua River and its Tributaries,Overhead power cable,,cable,43.197222,-70.87,,35.0,,,
+1,Piscataqua River and its Tributaries,General Sullivan Bridge,,bridge,43.1175,-70.825278,200.0,33.0,,,
+1,Piscataqua River and its Tributaries,Scammel Bridge (highway–fixed),highway–fixed,bridge,43.129167,-70.098889,87.0,11.0,,,
+1,Piscataqua River and its Tributaries,Overhead power cable,,cable,43.163333,-70.857778,,32.0,,,
+1,Piscataqua River and its Tributaries,Boston & Maine Railroad Bridge (fixed),fixed,bridge,43.052778,-70.9125,30.0,5.0,,,
+1,Piscataqua River and its Tributaries,Overhead power cable,,cable,43.043056,-70.920833,,50.0,,,
+1,Piscataqua River and its Tributaries,Route 108 Bridge (fixed),fixed,bridge,43.039444,-70.928333,108.0,11.0,,,
+1,Piscataqua River and its Tributaries,Overhead power cable,,cable,43.012222,-70.939722,,55.0,,,
+1,Piscataqua River and its Tributaries,Route 101 Bridge (fixed),fixed,bridge,43.0,-70.939722,146.0,26.0,,,
+1,Danvers River,Route 1A Bridge (fixed),fixed,bridge,42.539167,-70.8875,104.0,49.0,,,
+1,Danvers River,Overhead power cable,,cable,42.539167,-70.888056,,85.0,,,
+1,Danvers River,MBTA/Amtrack Bridge (swing),swing,bridge,42.539167,-70.8875,40.0,10.0,,,Notes 1 and 2
+1,Danvers River,Kernwood Avenue Bridge (swing),swing,bridge,42.543056,-70.898333,50.0,8.0,,,
+1,Saugus River,General Edwards Bridge (bascule),bascule,bridge,42.443611,-70.966111,100.0,27.0,,,Notes 1 and 2
+1,Saugus River,Overhead power cable,,cable,42.445,-70.970556,,85.0,,,
+1,Saugus River,MBTA Railroad Bridge (bascule),bascule,bridge,42.447222,-70.971944,50.0,7.0,,,
+1,Saugus River,Fox Hill Bridge (bascule),bascule,bridge,42.450833,-70.978889,40.0,6.0,,,
+1,the Tributaries of Boston Harbor,Summer Street Bridge (fixed),fixed,bridge,42.342222,-71.036111,40.0,6.0,,,
+1,the Tributaries of Boston Harbor,Northern Avenue Bridge (fixed),fixed,bridge,42.354444,-71.049444,76.0,7.0,,,
+1,the Tributaries of Boston Harbor,Northern Avenue Bridge (fixed),fixed,bridge,42.353889,-71.05,75.0,16.0,,,
+1,the Tributaries of Boston Harbor,Congress Street Bridge (fixed),fixed,bridge,42.351944,-71.051111,75.0,6.0,,,
+1,the Tributaries of Boston Harbor,Summer Street Bridge (fixed),fixed,bridge,42.350833,-71.051389,51.0,8.0,,,
+1,the Tributaries of Boston Harbor,Charlestown Bridge (fixed),fixed,bridge,42.368333,-71.059444,50.0,23.0,,,Bridge is under construction (2018)
+1,the Tributaries of Boston Harbor,I-93 Mainline Bridge (fixed),fixed,bridge,42.369167,-71.063611,581.0,38.0,,,
+1,the Tributaries of Boston Harbor,Storrow Drive Bridge (fixed),fixed,bridge,42.368889,-71.064444,344.0,44.0,,,
+1,the Tributaries of Boston Harbor,MBTA/Amtrak Bridges (bascule),bascule,bridge,42.368889,-71.065278,65.0,3.0,,,Note 1
+1,the Tributaries of Boston Harbor,Charles River Dam Bridges (bascule),bascule,bridge,42.367222,-71.068889,50.0,5.0,,,Note 1
+1,the Tributaries of Boston Harbor,Longfellow Bridge (fixed),fixed,bridge,42.361389,-71.075278,187.0,29.0,,,Bridge is under construction (2017)
+1,the Tributaries of Boston Harbor,Chelsea Street Bridge (fixed),fixed,bridge,42.38,-71.051944,75.0,9.0,,,
+1,the Tributaries of Boston Harbor,Route 1 Bridge (fixed),fixed,bridge,42.38,-71.051944,75.0,100.0,,,
+1,the Tributaries of Boston Harbor,Mystic River-Tobin Memorial Bridge (fixed),fixed,bridge,42.384722,-71.0475,600.0,135.0,,,
+1,the Tributaries of Boston Harbor,Malden/Alford Street Bridges (highway/bascule),highway/bascule,bridge,42.389444,-71.071111,74.0,12.0,,,Note 2
+1,the Tributaries of Boston Harbor,MBTA Railroad Bridge (fixed),fixed,bridge,42.393056,-71.074444,74.0,30.0,,,
+1,the Tributaries of Boston Harbor,Wellington/Middlesex Avenue Bridge (fixed),fixed,bridge,42.399444,-71.083611,50.0,16.0,,,Note 2
+1,the Tributaries of Boston Harbor,Harvard Street-General Lawrence Bridge (fixed),fixed,bridge,42.406111,-71.0975,50.0,13.0,,,
+1,the Tributaries of Boston Harbor,Route 93 Bridge (fixed),fixed,bridge,42.414722,-71.103889,81.0,16.0,,,
+1,the Tributaries of Boston Harbor,Woods Memorial/Revere Beach Pkwy (fixed),fixed,bridge,42.403889,-71.0725,80.0,21.0,,,Bridge is under construction
+1,the Tributaries of Boston Harbor,Andrew P. McArdle Bridge (bascule),bascule,bridge,42.385556,-71.039167,175.0,20.0,,,Notes 4 and 5
+1,the Tributaries of Boston Harbor,Chelsea Street Bridge (vertical lift),vertical lift,bridge,42.386111,-71.022778,175.0,,9.0,175.0,Notes 4 and 5
+1,Neponset River,William T. Morrisey Boulevard Bridge (bascule),bascule,bridge,42.303889,-71.048056,65.0,12.0,,,Note 1
+1,Neponset River,Old Colony Railroad Bridge (fixed),fixed,bridge,42.285556,-71.038333,109.0,30.0,,,
+1,Neponset River,Route 3A Bridge (fixed),fixed,bridge,42.284444,-71.04,80.0,30.0,,,
+1,Neponset River,Neponset River Bridge (highway/fixed),highway/fixed,bridge,42.2775,-71.048889,130.0,33.0,,,
+1,Neponset River,Granite Avenue Bridge (bascule),bascule,bridge,42.2775,-71.053333,50.0,6.0,,,
+1,Weymouth Fore and Weymouth Back Rivers,State Route 3A Bridge (vertical lift),vertical lift,bridge,42.244167,-70.9675,175.0,175.0,,,Notes 1 and 2
+1,Weymouth Fore and Weymouth Back Rivers,Overhead power cable,,cable,42.236111,-70.964167,,150.0,,,
+1,Weymouth Fore and Weymouth Back Rivers,Overhead power cable,,cable,42.231389,-70.961667,,100.0,,,
+1,Weymouth Fore and Weymouth Back Rivers,Overhead power cable,,cable,42.227778,-70.961111,,60.0,,,
+1,Weymouth Fore and Weymouth Back Rivers,State Route 53 Bridge (fixed),fixed,bridge,42.223611,-70.968889,51.0,11.0,,,
+1,Weymouth Fore and Weymouth Back Rivers,Lincoln Street Bridge (fixed),fixed,bridge,42.246944,-70.931667,70.0,36.0,,,
+2,Cape Cod Canal,Railroad Bridge (vertical lift),vertical lift,bridge,41.741944,-70.614167,500.0,,,135.0,Notes 1 and 2
+2,Cape Cod Canal,Bourne/Route 25 Bridge (fixed),fixed,bridge,41.7475,-70.589444,500.0,135.0,,,
+2,Cape Cod Canal,Overhead power cable,,cable,41.767778,-70.566111,,160.0,,,
+2,Cape Cod Canal,Overhead power cable,,cable,41.768889,-70.565,,165.0,,,
+2,Cape Cod Canal,Sagamore/Route 3 Bridge (fixed),fixed,bridge,41.775833,-70.543333,500.0,135.0,,,
+2,Acushnet River,New Bedford to Fish Island (fixed span),fixed span,bridge,41.638056,-70.920556,52.0,9.0,,,
+2,Acushnet River,Fish Island to Popes Island (swing span),swing span,bridge,41.638889,-70.917778,94.0,6.0,,,
+2,Acushnet River,Popes Island to Fairhaven (fixed span),fixed span,bridge,41.641667,-70.91,95.0,6.0,,,
+2,Acushnet River,Interstate 195 Bridge (fixed),fixed,bridge,41.654722,-70.916667,62.0,8.0,,,
+2,Acushnet River,Coggeshall Street Bridge (fixed),fixed,bridge,41.656111,-70.9175,62.0,8.0,,,
+2,Taunton River,Charles M. Braga Jr. Bridge (fixed),fixed,bridge,41.706389,-71.165833,400.0,135.0,,,A private sound signal is at the bridge
+2,Taunton River,Overhead power cables,,cable,41.720278,-71.159722,,145.0,,,
+2,Taunton River,Brightman Street Bridge (bascule),bascule,bridge,41.723889,-71.156111,98.0,27.0,,,Notes 1 and 2
+2,Taunton River,Veterans Memorial Bridge (bascule),bascule,bridge,41.726389,-71.151944,200.0,60.0,,,Note 2
+2,Taunton River,Overhead power cable,,cable,41.736667,-71.141111,,150.0,,,
+2,Taunton River,Berkley Bridge (swing),swing,bridge,41.835,-71.108333,52.0,7.0,,,
+2,Taunton River,Overhead power cable,,cable,41.8475,-71.113333,,75.0,,,
+2,Taunton River,Overhead power cable,,cable,41.8625,-71.105,,65.0,,,
+2,Taunton River,Overhead power cable,,cable,41.874722,-71.094722,,65.0,,,
+2,Taunton River,Weir Bridge (fixed),fixed,bridge,41.885556,-71.088889,35.0,10.0,,,
+2,Taunton River,Railroad Bridge (fixed),fixed,bridge,41.886667,-71.085,26.0,9.0,,,
+2,Providence and Seekonk Rivers,Providence River/I-195 Bridge (fixed),fixed,bridge,41.815278,-71.401667,357.0,35.0,,,
+2,Providence and Seekonk Rivers,Overhead power cable,,cable,41.815556,-71.4025,,145.0,,,
+2,Providence and Seekonk Rivers,Overhead power cable,,cable,41.816667,-71.403333,,60.0,,,
+2,Providence and Seekonk Rivers,Point Street Bridge (fixed),fixed,bridge,41.818056,-71.403889,99.0,7.0,,,
+2,Providence and Seekonk Rivers,Overhead power cable,,cable,41.816111,-71.389444,,130.0,,,
+2,Providence and Seekonk Rivers,Washington/I-195 Eastbound Bridge (fixed),fixed,bridge,41.818889,-71.387222,100.0,40.0,,,
+2,Providence and Seekonk Rivers,Tunnel Railroad Bridge (bascule),bascule,bridge,41.823611,-71.384722,92.0,17.0,,,Note 2
+2,Providence and Seekonk Rivers,New Red Bridge (fixed),fixed,bridge,41.829167,-71.378056,100.0,42.0,,,
+2,Providence and Seekonk Rivers,Overhead power cables,,cable,41.865556,-71.38,,125.0,,,
+2,Providence and Seekonk Rivers,Overhead power cables,,cable,41.8725,-71.434722,,42.0,,,
+2,Providence and Seekonk Rivers,Division Street Bridge (fixed),fixed,bridge,41.8725,-71.384167,50.0,30.0,,,
+2,Providence and Seekonk Rivers,Pawtucket/I-95 Bridge (fixed),fixed,bridge,41.873333,-71.384444,54.0,152.0,,,
+2,Thames River,Railroad Bridge (swing),swing,bridge,41.349167,-72.097222,70.0,6.0,,,
+2,Thames River,Railroad Bridge (fixed),fixed,bridge,41.358889,-72.095556,14.0,4.0,,,
+2,Thames River,Amtrak Thames Railroad Bridge (vertical lift),vertical lift,bridge,41.363056,-72.087778,150.0,,29.0,135.0,"Notes 2, 3 and 4"
+2,Thames River,Gold Star Memorial Bridges (fixed),fixed,bridge,41.364444,-72.087778,500.0,135.0,,,Vertical clearance is for a middle width
+2,Thames River,Overhead power cable,,cable,41.438611,-72.089167,,160.0,,,
+2,Thames River,Route 2A Bridge (fixed),fixed,bridge,41.481667,-72.075556,200.0,75.0,,,
+2,Thames River,Route 2/Water Street Bridge (fixed),fixed,bridge,41.523611,-72.076111,123.0,18.0,,,
+2,Thames River,Railroad Bridge (fixed),fixed,bridge,41.523611,-72.075,229.0,13.0,,,
+2,Thames River,Viaduct Road Bridge (fixed),fixed,bridge,41.523333,-72.075,119.0,18.0,,,
+2,Thames River,Main Street Bridge (fixed),fixed,bridge,41.523889,-72.068889,94.0,23.0,,,
+2,Thames River,Route 32 Bridge (fixed),fixed,bridge,41.524444,-72.080833,62.0,11.0,,,
+2,Connecticut River,Raymond E. Baldwin/I-95 Bridge (fixed),fixed,bridge,41.319167,-72.347778,258.0,81.0,,,
+2,Connecticut River,Overhead power cable,,cable,41.32,-72.346389,,108.0,,,
+2,Connecticut River,State Route 82 Bridge (swing),swing,bridge,41.451944,-72.464167,180.0,22.0,,,Notes 1 and 4
+2,Connecticut River,Overhead power cable,,cable,41.461111,-72.466111,,105.0,,,
+2,Connecticut River,Overhead power cables,,cable,41.512222,-72.556667,,101.0,,,
+2,Connecticut River,Overhead power cable,,cable,41.558333,-72.577222,,65.0,,,
+2,Connecticut River,Overhead power cable,,cable,41.558333,-72.596111,,111.0,,,
+2,Connecticut River,Conrail Middleton-Portland Bridge (swing),swing,bridge,41.566667,-72.647222,100.0,25.0,,,Note 1
+2,Connecticut River,Arrigoni/Sate Route 66 Bridge (fixed),fixed,bridge,41.569167,-72.648611,480.0,89.0,,,
+2,Connecticut River,William H. Putman Memorial Bridge (fixed),fixed,bridge,41.714444,-72.640556,300.0,80.0,,,Vertical clearance is over main channel
+2,Connecticut River,Overhead power cable,,cable,41.7525,-72.653333,,120.0,,,
+2,Connecticut River,Charter Oak/State Route 15 Bridge (fixed),fixed,bridge,41.752778,-72.654444,215.0,69.0,,,Vertical clearance is over main channel
+2,Connecticut River,Overhead power cable,,cable,41.753333,-72.656389,,150.0,,,
+2,Connecticut River,Founders Highway Bridge (fixed),fixed,bridge,41.765833,-72.665278,155.0,49.0,,,Note 5
+2,Connecticut River,Bulkeley/I-84 Bridge (fixed),fixed,bridge,41.769444,-72.665278,100.0,39.0,,,
+2,Connecticut River,Railroad Bridge (fixed),fixed,bridge,41.776944,-72.657778,125.0,28.0,,,
+2,Housatonic River,U.S. Route 1 Bridge (bascule),bascule,bridge,41.200278,-73.110556,125.0,32.0,,,Notes 1 and 2. Call sign KXJ-695
+2,Housatonic River,Moses Wheeler/I-95 Bridge (fixed),fixed,bridge,41.204722,-73.109722,99.0,68.0,,,
+2,Housatonic River,Metro-North/Devon Railroad Bridge (bascule),bascule,bridge,41.205,-73.11,83.0,19.0,,,Notes 1 and 2. Call sign KU-6035
+2,Housatonic River,Overhead power cable,,cable,41.205556,-73.11,,91.0,,,*Reported
+2,Housatonic River,Overhead power cables,,cable,41.229444,-73.109722,,79.0,,,
+2,Housatonic River,Sikorsky/Route 15 Bridge (fixed),fixed,bridge,41.246389,-73.090833,100.0,79.0,,,
+2,Housatonic River,Shelton-Derby Highway Bridge (fixed),fixed,bridge,41.314722,-73.086667,100.0,34.0,,,
+2,Housatonic River,Railroad Bridge (fixed),fixed,bridge,41.3175,-73.089167,148.0,17.0,,,
+2,Housatonic River,Shelton-Derby Highway Bridge (fixed),fixed,bridge,41.319167,-73.091111,84.0,30.0,,,
+2,Tributaries of Bridgeport Harbor,Highway Bridge (swing),swing,bridge,41.166111,-73.1675,65.0,7.0,,,
+2,Tributaries of Bridgeport Harbor,Stratford Avenue Bridge (bascule),bascule,bridge,41.176667,-73.176389,82.0,11.0,,,Note 1
+2,Tributaries of Bridgeport Harbor,Interstate 95 Bridge (fixed),fixed,bridge,41.178333,-73.175833,105.0,39.0,,,
+2,Tributaries of Bridgeport Harbor,Interstate 95 Bridge (fixed),fixed,bridge,41.177222,-73.185556,134.0,60.0,,,
+2,Tributaries of Bridgeport Harbor,Overhead power cable,,cable,41.177222,-73.186111,,150.0,,,
+2,Tributaries of Bridgeport Harbor,Stratford Avenue Bridge (vertical lift),vertical lift,bridge,41.179167,-73.185833,103.0,,8.0,68.0,Notes 2 and 3
+2,Tributaries of Bridgeport Harbor,Peck Railroad Bridge (bascule),bascule,bridge,41.182778,-73.185833,105.0,26.0,,,Note 2
+2,Tributaries of Bridgeport Harbor,Overhead power cables,,cable,41.182778,-73.186389,,160.0,,,
+2,Tributaries of Bridgeport Harbor,East Washington Avenue Bridge (fixed),fixed,bridge,41.186111,-73.189167,69.0,4.0,,,
+2,Hutchinson River,Pelham Parkway Bridge (bascule),bascule,bridge,40.862222,-73.816111,59.0,13.0,,,Notes 1 and 2
+2,Hutchinson River,Amtrak Bridge (rolling lift),rolling lift,bridge,40.863333,-73.818333,68.0,8.0,,,
+2,Hutchinson River,Hutchinson River Parkway Bridge (bascule),bascule,bridge,40.869167,-73.821667,130.0,30.0,,,Note 1
+2,Hutchinson River,New England Thruway/I-95 Bridge (fixed),fixed,bridge,40.885556,-73.820278,100.0,50.0,,,
+2,Hutchinson River,Boston Post Road Bridge (fixed),fixed,bridge,40.887778,-73.824167,121.0,50.0,,,
+2,Hutchinson River,Overhead pipeline,,cable,40.892778,-73.823056,,130.0,,,
+2,Hutchinson River,South Fulton Avenue Bridge (bascule),bascule,bridge,40.893889,-73.822778,80.0,6.0,,,
+2,Harlem River,103rd Street Bridge (lift),lift,bridge,40.786111,-73.937222,300.0,,55.0,136.0,Notes 1 and 3
+2,Harlem River,Triborough Bridge (lift),lift,bridge,40.800556,-73.928333,204.0,,54.0,136.0,Notes 1 and 3
+2,Harlem River,Willis Avenue Bridge (swing),swing,bridge,40.803889,-73.929167,109.0,25.0,,,Note 1
+2,Harlem River,Third Avenue Bridge (swing),swing,bridge,40.8075,-73.9325,118.0,27.0,,,Note 1
+2,Harlem River,Metro North Railroad Bridge (lift),lift,bridge,40.811389,-73.933333,225.0,,25.0,135.0,"Notes 1, 2 and 3"
+2,Harlem River,Madison Avenue/138th Street Bridge (swing),swing,bridge,40.814167,-73.933056,104.0,25.0,,,Note 1
+2,Harlem River,149th Street Bridge (swing),swing,bridge,40.819444,-73.933056,104.0,30.0,,,Note 1
+2,Harlem River,Macombs Dam Bridge (swing),swing,bridge,40.828056,-73.933889,164.0,27.0,,,Note 1
+2,Harlem River,High Bridge (fixed),fixed,bridge,40.843056,-73.930556,322.0,77.0,,,
+2,Harlem River,Alexander Hamilton Bridge (fixed),fixed,bridge,40.845556,-73.928611,366.0,79.0,,,
+2,Harlem River,Washington Bridge (fixed),fixed,bridge,40.846667,-73.927778,354.0,134.0,,,
+2,Harlem River,University Heights Bridge (swing),swing,bridge,40.862778,-73.914722,85.0,25.0,,,Note 1
+2,Harlem River,Broadway Bridge (lift),lift,bridge,40.873611,-73.911111,288.0,,24.0,135.0,Note 1
+2,Harlem River,Henry Hudson Bridge (fixed),fixed,bridge,40.877778,-73.922222,418.0,53.0,,,
+2,Harlem River,Spuyten Duyvil Railroad Bridge (swing),swing,bridge,40.878333,-73.925556,100.0,5.0,,,
+2,Newtown Creek and Tributaries,Pulaski Bridge (bascule),bascule,bridge,40.739167,-73.9525,150.0,46.0,,,Notes 1 and 2
+2,Newtown Creek and Tributaries,Greenpoint Avenue Bridge (bascule),bascule,bridge,40.733333,-73.940278,149.0,30.0,,,Notes 1 and 2
+2,Newtown Creek and Tributaries,Kosciusko Memorial Bridge (fixed),fixed,bridge,40.727778,-73.929167,130.0,90.0,,,
+2,Newtown Creek and Tributaries,Metropolitan Avenue Bridge (bascule),bascule,bridge,40.714167,-73.931111,81.0,10.0,,,Notes 1 and 2
+2,Newtown Creek and Tributaries,Montrose Avenue Bridge (fixed),fixed,bridge,40.709167,-73.930556,46.0,4.0,,,
+2,Newtown Creek and Tributaries,Grand Avenue Bridge (swing),swing,bridge,40.716389,-73.922778,88.0,8.0,,,
+2,Newtown Creek and Tributaries,Long Island Railroad Bridge (swing),swing,bridge,40.738056,-73.945556,46.0,2.0,,,
+2,Newtown Creek and Tributaries,Long Island Railroad Bridge (bascule),bascule,bridge,40.738611,-73.944167,50.0,14.0,,,Note 2
+2,Newtown Creek and Tributaries,Borden Avenue Bridge (retractable span),retractable span,bridge,40.738889,-73.942778,49.0,4.0,,,
+2,Newtown Creek and Tributaries,Queens Midtown Expressway Bridge (fixed),fixed,bridge,40.739444,-73.941667,90.0,83.0,,,
+2,Newtown Creek and Tributaries,Hunters Point Avenue Bridge (bascule),bascule,bridge,40.740556,-73.940556,50.0,5.0,,,
+2,Shinnecock Canal,Overhead power cable,,cable,40.89,-72.502222,,38.0,,,
+2,Shinnecock Canal,Sunrise Highway/Route 27 Bridge (fixed),fixed,bridge,40.89,-72.501944,148.0,23.0,,,
+2,Shinnecock Canal,Railroad Bridge (fixed),fixed,bridge,40.887222,-72.501667,106.0,22.0,,,
+2,Shinnecock Canal,Overhead power cable,,cable,40.886667,-72.501667,,48.0,,,
+2,Shinnecock Canal,Overhead power cable,,cable,40.886111,-72.501667,,44.0,,,
+2,Shinnecock Canal,Route 80 Bridge (fixed),fixed,bridge,40.885,-72.500833,112.0,25.0,,,
+2,Shinnecock Canal,Overhead power and television cable,,cable,40.884722,-72.500833,,34.0,,,
+2,Jamaica Bay and its Tributaries,Gil Hodges Memorial Bridge (vertical lift),vertical lift,bridge,40.739167,-73.9525,475.0,,55.0,152.0,Notes 1 and 2
+2,Jamaica Bay and its Tributaries,Cross Bay Memorial Bridge (fixed),fixed,bridge,40.5925,-73.820278,200.0,52.0,,,Beach Channel crossing
+2,Jamaica Bay and its Tributaries,Railroad Bridge (swing),swing,bridge,40.595833,-73.810833,101.0,26.0,,,Beach Channel crossing
+2,Jamaica Bay and its Tributaries,Railroad Bridge (fixed),fixed,bridge,40.644444,-73.825278,100.0,26.0,,,North Channel crossing
+2,Jamaica Bay and its Tributaries,Cross Bay Boulevard Bridge (fixed),fixed,bridge,40.644444,-73.836111,102.0,26.0,,,North Channel crossing
+2,Jamaica Bay and its Tributaries,Pedestrian bridge (fixed),fixed,bridge,40.5825,-73.949444,39.0,8.0,,,
+2,Jamaica Bay and its Tributaries,Shore Parkway Bridge (fixed),fixed,bridge,40.586111,-73.9125,177.0,35.0,,,Gerritsen Inlet crossing
+2,Jamaica Bay and its Tributaries,Shore Parkway Bridge (fixed),fixed,bridge,40.605,-73.899167,131.0,60.0,,,Mill Basin crossing
+2,Jamaica Bay and its Tributaries,Shore Parkway Bridge (fixed),fixed,bridge,40.621944,-73.896667,98.0,29.0,,,Paerdegat Basin crossing
+2,Jamaica Bay and its Tributaries,Shore Parkway Bridge (fixed),fixed,bridge,40.638333,-73.878611,63.0,21.0,,,Fresh Creek crossing
+2,Jamaica Bay and its Tributaries,Shore Parkway Bridge (fixed),fixed,bridge,40.646389,-73.873611,46.0,20.0,,,Hendrix Creek crossing
+2,Jamaica Bay and its Tributaries,Pedestrian Bridge (fixed),fixed,bridge,40.653333,-73.831667,63.0,17.0,,,Hawtree Basin crossing
+2,Jamaica Bay and its Tributaries,Meyer Avenue Bridge (fixed),fixed,bridge,40.636389,-73.741389,24.0,8.0,,,
+2,Jamaica Bay and its Tributaries,Rockaway Turnpike Bridge (fixed),fixed,bridge,40.635278,-73.74,29.0,4.0,,,
+2,Jamaica Bay and its Tributaries,Rockaway Turnpike Bridge (fixed),fixed,bridge,40.631944,-73.739444,33.0,12.0,,,
+2,Jamaica Bay and its Tributaries,East Avenue Bridge (fixed),fixed,bridge,40.634444,-73.740556,30.0,3.0,,,
+2,Jamaica Bay and its Tributaries,Overhead power cable,,cable,40.616944,-73.761111,,70.0,,,Across north arm
+2,Jamaica Bay and its Tributaries,Overhead power cable,,cable,40.611667,-73.760833,,95.0,,,Across south arm
+2,Jamaica Bay and its Tributaries,Overhead power cable,,cable,40.611667,-73.759722,,92.0,,,Across south arm
+2,Raritan River and South River,NJTRO bridge (swing),swing,bridge,40.496111,-74.280833,124.0,8.0,,,
+2,Raritan River and South River,Overhead power cable,,cable,40.496111,-74.280833,,140.0,,,
+2,Raritan River and South River,Victory Bridge (fixed),fixed,bridge,40.508889,-74.290833,354.0,110.0,,,
+2,Raritan River and South River,Thomas Edison Memorial Bridges (fixed),fixed,bridge,40.510833,-74.300556,197.0,110.0,,,
+2,Raritan River and South River,Alfred E. Driscoll Bridge (fixed),fixed,bridge,40.510833,-74.301111,193.0,134.0,,,
+2,Raritan River and South River,Overhead power cable,,cable,40.481111,-74.355556,,128.0,,,
+2,Raritan River and South River,New Jersey Turnpike bridge (fixed),fixed,bridge,40.488333,-74.396111,150.0,45.0,,,
+2,Raritan River and South River,Overhead power cables,,cable,40.49,-74.398611,,114.0,,,
+2,Raritan River and South River,US Highway 1 bridges (fixed),fixed,bridge,40.4925,-74.413056,90.0,90.0,,,
+2,Raritan River and South River,Albany Street bridge (fixed),fixed,bridge,40.4975,-74.437778,75.0,16.0,,,
+2,Raritan River and South River,Route 535 bridge (fixed),fixed,bridge,40.455278,-74.371389,80.0,25.0,,,
+2,Raritan River and South River,CONRAIL bridge (swing),swing,bridge,40.448333,-74.37,49.0,4.0,,,
+2,Passaic River,Lincoln Highway bridge (vertical lift),vertical lift,bridge,40.7325,-74.118056,300.0,,40.0,135.0,Note 1
+2,Passaic River,Pulaski Skyway bridge (fixed),fixed,bridge,40.735,-74.117222,520.0,135.0,,,
+2,Passaic River,Overhead power cables,,cable,40.739444,-74.117778,,135.0,,,
+2,Passaic River,Point No Point CONRAIL bridge (bascule and fixed),bascule and fixed,bridge,40.741667,-74.121389,103.0,20.0,,,The bascule span is the main
+2,Passaic River,New Jersey Turnpike (fixed),fixed,bridge,40.742222,-74.122778,319.0,100.0,,,
+2,Passaic River,Jackson Street bridge (swing),swing,bridge,40.733611,-74.155278,72.0,18.0,,,Note 1
+2,Passaic River,Overhead power cables,,cable,40.736111,-74.161389,,170.0,,,
+2,Passaic River,Bridge Street bridge (swing),swing,bridge,40.745,-74.165833,80.0,7.0,,,
+2,Passaic River,NJTRO Newark-Harrison bridge (swing),swing,bridge,40.7475,-74.165833,77.0,15.0,,,Notes 1 and 2
+2,Passaic River,Overhead power cables,,cable,40.7475,-74.165833,,135.0,,,
+2,Passaic River,US 280 bridge (vertical lift),vertical lift,bridge,40.748056,-74.165833,200.0,,35.0,135.0,Note 1
+2,Passaic River,Clay Street bridge (swing),swing,bridge,40.751111,-74.165278,75.0,8.0,,,
+2,Passaic River,Railroad bridge (bascule),bascule,bridge,40.754444,-74.164444,126.0,7.0,,,
+2,Passaic River,NJTRO West Arlington bridge (swing and fixed),swing and fixed,bridge,40.776667,-74.15,45.0,36.0,,,Notes 1 and 2
+2,Passaic River,Route 7\Rutgers Street bridge (vertical lift),vertical lift,bridge,40.786667,-74.1475,99.0,,7.0,51.0,
+2,Passaic River,Overhead power cables,,cable,40.801111,-74.138611,,142.0,,,
+2,Passaic River,Avondale bridge (swing),swing,bridge,40.811111,-74.138333,65.0,7.0,,,
+2,Passaic River,NJTRO bridge (swing),swing,bridge,40.820556,-74.126667,47.0,26.0,,,Notes 1 and 2
+2,Passaic River,Route 3 bridge (fixed),fixed,bridge,40.822778,-74.123889,125.0,33.0,,,
+2,Passaic River,Union Avenue bridge (fixed),fixed,bridge,40.841667,-74.122778,60.0,15.0,,,
+2,Passaic River,Gregory Avenue bridge (fixed),fixed,bridge,40.854444,-74.119722,71.0,12.0,,,Note 1
+2,Passaic River,Second Street bridge (fixed),fixed,bridge,40.86,-74.115833,100.0,5.0,,,
+2,Passaic River,Overhead power cable,,cable,40.861667,-74.107222,,35.0,,,
+2,Passaic River,Wall Street bridge (fixed),fixed,bridge,40.864722,-74.11,78.0,5.0,,,
+2,Hackensack River,Lincoln Highway bridge (vertical lift),vertical lift,bridge,40.727222,-74.099167,200.0,,35.0,135.0,Note 1
+2,Hackensack River,General Pulaski Skyway bridge (fixed),fixed,bridge,40.735278,-74.094444,300.0,135.0,,,
+2,Hackensack River,Overhead power cables,,cable,40.739722,-74.083333,,139.0,,,
+2,Hackensack River,PATH Railroad bridge (vertical lift),vertical lift,bridge,40.74,-74.082778,168.0,,40.0,165.0,"Notes 1, 2 and 3"
+2,Hackensack River,Hack-Freight Railroad bridge (vertical lift),vertical lift,bridge,40.740278,-74.081667,158.0,,7.0,135.0,Notes 1 and 3
+2,Hackensack River,NJTRO Lower Hack bridge (vertical lift),vertical lift,bridge,40.743333,-74.076944,150.0,,40.0,135.0,Note 1
+2,Hackensack River,Overhead power cables,,cable,40.744444,-74.075833,,140.0,,,
+2,Hackensack River,Overhead power/telephone cables,,cable,40.753333,-74.095278,,102.0,,,
+2,Hackensack River,Overhead power cable,,cable,40.758333,-74.093056,,137.0,,,
+2,Hackensack River,Overhead power cable,,cable,40.778056,-74.09,,89.0,,,
+2,Hackensack River,NJTRO Upper Hack bridge (vertical lift),vertical lift,bridge,40.778056,-74.09,127.0,,8.0,110.0,Notes 1 and 3
+2,Hackensack River,NJTRO HX bridge (bascule),bascule,bridge,40.788056,-74.081667,101.0,4.0,,,
+2,Hackensack River,State Route 3 bridge (fixed),fixed,bridge,40.798333,-74.068333,148.0,50.0,,,
+2,Hackensack River,State Route 3 bridge (fixed),fixed,bridge,40.800556,-74.066944,150.0,50.0,,,
+2,Hackensack River,Interstate 95 highway bridge (fixed),fixed,bridge,40.823611,-74.034167,165.0,49.0,,,
+2,Hackensack River,Winant Avenue/State Route 46 bridge (bascule),bascule,bridge,40.850833,-74.028889,150.0,35.0,,,Note 1
+2,Hackensack River,Interstate 80 bridge (fixed),fixed,bridge,40.867222,-74.035556,148.0,51.0,,,
+2,Hackensack River,Court Street bridge (swing),swing,bridge,40.879167,-74.039722,57.0,3.0,,,
+2,Hackensack River,"New York, Susquehanna and Western",,bridge,40.881111,-74.037222,43.0,2.0,,,
+2,Hackensack River,Midtown bridge (fixed),fixed,bridge,40.8825,-74.035833,53.0,7.0,,,
+2,Hackensack River,Anderson Street bridge (fixed),fixed,bridge,40.891944,-74.036389,45.0,3.0,,,
+2,"Hudson River to Troy, NY",George Washington Bridge (fixed),fixed,bridge,40.851667,-73.953056,3060.0,193.0,,,
+2,"Hudson River to Troy, NY",Overhead power cables,,cable,41.263056,-73.971111,,160.0,,,
+2,"Hudson River to Troy, NY",Bear Mountain Bridge (fixed),fixed,bridge,41.32,-73.983333,1584.0,155.0,,,
+2,"Hudson River to Troy, NY",Newburgh-Beacon Bridges (fixed),fixed,bridge,41.519444,-73.999167,960.0,147.0,,,Channel spans have a private sound
+2,"Hudson River to Troy, NY",Mid-Hudson Bridge (fixed),fixed,bridge,41.703333,-73.945556,1080.0,134.0,,,A private sound signal and a racon are
+2,"Hudson River to Troy, NY",CSX Railroad (fixed),fixed,bridge,41.710833,-73.944444,490.0,167.0,,,
+2,"Hudson River to Troy, NY",Kingston-Rhinecliff Bridge (fixed),fixed,bridge,41.979167,-73.950833,760.0,135.0,,,A private sound signal and a racon are
+2,"Hudson River to Troy, NY",Rip Van Winkle Bridge (fixed),fixed,bridge,42.223889,-73.851944,480.0,142.0,,,A racon is at the center of the main
+2,"Hudson River to Troy, NY",Overhead power cables,,cable,42.248889,-73.816111,,145.0,,,
+2,"Hudson River to Troy, NY",Overhead power cables,,cable,42.508056,-73.775556,,185.0,,,
+2,"Hudson River to Troy, NY",Castleton Railroad (fixed),fixed,bridge,42.509167,-73.775,566.0,139.0,,,
+2,"Hudson River to Troy, NY",Castleton-on-Hudson Bridge (fixed),fixed,bridge,42.51,-73.774444,552.0,135.0,,,
+2,"Hudson River to Troy, NY",Overhead power cable,,cable,42.595833,-73.760833,,169.0,,,
+2,"Hudson River to Troy, NY",Overhead power cable,,cable,42.598889,-73.761944,,194.0,,,
+2,"Hudson River to Troy, NY",Dunn Memorial Bridge (fixed),fixed,bridge,42.643611,-73.748333,300.0,60.0,,,
+2,"Hudson River to Troy, NY",NYC and Hudson Railroad (swing),swing,bridge,42.654444,-73.741667,98.0,25.0,,,Kept in the open to navigation position
+2,"Hudson River to Troy, NY",Overhead power cable,,cable,42.654167,-73.742222,,135.0,,,
+2,"Hudson River to Troy, NY",Overhead power cable,,cable,42.660833,-73.734444,,88.0,,,
+2,"Hudson River to Troy, NY",Patroon Island Bridge (fixed),fixed,bridge,42.665,-73.729444,300.0,60.0,,,
+2,"Hudson River to Troy, NY",Overhead power cable,,cable,42.681111,-73.7175,,95.0,,,
+2,"Hudson River to Troy, NY",Overhead power cable,,cable,42.696111,-73.705278,,87.0,,,
+2,"Hudson River to Troy, NY",Troy-Menands Bridge (fixed),fixed,bridge,42.700833,-73.7025,317.0,61.0,,,
+2,"Hudson River to Troy, NY",Congress Street Bridge (fixed),fixed,bridge,42.728889,-73.696667,250.0,55.0,,,
+2,"Hudson River to Troy, NY",Troy-Green Island Bridge (lift),lift,bridge,42.736944,-73.693611,184.0,,29.0,60.0,Note 1
+2,"Hudson River to Troy, NY",Hoosick Street Bridge (fixed),fixed,bridge,42.739722,-73.687222,201.0,64.0,,,Bridge has two spans on either side of
+3,Shark River,Ocean Avenue bridge,bascule,bridge,40.187222,-74.01,90.0,15.0,,,Note 2
+3,Shark River,State Route 71/Main Street bridge,fixed,bridge,40.186667,-74.023333,80.0,8.0,,,
+3,Shark River,State Route 71/Main Street bridge,bascule,bridge,40.185278,-74.023611,50.0,13.0,,,South channel of Shark River
+3,Shark River,N.Y. and L.B. Company Railroad bridge,fixed,bridge,40.186667,-74.025,20.0,8.0,,,
+3,Shark River,N.Y. and L.B. Company Railroad bridge,bascule,bridge,40.184444,-74.075833,50.0,8.0,,,
+3,Shark River,Overhead cable,power,cable,40.186667,-74.025278,,32.0,,,North channel of Shark River
+3,Shark River,Overhead cable,power,cable,40.184444,-74.026111,,31.0,,,South channel of Shark River
+3,Shark River,State Route 35 bridge,fixed,bridge,40.186667,-74.025278,35.0,8.0,,,
+3,Shark River,State Route 35 bridge,fixed,bridge,40.184444,-74.026111,50.0,50.0,,,South channel of Shark River
+3,Shark River,Overhead cable,power,cable,40.186944,-74.025556,,32.0,,,North channel of Shark River
+3,Shark River,Overhead cable,power,cable,40.184444,-74.026667,,31.0,,,South channel of Shark River
+3,St. Jones River,Overhead cable,power,cable,39.066111,-75.403333,,60.0,,,
+3,St. Jones River,Overhead cable,power,cable,39.079722,-75.441389,,56.0,,,
+3,St. Jones River,U.S. 113 bridge,fixed,bridge,39.085556,-75.458333,50.0,24.0,,,
+3,St. Jones River,Old Lebanon Road Pedestrian bridge,fixed,bridge,39.1125,-75.5,29.0,6.0,,,
+3,St. Jones River,Overhead cable,power,cable,39.113889,-75.499444,,50.0,,,
+3,Mispillion River,Overhead cable,power,cable,38.955833,-75.393611,,57.0,,,
+3,Mispillion River,North Rehobeth Boulevard bridge,bascule,bridge,38.9175,-75.432778,45.0,5.0,,,
+3,Mispillion River,Overhead cable,power,cable,38.917222,-75.418056,,45.0,,,
+3,Mispillion River,Pedestrian bridge,fixed,bridge,38.913333,-75.425,59.0,8.0,,,
+3,Alloway Creek,Overhead cable,power,cable,39.497222,-75.5175,,80.0,,,
+3,Alloway Creek,Overhead cable,power,cable,39.508889,-75.460556,,50.0,,,
+3,Alloway Creek,Hancocks bridge***,swing,bridge,39.508889,-75.460833,40.0,4.0,,,
+3,Alloway Creek,Upper Hancocks bridge***,swing,bridge,39.527778,-75.451111,35.0,3.0,,,
+3,Alloway Creek,Overhead cable,power,cable,39.548333,-75.415,,50.0,,,
+3,Alloway Creek,State Route 49 bridge***,swing,bridge,39.548056,-75.415,30.0,3.0,,,
+3,Christina River,Overhead cable,power,cable,39.725278,-75.532778,,82.0,,,
+3,Christina River,Interstate 495 Highway bridge,fixed,bridge,39.725833,-75.532778,259.0,60.0,,,
+3,Christina River,Norfolk Southern Railroad bridge,swing,bridge,39.728611,-75.533611,84.0,6.0,,,
+3,Christina River,Overhead cables,power,cable,39.73,-75.533611,,80.0,,,
+3,Christina River,Third Street bridge,bascule,bridge,39.735278,-75.540833,145.0,20.0,,,Note 1
+3,Christina River,Walnut Street bridge,bascule,bridge,39.735278,-75.551111,175.0,13.0,,,Note 1
+3,Christina River,Market Street bridge,bascule,bridge,39.736389,-75.553889,175.0,8.0,,,
+3,Christina River,Overhead cable,telephone,cable,39.736667,-75.555556,,23.0,,,
+3,Christina River,Norfolk Southern Railroad bridge,swing,bridge,39.723889,-75.560278,62.0,6.0,,,
+3,Christina River,Norfolk Southern Railroad bridge,swing,bridge,39.723056,-75.560278,57.0,3.0,,,
+3,Christina River,Overhead cable,power,cable,39.718056,-75.577222,,80.0,,,
+3,Christina River,Interstate 95 Highway bridge,fixed,bridge,39.718611,-75.58,50.0,22.0,,,
+3,Christina River,Route 141 bridge,fixed,bridge,39.710556,-75.608056,93.0,28.0,,,
+3,Christina River,Overhead cables,power,cable,39.710556,-75.608333,,42.0,,,
+3,Christina River,Overhead pipeline,,cable,39.709167,-75.611389,291.0,29.0,,,
+3,Schuylkill River,Interstate 95 bridge,fixed,bridge,39.892778,-75.196944,400.0,135.0,,,
+3,Schuylkill River,George C. Platt Memorial bridge,fixed,bridge,39.897778,-75.211667,339.0,135.0,,,
+3,Schuylkill River,Overhead cable,power,cable,39.898056,-75.211944,,156.0,,,
+3,Schuylkill River,Overhead cable,power,cable,39.9175,-75.202778,,150.0,,,
+3,Schuylkill River,Passyunk Avenue bridge,bas-,bridge,39.919722,-75.201667,200.0,50.0,,,Note 1
+3,Schuylkill River,Railroad bridge,swing,bridge,39.935278,-75.205833,57.0,15.0,,,Notes 1 and 2
+3,Schuylkill River,Overhead cable,power,cable,39.935556,-75.206111,,97.0,,,
+3,Schuylkill River,Conrail bridge,swing,bridge,39.940556,-75.205,75.0,22.0,,,Bridge is abandoned
+3,Schuylkill River,Grays Ferry Avenue bridge,fixed,bridge,39.941111,-75.205,75.0,50.0,,,Bridge under construction
+3,Schuylkill River,Overhead cable,power,cable,39.941944,-75.205278,,75.0,,,
+3,Schuylkill River,Overhead cable,power,cable,39.9425,-75.201389,,75.0,,,
+3,Schuylkill River,University Avenue bridge,bacule,bridge,39.942778,-75.196944,100.0,32.0,,,Note 1
+3,Schuylkill River,Overhead cable,power,cable,39.9425,-75.196667,,70.0,,,
+3,Schuylkill River,Schuylkill Expressway,fixed,bridge,39.941944,-75.194444,140.0,50.0,,,
+3,Schuylkill River,Overhead cable,power,cable,39.943056,-75.191944,,79.0,,,
+3,Schuylkill River,CSX Railroad bridge,swing,bridge,39.943056,-75.192222,67.0,26.0,,,Note 1
+3,Schuylkill River,South Street bridge,fixed,bridge,39.946944,-75.186944,105.0,35.0,,,
+3,Schuylkill River,Walnut Street bridge,fixed,bridge,39.951667,-75.181667,115.0,34.0,,,
+3,Schuylkill River,Chestnut Street bridge,fixed,bridge,39.953056,-75.180833,159.0,27.0,,,
+3,Schuylkill River,Market Street bridge,fixed,bridge,39.954444,-75.180833,164.0,27.0,,,
+3,Schuylkill River,Pennsylvania Boulevard bridge,fixed,bridge,39.955556,-75.18,178.0,16.0,,,
+3,Schuylkill River,Pennsylvania Railroad bridge,fixed,bridge,39.956111,-75.179722,172.0,38.0,,,
+3,Schuylkill River,Vine Street bridge,fixed,bridge,39.96,-75.179722,136.0,20.0,,,
+3,Schuylkill River,Spring Garden Street bridges,fixed,bridge,39.964444,-75.183333,140.0,19.0,,,
+3,Delaware River above Philadelphia,Delair Railroad bridge,vertical lift,bridge,39.982778,-75.068889,500.0,,49.0,135.0,Notes 1 and 2. Bridgetender monitors VHF-
+3,Delaware River above Philadelphia,Overhead cable,power,cable,39.981667,-75.068056,,140.0,,,
+3,Delaware River above Philadelphia,Betsy Ross bridge,fixed,bridge,39.985,-75.066389,400.0,140.0,,,
+3,Delaware River above Philadelphia,Tacony-Palmyra bridge,bascule,bridge,40.011667,-75.0425,240.0,50.0,,,Notes 1 and 2. Bridgetender monitors VHF-
+3,Delaware River above Philadelphia,Overhead cable,power,cable,40.079722,-74.878889,,140.0,,,
+3,Delaware River above Philadelphia,Burlington/Bristol bridge,vertical lift,bridge,40.081111,-74.869444,500.0,,61.0,133.0,Notes 1 and 2. Bridgetender monitors VHF-
+3,Delaware River above Philadelphia,Overhead cable,power,cable,40.092222,-74.836944,,45.0,,,Crosses auxiliary channel south of Burlington
+3,Delaware River above Philadelphia,Delaware River Turnpike,fixed,bridge,40.116944,-74.830556,550.0,135.0,,,
+3,Delaware River above Philadelphia,Overhead cables,power,cable,40.183889,-74.752222,,166.0,,,
+3,Delaware River above Philadelphia,West Railroad bridge,fixed,bridge,40.208056,-74.767222,58.0,20.0,,,
+3,Rancocas Creek,Overhead cables,power/,cable,40.028333,-74.931944,,46.0,,,
+3,Rancocas Creek,Overhead cables,power,cable,40.013889,-74.905556,,83.0,,,
+3,Rancocas Creek,County Route 635 bridge See Note 1,swing,bridge,39.9975,-74.872222,48.0,6.0,,,
+3,Rancocas Creek,U.S. 295 bridges,fixed,bridge,39.995833,-74.8675,60.0,20.0,,,
+3,Rancocas Creek,New Jersey Turnpike bridge,fixed,bridge,39.996111,-74.864722,60.0,20.0,,,
+3,Rancocas Creek,Overhead cable,power,cable,39.995278,-74.864444,,50.0,,,
+3,Rancocas Creek,County Route 543 bridge See Note 1,swing,bridge,40.044444,-74.958333,50.0,4.0,,,
+3,Rancocas Creek,U.S. Route 130 bridge,fixed,bridge,40.028889,-74.932222,201.0,19.0,,,
+3,the Chesapeake and Delaware Canal,Reedy Point bridge,fixed,bridge,39.558056,-75.5825,450.0,133.0,,,
+3,the Chesapeake and Delaware Canal,Overhead cables,power,cable,39.553056,-75.621944,,161.0,,,
+3,the Chesapeake and Delaware Canal,St. Georges East bridge,fixed,bridge,39.5525,-75.650833,450.0,132.0,,,
+3,the Chesapeake and Delaware Canal,St. Georges West bridge,fixed,bridge,39.55,-75.656111,450.0,142.0,,,
+3,the Chesapeake and Delaware Canal,Conrail bridge,vertical lift,bridge,39.543056,-75.703056,450.0,,45.0,129.0,Notes 1 and 2
+3,the Chesapeake and Delaware Canal,Overhead pipeline,,cable,39.542222,-75.723889,,141.0,,,
+3,the Chesapeake and Delaware Canal,Overhead cable,power,cable,39.542222,-75.725278,,159.0,,,
+3,the Chesapeake and Delaware Canal,Summit bridge,fixed,bridge,39.541389,-75.738611,450.0,131.0,,,
+3,the Chesapeake and Delaware Canal,Overhead cable,power,cable,39.540278,-75.753889,,157.0,,,
+3,the Chesapeake and Delaware Canal,Overhead cable,power,cable,39.535278,-75.775278,,161.0,,,
+3,the Chesapeake and Delaware Canal,Overhead cable,power,cable,39.535556,-75.776667,,161.0,,,
+3,the Chesapeake and Delaware Canal,Chesapeake City bridge,fixed,bridge,39.529167,-75.814167,450.0,134.0,,,
+3,the Lewes and Rehoboth Canal,Overhead cable,power,cable,38.775833,-75.138333,,68.0,,,
+3,the Lewes and Rehoboth Canal,Savannah Road bridge,bascule,bridge,38.775556,-75.137778,70.0,15.0,,,Note 1
+3,the Lewes and Rehoboth Canal,Overhead cable,power,cable,38.773611,-75.134444,,68.0,,,
+3,the Lewes and Rehoboth Canal,Railroad bridge,swing,bridge,38.773611,-75.133611,46.0,10.0,,,Span is kept in the open position
+3,the Lewes and Rehoboth Canal,U.S. Route 9 bridge,fixed,bridge,38.773056,-75.132778,46.0,35.0,,,
+3,the Lewes and Rehoboth Canal,State Route 1 Alternate bridge,bascule,bridge,38.714444,-75.093056,49.0,16.0,,,Note 1
+3,the Lewes and Rehoboth Canal,Overhead cables,power,cable,38.713889,-75.093333,,55.0,,,
+3,the Lewes and Rehoboth Canal,Overhead cables,power,cable,38.709167,-75.093611,,55.0,,,
+3,the Lewes and Rehoboth Canal,State Route 1 bridge,fixed,bridge,38.708889,-75.093056,100.0,35.0,,,
+3,the Lewes and Rehoboth Canal,Overhead cables,power,cable,38.708056,-75.093889,,55.0,,,
+3,Lynnhaven Inlet and Tributaries,Lesner/ Shore Drive,fixed,bridge,36.9075,-76.092222,84.0,35.0,,,
+3,Lynnhaven Inlet and Tributaries,Overhead cable,power,cable,36.906111,-76.092222,,68.0,,,
+3,Lynnhaven Inlet and Tributaries,Overhead cables,power,cable,36.902778,-76.068889,,55.0,,,
+3,Lynnhaven Inlet and Tributaries,West Great Neck Road,fixed,bridge,36.903056,-76.068333,60.0,35.0,,,
+3,Lynnhaven Inlet and Tributaries,North Great Neck Road,fixed,bridge,36.902778,-76.066944,160.0,36.0,,,
+3,Lynnhaven Inlet and Tributaries,Overhead cables,power,cable,36.903611,-76.069444,,37.0,,,
+3,Lynnhaven Inlet and Tributaries,West Great Neck Road,fixed,bridge,36.904167,-76.069167,40.0,20.0,,,
+3,Lynnhaven Inlet and Tributaries,North Great Neck Road,fixed,bridge,36.904444,-76.067222,160.0,36.0,,,
+3,Lafayette River,Hampton Boulevard,fixed,bridge,36.906111,-76.305,50.0,24.0,,,
+3,Lafayette River,Granby Street,fixed,bridge,36.888889,-76.280278,40.0,22.0,,,
+3,Lafayette River,Willow Wood Drive,fixed,bridge,36.889167,-76.276667,60.0,18.0,,,
+3,Lafayette River,E 26th Street,fixed,bridge,36.873611,-76.272778,27.0,9.0,,,
+3,Lafayette River,Tidewater Drive,fixed,bridge,36.868611,-76.268333,23.0,4.0,,,
+3,Western Branch,Route 164,fixed,bridge,36.857222,-76.3475,100.0,45.0,,,
+3,Western Branch,Overhead cable,power,cable,36.841667,-76.362222,,45.0,,,
+3,Western Branch,Overhead cable,power,cable,36.833056,-76.388889,,47.0,,,
+3,Western Branch,Overhead cable,power,cable,36.823056,-76.398333,,37.0,,,
+3,Eastern Branch,Norfolk-Berkley bridge Note 1,bascule,bridge,36.841111,-76.286389,150.0,48.0,,,
+3,Eastern Branch,Norfolk Southern Railway bridge Note 1,bascule,bridge,36.839167,-76.275278,140.0,4.0,,,
+3,Eastern Branch,Overhead cable,power,cable,36.839167,-76.273056,,150.0,,,
+3,Eastern Branch,Campostella Highway bridge,fixed,bridge,36.840278,-76.265278,140.0,65.0,,,
+3,Eastern Branch,Norfolk Southern Railway bridge Note 1,swing,bridge,36.836111,-76.244444,60.0,6.0,,,
+3,Southern Branch,Jordan/Route 337 bridge,fixed,bridge,36.808333,-76.29,270.0,145.0,,,
+3,Southern Branch,Glimerton/Route 13,,bridge,36.775278,-76.295,124.0,,36.0,136.0,
+3,Southern Branch,Norfolk Southern Railway bridge,bascule,bridge,36.775,-76.295,125.0,7.0,,,
+3,Appomattox River,Route 10 bridges,fixed,bridge,37.311944,-77.296667,102.0,40.0,,,
+3,Appomattox River,CSX Railroad bridge See Note 1,swing,bridge,37.307778,-77.321667,80.0,10.0,,,
+3,Appomattox River,I-295 bridges,fixed,bridge,37.313889,-77.335278,80.0,40.0,,,
+3,Appomattox River,Overhead cables,power,cable,37.313889,-77.337222,,113.0,,,
+3,Appomattox River,Overhead cable,power,cable,37.255556,-77.377778,,45.0,,,
+3,Appomattox River,Overhead cables,power,cable,37.252778,-77.378333,,46.0,,,
+3,Appomattox River,Temple Avenue bridges,fixed,bridge,37.2525,-77.378333,97.0,40.0,,,
+3,Anacostia River,Frederick Douglass Memorial bridge,swing,bridge,38.868611,-77.005833,149.0,40.0,,,Note 1
+3,Anacostia River,11th Street bridges,fixed,bridge,38.871667,-76.99,220.0,28.0,,,Three bridges
+3,Anacostia River,John Phillip Sousa bridge,fixed,bridge,38.876667,-76.976667,114.0,35.0,,,
+3,Anacostia River,CSX Railroad,vertical,bridge,38.880278,-76.971111,33.0,,5.0,29.0,Note 1
+3,Anacostia River,East Capital Street,fixed,bridge,38.89,-76.963611,90.0,23.0,,,
+3,Anacostia River,East Capital Street,fixed,bridge,38.889722,-76.966667,90.0,14.0,,,Bridge crosses Kingman Lake
+3,Anacostia River,Benning Road,fixed,bridge,38.896667,-76.961944,40.0,16.0,,,
+3,Anacostia River,Benning Road,fixed,bridge,38.897222,-76.966111,31.0,8.0,,,
+3,Anacostia River,CSX Railroad,fixed,bridge,38.916944,-76.943889,69.0,12.0,,,
+3,Anacostia River,New York Avenue,fixed,bridge,38.918056,-76.942778,76.0,16.0,,,
+3,Pocomoke River,Overhead cable,power,cable,38.069167,-75.578889,,82.0,,,
+3,Pocomoke River,U.S. Route 13,fixed,bridge,38.078611,-75.570833,55.0,35.0,,,
+3,Pocomoke River,Overhead cable,power,cable,38.085833,-75.558333,,56.0,,,
+3,Pocomoke River,Overhead cable,power,cable,38.107778,-75.514722,,57.0,,,
+3,Pocomoke River,Overhead cables,power,cable,38.178611,-75.394444,,48.0,,,
+3,Pocomoke River,State Route 12 See Note 1,bascule,bridge,38.178611,-75.394444,40.0,2.0,,,

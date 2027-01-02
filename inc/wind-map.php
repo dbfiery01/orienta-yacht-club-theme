@@ -3212,7 +3212,11 @@ var IDN=(function(){
    on, each bridge span and overhead cable/pipe with a charted clearance gets a
    small boxed label at its middle: "Cl 35 ft", "Cl 10 ft closed / 135 open",
    "OH cable Cl 85 ft", and "Hor 300 ft" for the horizontal clearance. Heights
-   are NOAA's, above mean high water. From the site's copy of NOAA's ENC data
+   are above mean high water. Figures come from the U.S. Coast Pilot's
+   "Structures across ..." tables where it lists the span (Brad 2027-01-02:
+   the Coast Pilot replaces the chart's figures; assets/bridges/bridges.json,
+   matched to the span when the Identify copy is built), else from NOAA's
+   chart; the label's second line says which. From the site's copy of NOAA's ENC data
    (admin-ajax oyc_enc_aids clr, one zoom-12 tile per request; text from
    assets/js/enc-identify.js clrLabel). Tap with Identify on for the details.
    Not for navigation. */
