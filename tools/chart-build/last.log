@@ -1,40 +1,4 @@
 All-ENCs package: https://charts.noaa.gov/ENCs/All_ENCs.zip
 2112 of 7215 cells touch the area
 trying https://coastwatch.pfeg.noaa.gov/erddap/griddap/ETOPO_2022_v1_15s.nc?z%5B(24.2):2:(42.6)%5D%5B(-82.2):2:(-63.0)%5D
-  HTTP 200 20406580 bytes
-etopo (1104, 1152) 24.202083333333334 42.58541666666667 -82.19791666666667 -63.014583333333334 -6021.0 1849.6118
-Bermuda DEM https://www.ngdc.noaa.gov/thredds/fileServer/regional/bermuda_1_msl_2013.nc HTTP 503 412 bytes
-Bermuda DEM https://www.ngdc.noaa.gov/thredds/fileServer/regional/bermuda_1_msl_2013.nc HTTP 503 412 bytes
-Bermuda DEM https://upwell.pfeg.noaa.gov/erddap/griddap/noaa_ngdc_9cfa_244d_0065.nc?Band1%5B(32.17):1:(32.55)%5D%5B(-65.06):1:(-64.51)%5D HTTP 200 10883892 bytes
-bermuda dem (1369, 1981)
-811699 soundings from 2003 cells
-71473 ETOPO depths outside NOAA chart cover
-659418 Bermuda DEM depths; 130837 for waypoint depths
-{'z9': 6967, 'z10': 18721, 'z11': 48508, 'z12': 132024, 'z13': 304586, 'pt': 942536, 'etopo': 71473, 'bermuda_dem': 659418}
-/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/pyogrio/raw.py:200: RuntimeWarning: organizePolygons() received a polygon with more than 100 parts. The processing may be really slow.  You can skip the processing by setting METHOD=SKIP, or only make it analyze counter-clock wise parts by setting METHOD=ONLY_CCW if you can assume that the outline of holes is counter-clock wise defined
-  return ogr_read(
-2092 cells with depth areas / contours / hazards
-ETOPO (1104, 1152) 766 contour lines; 2119 cover polygons
-Bermuda DEM (1369, 1981) 1831 contour lines
-zoom 9 312 tiles
-zoom 10 945 tiles
-zoom 11 3033 tiles
-zoom 12 10276 tiles
-identify 55590 tiles 2094 cells 1071642986 bytes
-enc-objects.zip 91680304
-enc-objects-2.zip 92153945
-enc-objects-3.zip 3377814
-identify bytes depth/b5 270225347 127794
-identify bytes depth/b4 218283661 95231
-identify bytes sounding/b5 120060294 490416
-identify bytes area/b4 93418556 52582
-identify bytes area/b5 90949931 40939
-identify bytes area/b3 74347888 69831
-identify bytes depth/b3 67567778 81298
-identify bytes sounding/b4 66647456 271003
-identify bytes cov 17950362 
-identify bytes sounding/b3 9911913 40320
-identify bytes obstr/b5 7006928 15733
-identify bytes rock/b5 6069576 21444
-identify bytes beacon/b5 4363762 12605
-identify bytes obstr/b4 3753838 9125
+  HTTP 000  bytes
